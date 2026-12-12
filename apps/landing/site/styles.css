@@ -1495,7 +1495,7 @@ main > section.guide-layout {
 	border-radius: var(--radius-sm);
 }
 
-/* The tour (/tour): a story as a strip, read downwards. On a
+/* The tours (/tour, /tour/things): a story as a strip, read downwards. On a
    wide screen one neighbour's side is at the start of the line and the
    other's at the end, with time running down the middle; on a phone it is
    one column, each beat named. */
@@ -1814,6 +1814,11 @@ main > section.tour {
 	border: 1px solid var(--line);
 	border-radius: var(--radius);
 	background: var(--surface);
+}
+
+/* A second story's card sits close under the first. */
+.tour-card + .tour-card {
+	margin-block-start: 1.25rem;
 }
 
 .tour-card img {

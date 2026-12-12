@@ -20,6 +20,8 @@
   Content-Type: text/html; charset=utf-8
 /tour
   Content-Type: text/html; charset=utf-8
+/tour/things
+  Content-Type: text/html; charset=utf-8
 # Read by agents and registries from anywhere.
 /.well-known/ard.json
   Access-Control-Allow-Origin: *

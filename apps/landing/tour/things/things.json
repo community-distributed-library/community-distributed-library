@@ -1,0 +1,120 @@
+[
+  {
+    "photo": "karaoke",
+    "owner": "bea",
+    "name": "Karaoke machine (warn flats 8 and 10)",
+    "category": "party",
+    "details": {
+      "included": "Two microphones. One works. It is the loud one"
+    }
+  },
+  {
+    "photo": "disco-ball",
+    "owner": "bea",
+    "name": "Disco ball, ceiling not included",
+    "category": "party"
+  },
+  {
+    "photo": "jigsaw",
+    "owner": "wilf",
+    "name": "Jigsaw: lighthouse, 1,000 pieces (998)",
+    "category": "home",
+    "details": {
+      "care": "If you find the other two, I would like to know"
+    }
+  },
+  {
+    "photo": "label-maker",
+    "owner": "magda",
+    "name": "Label maker (labelled)",
+    "category": "home",
+    "details": {
+      "needs": "Tape, 12 mm, and self-control"
+    }
+  },
+  {
+    "photo": "carpet-cleaner",
+    "owner": "stan",
+    "name": "Carpet cleaner. Do not ask",
+    "category": "home",
+    "details": {
+      "needs": "Carpet shampoo, and discretion"
+    }
+  },
+  {
+    "photo": "tent",
+    "owner": "kofi",
+    "name": "Tent for two friends, or four enemies",
+    "category": "camping",
+    "details": {
+      "included": "Pegs, poles, a smell of 2019",
+      "care": "Dry it before packing it. I did not, once"
+    }
+  },
+  {
+    "photo": "bread-maker",
+    "owner": "magda",
+    "name": "Bread maker, guilt included",
+    "category": "kitchen",
+    "details": {
+      "included": "A recipe book, opened twice"
+    }
+  },
+  {
+    "photo": "exercise-bike",
+    "owner": "kofi",
+    "name": "Exercise bike, also dries washing",
+    "category": "sport",
+    "details": {
+      "included": "The washing, unless I remember",
+      "care": "Carry it down from flat 6 yourself. That is the exercise"
+    }
+  },
+  {
+    "photo": "stepladder",
+    "owner": "wilf",
+    "name": "The tall stepladder everybody means",
+    "category": "tools",
+    "details": {
+      "needs": "Somebody to hold the bottom. I am not volunteering",
+      "care": "It goes up the stairs. It does not fit in the lift, which is fine, given the lift"
+    }
+  },
+  {
+    "photo": "cat-carrier",
+    "owner": "stan",
+    "name": "Cat carrier (cat unwilling, not included)",
+    "category": "home",
+    "details": {
+      "needs": "Your own cat, and about forty minutes"
+    }
+  },
+  {
+    "photo": "punch-bowl",
+    "owner": "bea",
+    "name": "Punch bowl with 11 of its 12 cups",
+    "category": "party",
+    "details": {
+      "care": "We do not talk about the twelfth cup"
+    }
+  },
+  {
+    "photo": "unicycle",
+    "owner": "kofi",
+    "name": "Unicycle, ridden for nine metres",
+    "category": "bikes",
+    "details": {
+      "needs": "A long corridor and a short memory"
+    }
+  },
+  {
+    "photo": "fondue",
+    "owner": "magda",
+    "name": "Fondue set (used once, 1998)",
+    "category": "kitchen",
+    "details": {
+      "included": "Six forks. Nobody has ever needed all six",
+      "needs": "Cheese, and five friends"
+    }
+  }
+]

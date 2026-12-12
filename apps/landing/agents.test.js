@@ -19,6 +19,7 @@ const PAGES = [
 	"developers",
 	"guide",
 	"tour",
+	"tour/things",
 ];
 
 const read = (file) => readFileSync(`${here}dist/${file}`, "utf8");

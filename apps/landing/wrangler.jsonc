@@ -24,6 +24,7 @@
       "/developers",
       "/guide",
       "/tour",
+      "/tour/things",
       "/video/*",
     ],
     "not_found_handling": "404-page",

@@ -110,26 +110,46 @@ A `critical` check emails the admins and the operator; the others go in the week
 
 The order a member is told in is drawn in [architecture.md](architecture.md#telling-a-member).
 
-## The tour on the website
+## The tours on the website
 
-[/tour](https://community-distributed-library.com/tour) shows one loan on both neighbours' phones.
-Its screens are photographs of the real app in a made-up library, and its notifications are written
-by the email Worker on every build, so a change to either shows there.
+The website tells two stories as strips. [/tour](https://community-distributed-library.com/tour)
+is one loan of a book on both neighbours' phones;
+[/tour/things](https://community-distributed-library.com/tour/things) is one ask in a library of
+things, from "has anyone got chairs?" to the chairs being listed. Their screens are photographs of
+the real app in a made-up library, and their notifications are written by the email Worker on every
+build, so a change to either shows there.
 
-| Step | Where                                                                                           | Caught by                          |
-| ---- | ----------------------------------------------------------------------------------------------- | ---------------------------------- |
-| 1    | A page of the loan looks different: `npm run tour` (stop `npm run dev` first), then look        | Nothing: the old screens stay      |
-| 2    | A message's fields change: `npm run tour` again, so `apps/landing/tour/beats.json` holds them   | `apps/landing/tour.test.js`        |
-| 3    | A message's words change: nothing to do, the next build of the website says them                |                                    |
-| 4    | A new beat: `apps/landing/tour/story.mjs`, and the screen or message in `tour/capture.mjs`      | `apps/landing/tour.test.js`        |
-| 5    | A new drawing: `apps/landing/site/images/tour-<scene>-drawn.jpg` and `.webp`, its size in story | `tour.test.js`, `pictures.test.js` |
-| 6    | `npm run build -w @cdl/landing`, and read the page on a phone and on a wide screen              | Nothing                            |
+Each story has its own folder, laid out by the same code (`apps/landing/tour/strip.mjs`, with the
+capture's helpers in `phones.mjs` and `stack.mjs`):
 
-The capture runs its own clean library in `.wrangler/tour`, on the ports of the local stack. Every
-member, book and cover in it is invented (`apps/landing/tour/library.sql`, `books.json`, `covers/`).
-One number is written over: the count of books on the front page (`BOOKS_SHOWN`), since twelve is
-few for a street. A handoff can only be agreed for tomorrow or later, and time cannot pass there, so no screen from
-the handover on may show a date.
+|                  | The book                         | The chairs                              |
+| ---------------- | -------------------------------- | --------------------------------------- |
+| Take its screens | `npm run tour`                   | `npm run tour:things`                   |
+| Folder           | `apps/landing/tour/`             | `apps/landing/tour/things/`             |
+| Page around it   | `apps/landing/tour.html`         | `apps/landing/tour-things.html`         |
+| Screens          | `site/images/tour/`              | `site/images/tour-things/`              |
+| Drawings         | `site/images/tour-<scene>-drawn` | `site/images/tour-things-<scene>-drawn` |
+| Test             | `apps/landing/tour.test.js`      | `apps/landing/tour-things.test.js`      |
+
+| Step | Where                                                                                    | Caught by                            |
+| ---- | ---------------------------------------------------------------------------------------- | ------------------------------------ |
+| 1    | A page in a story looks different: take its screens (stop `npm run dev` first), and look | Nothing: the old screens stay        |
+| 2    | A message's fields change: take the screens again, so the story's `beats.json` has them  | The story's test                     |
+| 3    | A message's words change: nothing to do, the next build of the website says them         |                                      |
+| 4    | A new beat: the story's `story.mjs`, and the screen or message in its `capture.mjs`      | The story's test                     |
+| 5    | A new drawing: `.jpg` and `.webp` under `site/images/`, its size in `story.mjs`          | The story's test, `pictures.test.js` |
+| 6    | `npm run build -w @cdl/landing`, and read the page on a phone and on a wide screen       | Nothing                              |
+
+A capture runs its own clean library in `.wrangler/tour`, on the ports of the local stack. Every
+member, book, thing, cover and photo in it is invented (`library.sql` in each folder, with
+`books.json` and `covers/`, or `things.json` and `photos/`). One number is written over in each:
+the count on the front page (`BOOKS_SHOWN`, `THINGS_UNSEEN`), since a dozen is few for a street
+or a block.
+
+Time cannot pass in a capture. In the book's story a handoff can only be agreed for tomorrow or
+later, so no screen from the handover on may show a date. The chairs' story happens in one evening:
+"come by now" is a meeting agreed for today, which the loan's page shows as a date. That page is
+not kept: the code at the door is told in a drawing, and the story names no day.
 
 ## A Worker
 

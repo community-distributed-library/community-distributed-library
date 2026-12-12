@@ -14,22 +14,22 @@ person who runs libraries is the **operator**; their list of libraries is the ma
 
 ## Commands
 
-| Command                                         | When                                                                                             |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `npm i`                                         | After pulling, or when a dependency changes. There is a lockfile; CI uses `npm ci`.              |
-| `npm run dev`                                   | Local stack: migrations, then API :8787, MCP :8788, web :3000.                                   |
-| `npm run db:seed`                               | Once, after `npm run dev` has made the databases: `dana@example.com` (admin), `sam@example.com`. |
-| `npm t`                                         | Every suite. Run before you say a change is done.                                                |
-| `npm t -w @cdl/<name> -- <file>`                | One workspace, files matching a name (vitest).                                                   |
-| `npm run test:e2e -w @cdl/web`                  | Playwright, when a page changes. Needs the local stack (it starts one if none is running).       |
-| `npm run types`                                 | Once after cloning, and when a Worker's bindings change: the types the type check needs.         |
-| `npm run typecheck`                             | Every change to TypeScript.                                                                      |
-| `npm run format`                                | Before every commit. `npm run lint` is the same check without writing; CI fails on a diff.       |
-| `npm run build`                                 | When a build could break: the web app, the landing page (`-w @cdl/landing`), contracts.          |
-| `npm run tour`                                  | When a page of a loan changes: takes the website tour's screens again. Stop `npm run dev` first. |
-| `npm run languages`                             | How much of each language is translated, and every string that is missing.                       |
-| `npm run check:libraries`                       | When `scripts/libraries.mjs`, `libraries.example.json` or a `wrangler.jsonc` changes.            |
-| `npm run deploy`, `provision`, `ops`, `observe` | **Production. Never without the owner's go-ahead.** See [Deploys](#deploys).                     |
+| Command                                         | When                                                                                                     |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `npm i`                                         | After pulling, or when a dependency changes. There is a lockfile; CI uses `npm ci`.                      |
+| `npm run dev`                                   | Local stack: migrations, then API :8787, MCP :8788, web :3000.                                           |
+| `npm run db:seed`                               | Once, after `npm run dev` has made the databases: `dana@example.com` (admin), `sam@example.com`.         |
+| `npm t`                                         | Every suite. Run before you say a change is done.                                                        |
+| `npm t -w @cdl/<name> -- <file>`                | One workspace, files matching a name (vitest).                                                           |
+| `npm run test:e2e -w @cdl/web`                  | Playwright, when a page changes. Needs the local stack (it starts one if none is running).               |
+| `npm run types`                                 | Once after cloning, and when a Worker's bindings change: the types the type check needs.                 |
+| `npm run typecheck`                             | Every change to TypeScript.                                                                              |
+| `npm run format`                                | Before every commit. `npm run lint` is the same check without writing; CI fails on a diff.               |
+| `npm run build`                                 | When a build could break: the web app, the landing page (`-w @cdl/landing`), contracts.                  |
+| `npm run tour`, `npm run tour:things`           | When a page of a loan or an ask changes: takes a website tour's screens again. Stop `npm run dev` first. |
+| `npm run languages`                             | How much of each language is translated, and every string that is missing.                               |
+| `npm run check:libraries`                       | When `scripts/libraries.mjs`, `libraries.example.json` or a `wrangler.jsonc` changes.                    |
+| `npm run deploy`, `provision`, `ops`, `observe` | **Production. Never without the owner's go-ahead.** See [Deploys](#deploys).                             |
 
 More local commands (switching books and things, pulling a database down, giving a role) are in
 [CONTRIBUTING.md](CONTRIBUTING.md#1-set-up).

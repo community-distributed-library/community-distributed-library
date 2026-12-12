@@ -6,7 +6,7 @@
   "scripts": {
     "build": "node build.mjs",
     "dev": "npm run build && wrangler dev --port 3001",
-    "test": "node --test --test-concurrency=1 worker.test.js guide.test.js agents.test.js not-found.test.js pictures.test.js tour.test.js"
+    "test": "node --test --test-concurrency=1 worker.test.js guide.test.js agents.test.js not-found.test.js pictures.test.js tour.test.js tour-things.test.js"
   },
   "dependencies": {
     "@cdl/contracts": "*"

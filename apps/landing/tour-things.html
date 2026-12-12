@@ -1,0 +1,123 @@
+<!-- The page around the second tour (/tour/things): build.mjs fills {{cast}}
+     and {{strip}} from tour/things/ (story.mjs, beats.json) with
+     tour/strip.mjs. -->
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Nine guests, four chairs · Community Distributed Library</title>
+		<meta
+			name="description"
+			content="A dinner for ten in a flat with four chairs, told as a comic strip: one neighbour asks a library of things, three neighbours answer, and the whole block ends up at the table."
+		/>
+		<meta name="robots" content="index, follow, max-image-preview:large" />
+		<meta name="color-scheme" content="light dark" />
+		<meta
+			name="theme-color"
+			content="#f5f7f6"
+			media="(prefers-color-scheme: light)"
+		/>
+		<meta
+			name="theme-color"
+			content="#131817"
+			media="(prefers-color-scheme: dark)"
+		/>
+		<link
+			rel="canonical"
+			href="https://community-distributed-library.com/tour/things"
+		/>
+		<link rel="icon" href="/favicon.ico" sizes="any" />
+		<link rel="icon" href="/icon.svg" type="image/svg+xml" />
+		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+		<meta property="og:type" content="article" />
+		<meta property="og:site_name" content="Community Distributed Library" />
+		<meta property="og:locale" content="en_GB" />
+		<meta
+			property="og:url"
+			content="https://community-distributed-library.com/tour/things"
+		/>
+		<meta property="og:title" content="Nine guests, four chairs" />
+		<meta
+			property="og:description"
+			content="One neighbour asks a library of things for chairs. The whole block answers."
+		/>
+		<meta
+			property="og:image"
+			content="https://community-distributed-library.com/images/share-tour-things.jpg"
+		/>
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta
+			property="og:image:alt"
+			content="An illustration of a crowded dinner in a small flat: neighbours squeezed round two tables on folding chairs, a piano stool and a deckchair"
+		/>
+		<meta name="twitter:card" content="summary_large_image" />
+		<link
+			rel="preload"
+			href="/fonts/outfit-latin.woff2"
+			as="font"
+			type="font/woff2"
+			crossorigin
+		/>
+		<link rel="stylesheet" href="/styles.css" />
+	</head>
+	<body>
+		<header class="top">
+			<a class="mark" href="/">
+				<svg viewBox="0 0 1110 936" aria-hidden="true">
+					<path
+						d="M289.6 102.4c135.3 135.2 182.8 323.8 140.6 490.9 167.1-42.2 355.7 5.4 490.9 140.6L820.9 834.1C676.5 689.7 450.1 681.4 314 815.5L208 709.6c134.1-136.1 125.8-362.5-18.6-506.9L289.6 102.4z"
+					/>
+				</svg>
+				<span>Community Distributed Library</span>
+			</a>
+			<nav aria-label="Sections">
+				<a href="/#how">How it works</a>
+				<a href="/#open">Start one</a>
+			</nav>
+		</header>
+
+		<main>
+			<section class="tour-intro">
+				<h1>Nine guests, four chairs</h1>
+				<p>
+					Noor has asked nine people to dinner and owns four chairs. The rest of
+					the block owns a great many more, and has never been asked. This is
+					how six of them got up three flights of stairs, and who came up with
+					them.
+				</p>
+				<p class="tour-small">
+					The screens are the real app, photographed in a made-up library of
+					things, and the notifications say what a real one says. Noor, Wilf and
+					everything in the cupboards are invented. The lift is drawn from life.
+				</p>
+				{{cast}}
+			</section>
+
+			<section class="tour">{{strip}}</section>
+
+			<section class="tour-end">
+				<h2>Your block has cupboards like these</h2>
+				<p>
+					A library is one block, one street or one group of friends, and it
+					lends books or things. Anyone can open one: it runs on your own domain
+					and your own Cloudflare account, and the code is free. The soup is not
+					included.
+				</p>
+				<p class="actions">
+					<a class="button" href="/open-a-library">Start a library</a>
+					<a class="button quiet" href="/tour">The other story: one book</a>
+				</p>
+			</section>
+		</main>
+
+		<footer>
+			<span>Community Distributed Library</span>
+			<a href="/developers">Developers</a>
+			<a href="https://github.com/omrilotan/community-distributed-library"
+				>Open source, public domain</a
+			>
+		</footer>
+	</body>
+</html>

@@ -106,6 +106,7 @@ const TWINS = [
 	["/developers", "/developers.md"],
 	["/guide", "/guide.md"],
 	["/tour", "/tour.md"],
+	["/tour/things", "/tour/things.md"],
 ];
 const BROWSER =
 	"text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,*/*;q=0.8";

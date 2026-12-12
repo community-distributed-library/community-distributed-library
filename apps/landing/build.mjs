@@ -18,6 +18,7 @@ import { fileURLToPath } from "node:url";
 import { Marked, Renderer } from "marked";
 import { tale as loan } from "./tour/story.mjs";
 import { cast, strip } from "./tour/strip.mjs";
+import { tale as things } from "./tour/things/story.mjs";
 import { NodeHtmlMarkdown } from "node-html-markdown";
 
 const require = createRequire(import.meta.url);
@@ -246,12 +247,18 @@ const pages = readdirSync(site)
 	.filter((name) => name.endsWith(".html"))
 	.map((name) => [name, readFileSync(`${site}/${name}`, "utf8")]);
 pages.push(["guide.html", guide()]);
-// /tour: a story as a strip, laid out from tour/ inside its page. What each is made of is also what dates it in the sitemap.
+// /tour and /tour/things: a story as a strip, laid out from tour/ inside
+// its page. What each is made of is also what dates it in the sitemap.
 const TOURS = {
 	tour: {
 		tale: loan,
 		page: "tour.html",
 		from: ["tour.html", "tour/strip.mjs", "tour/story.mjs", "tour/beats.json"],
+	},
+	"tour/things": {
+		tale: things,
+		page: "tour-things.html",
+		from: ["tour-things.html", "tour/strip.mjs", "tour/things"],
 	},
 };
 for (const [path, { tale, page }] of Object.entries(TOURS))
@@ -262,6 +269,7 @@ for (const [path, { tale, page }] of Object.entries(TOURS))
 			.replace("{{cast}}", cast(tale))
 			.replace("{{strip}}", strip(tale)),
 	]);
+mkdirSync(`${dist}/tour`);
 for (const [page, source] of pages) {
 	const html = faq(restyled(source)).replace(
 		/<svg data-icon="([a-z-]+)"([^>]*)><\/svg>/g,

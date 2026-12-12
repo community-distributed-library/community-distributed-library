@@ -17,6 +17,7 @@
 
 - [Run your own library](https://community-distributed-library.com/open-a-library): a one-minute video, what opening a library takes (a domain on Cloudflare, the Workers Paid plan, about twenty minutes), the two ways to do it (the Claude Code plugin, or the guide by hand), and who a library suits
 - [One book, two neighbours](https://community-distributed-library.com/tour): one loan from the first tap to the book back on its shelf, as a strip: every screen and notification on both neighbours' phones, in a made-up library
+- [Nine guests, four chairs](https://community-distributed-library.com/tour/things): a library of things in one block of flats, as a strip: one neighbour asks for chairs, three neighbours offer theirs, one offer is taken, and the chairs end up listed for the next person, in a made-up library
 - [Connect your assistant](https://community-distributed-library.com/assistants): adding a library's MCP server to Claude, ChatGPT or another assistant, signing in, and choosing what it may do
 - [API and MCP server](https://community-distributed-library.com/developers): for developers: each library's MCP server (OAuth sign-in), WebMCP tools, REST API (OpenAPI, personal tokens) and signed webhooks
 - [Source code](https://github.com/omrilotan/community-distributed-library): the repository
