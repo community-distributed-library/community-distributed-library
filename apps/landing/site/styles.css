@@ -1495,9 +1495,10 @@ main > section.guide-layout {
 	border-radius: var(--radius-sm);
 }
 
-/* The tour (/tour): one loan as a strip, read downwards. On a wide screen
-   Sam's side is at the start of the line and Dana's at the end, with time
-   running down the middle; on a phone it is one column, each beat named. */
+/* The tour (/tour): a story as a strip, read downwards. On a
+   wide screen one neighbour's side is at the start of the line and the
+   other's at the end, with time running down the middle; on a phone it is
+   one column, each beat named. */
 .tour-intro {
 	padding-block: 2rem 0 !important;
 }
@@ -1556,7 +1557,7 @@ main > section.guide-layout {
 }
 
 @media (min-width: 52rem) {
-	.cast .dana {
+	.cast .end {
 		flex-direction: row-reverse;
 		text-align: end;
 	}
@@ -1614,17 +1615,17 @@ main > section.tour {
 		border-inline-start: 2px dashed var(--line-strong);
 	}
 
-	.beat.sam {
+	.beat.start {
 		align-items: flex-start;
 		padding-inline-end: 54%;
 	}
 
-	.beat.dana {
+	.beat.end {
 		align-items: flex-end;
 		padding-inline-start: 54%;
 	}
 
-	.beat.dana .who {
+	.beat.end .who {
 		flex-direction: row-reverse;
 	}
 
@@ -1638,12 +1639,12 @@ main > section.tour {
 		flex: 0 1 46%;
 	}
 
-	.beat.pair .sam {
+	.beat.pair .start {
 		order: -1;
 		align-items: flex-start;
 	}
 
-	.beat.pair .dana {
+	.beat.pair .end {
 		align-items: flex-end;
 	}
 

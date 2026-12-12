@@ -7,13 +7,14 @@
 //            library's own, so none are written here)
 //   time     time passing; "handoff" is the day and period they agreed
 //
-// `who` is whose side of the page it sits on: "sam", "dana" or "both".
+// `who` is whose side of the page it sits on: "sam", "dana" or "both"; each
+// of the two has a side of the page (`side` below).
 // A `pair` is two beats side by side. capture.mjs names the same screens and
 // notices; tour.test.js fails when the two lists differ.
 
 export const PEOPLE = {
-	sam: { name: "Sam", line: "moved in last month" },
-	dana: { name: "Dana", line: "has more books than shelves" },
+	sam: { name: "Sam", line: "moved in last month", side: "start" },
+	dana: { name: "Dana", line: "has more books than shelves", side: "end" },
 };
 
 /** Every beat on its own: a pair counts as its two halves. */
@@ -237,3 +238,14 @@ export const story = [
 		text: "That evening Sam finally opens a box. It is the one with the books in. Three of them are on the street's shelves by bedtime.",
 	},
 ];
+
+/** What strip.mjs needs to lay this story out. */
+export const tale = {
+	library: "Our Street Library",
+	people: PEOPLE,
+	story,
+	/** A drawing is site<drawn><scene>-drawn.jpg; a portrait, <who> for <scene>. */
+	drawn: "/images/tour-",
+	screens: "/images/tour/",
+	beats: new URL("beats.json", import.meta.url),
+};

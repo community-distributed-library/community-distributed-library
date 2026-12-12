@@ -16,6 +16,7 @@ import {
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { Marked, Renderer } from "marked";
+import { tale as loan } from "./tour/story.mjs";
 import { cast, strip } from "./tour/strip.mjs";
 import { NodeHtmlMarkdown } from "node-html-markdown";
 
@@ -123,11 +124,11 @@ const faq = (html) => {
 	);
 };
 
-// The last commit to a file, as YYYY-MM-DD; "" with no git history to ask
-// (a copy without .git).
-const changed = (file) => {
+// The last commit to a file, or to any of several, as YYYY-MM-DD; "" with no
+// git history to ask (a copy without .git).
+const changed = (...files) => {
 	try {
-		return execFileSync("git", ["log", "-1", "--format=%cs", "--", file], {
+		return execFileSync("git", ["log", "-1", "--format=%cs", "--", ...files], {
 			cwd: here,
 			encoding: "utf8",
 			stdio: ["ignore", "pipe", "ignore"],
@@ -245,14 +246,22 @@ const pages = readdirSync(site)
 	.filter((name) => name.endsWith(".html"))
 	.map((name) => [name, readFileSync(`${site}/${name}`, "utf8")]);
 pages.push(["guide.html", guide()]);
-// /tour: one loan as a strip, laid out from tour/ inside tour.html.
-pages.push([
-	"tour.html",
-	readFileSync(`${here}tour.html`, "utf8")
-		.replace(/^<!--[\s\S]*?-->\n/, "")
-		.replace("{{cast}}", cast())
-		.replace("{{strip}}", strip()),
-]);
+// /tour: a story as a strip, laid out from tour/ inside its page. What each is made of is also what dates it in the sitemap.
+const TOURS = {
+	tour: {
+		tale: loan,
+		page: "tour.html",
+		from: ["tour.html", "tour/strip.mjs", "tour/story.mjs", "tour/beats.json"],
+	},
+};
+for (const [path, { tale, page }] of Object.entries(TOURS))
+	pages.push([
+		`${path}.html`,
+		readFileSync(`${here}${page}`, "utf8")
+			.replace(/^<!--[\s\S]*?-->\n/, "")
+			.replace("{{cast}}", cast(tale))
+			.replace("{{strip}}", strip(tale)),
+	]);
 for (const [page, source] of pages) {
 	const html = faq(restyled(source)).replace(
 		/<svg data-icon="([a-z-]+)"([^>]*)><\/svg>/g,
@@ -286,8 +295,8 @@ const sitemap = readFileSync(`${site}/sitemap.xml`, "utf8").replace(
 		const date =
 			path === "guide"
 				? changed("../../docs/self-hosting.md")
-				: path === "tour"
-					? changed("tour")
+				: TOURS[path]
+					? changed(...TOURS[path].from)
 					: changed(`site/${path || "index"}.html`);
 		return date ? `${loc}${indent}<lastmod>${date}</lastmod>` : loc;
 	},
