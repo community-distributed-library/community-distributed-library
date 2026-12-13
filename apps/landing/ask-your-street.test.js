@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { before, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
+import sharp from "sharp";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
 const FILM = "/video/ask-your-street.mp4";
+const ORIGIN = "https://community-distributed-library.com";
 
 /**
  * /ask-your-street: for someone wondering whether their street wants a
@@ -55,4 +57,58 @@ describe("the page for asking a street first (/ask-your-street)", () => {
 			assert.match(from, /<a[^>]*href="\/ask-your-street"/);
 		});
 	}
+
+	it("is found by search engines at one address", () => {
+		assert.match(
+			html,
+			new RegExp(
+				`<link\\s+rel="canonical"\\s+href="${ORIGIN}/ask-your-street"`,
+			),
+		);
+		assert.match(html, /<meta name="robots" content="index, follow/);
+		assert.match(html, /<meta\s+name="description"\s+content="[^"]{80,160}"/);
+		assert.match(
+			readFileSync(`${here}dist/sitemap.xml`, "utf8"),
+			new RegExp(`<loc>${ORIGIN}/ask-your-street</loc>`),
+		);
+	});
+
+	it("shares as a picture of its own, the size a link preview wants", async () => {
+		assert.match(html, /name="twitter:card"\s+content="summary_large_image"/);
+		const image = /property="og:image"\s+content="([^"]+)"/.exec(html)?.[1];
+		assert.ok(image?.startsWith(`${ORIGIN}/images/share-`), image);
+		const file = `${here}site${new URL(image).pathname}`;
+		assert.ok(existsSync(file), image);
+		const { width, height } = await sharp(file).metadata();
+		assert.deepEqual([width, height], [1200, 630]);
+		assert.match(html, /property="og:image:width"\s+content="1200"/);
+		assert.match(html, /property="og:image:height"\s+content="630"/);
+		assert.match(html, /property="og:image:alt"\s+content="[^"]{30,}"/);
+		for (const other of ["index", "open-a-library", "tour"])
+			assert.ok(
+				!readFileSync(`${here}dist/${other}.html`, "utf8").includes(image),
+				`${other} shares the same picture`,
+			);
+	});
+
+	it("describes the film as structured data, with its real length", () => {
+		const block = [
+			...html.matchAll(
+				/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g,
+			),
+		]
+			.map(([, json]) => JSON.parse(json))
+			.find((data) => data["@type"] === "VideoObject");
+		assert.ok(block, "a VideoObject");
+		assert.equal(block.contentUrl, `${ORIGIN}${FILM}`);
+		assert.ok(existsSync(`${here}site${new URL(block.thumbnailUrl).pathname}`));
+		const seconds = Number(
+			/PT(?:(\d+)M)?(\d+)S/
+				.exec(block.duration)
+				?.slice(1)
+				.reduce((m, s) => Number(m ?? 0) * 60 + Number(s)),
+		);
+		assert.ok(seconds >= 80 && seconds <= 90, block.duration);
+		assert.ok(block.transcript?.includes("wallpaper steamer"), "a transcript");
+	});
 });
