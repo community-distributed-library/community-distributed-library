@@ -1,0 +1,27 @@
+01	seed 1 (3 read)	3.21 s of 3.20	x1.11	12/13 words	heard: Tuesday, Aussie is taking the wallpaper off the hall with a butter knife.
+02	seed 1 (1 read)	2.49 s of 2.80	x1.00	8/9 words	heard: Aussie asks the street chat for a wallpaper steamer.
+03	seed 1 (1 read)	1.72 s of 3.20	x1.00	9/9 words
+04	seed 1 (1 read)	1.12 s of 1.30	x1.00	4/4 words
+05	seed 1 (1 read)	1.56 s of 1.70	x1.00	6/6 words
+06	seed 1 (1 read)	1.86 s of 2.30	x1.00	7/7 words
+07	seed 1 (1 read)	2.62 s of 3.40	x1.00	8/9 words	heard: Thursday, when he finds the message. Is it still needed?
+08	seed 1 (1 read)	3.37 s of 4.00	x1.00	11/12 words	heard: Dev finds it at 3 in the morning. Answer here or privately.
+09	seed 1 (1 read)	1.42 s of 2.00	x1.00	4/4 words
+10	seed 1 (1 read)	1.66 s of 2.60	x1.00	5/5 words
+11	seed 1 (1 read)	1.34 s of 1.50	x1.00	3/4 words	heard: Aussie buys a steamer.
+12	seed 1 (1 read)	1.87 s of 2.80	x1.00	8/8 words
+13	seed 1 (1 read)	2.68 s of 4.10	x1.00	13/13 words
+14	seed 1 (1 read)	2.67 s of 3.70	x1.00	11/11 words
+15	seed 1 (1 read)	1.97 s of 2.90	x1.00	8/8 words
+16	seed 2 (2 read)	3.16 s of 3.80	x1.00	15/15 words
+17	seed 1 (1 read)	1.57 s of 2.20	x1.00	7/7 words
+18	seed 1 (1 read)	3.90 s of 4.60	x1.00	15/15 words
+19	seed 1 (1 read)	1.27 s of 2.00	x1.00	6/6 words
+20	seed 1 (1 read)	2.68 s of 3.00	x1.00	9/9 words
+21	seed 1 (1 read)	3.43 s of 4.20	x1.00	12/12 words
+22	seed 1 (1 read)	1.30 s of 1.70	x1.00	6/6 words
+23	seed 1 (1 read)	1.28 s of 1.80	x1.00	6/6 words
+24	seed 1 (1 read)	2.70 s of 3.00	x1.00	9/9 words
+25	seed 1 (1 read)	2.91 s of 3.80	x1.00	12/12 words
+26	seed 1 (1 read)	2.36 s of 3.80	x1.00	11/11 words
+27	seed 1 (1 read)	1.36 s of 2.00	x1.00	5/5 words

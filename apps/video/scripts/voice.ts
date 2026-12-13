@@ -30,11 +30,16 @@ import { join } from "node:path";
 const GAP = 0.15;
 
 const root = new URL("..", import.meta.url).pathname;
+/**
+ * FILM=neighbours reads voice/neighbours/ and writes public/neighbours/voice.mp3
+ * and src/neighbours/words.json; the explainer is voice/, public/, src/.
+ */
+const film = process.env.FILM ?? "";
 const lines: { text: string; at: number }[] = JSON.parse(
-	readFileSync(join(root, "voice", "lines.json"), "utf8"),
+	readFileSync(join(root, "voice", film, "lines.json"), "utf8"),
 ).lines;
 const clips = lines.map((_, i) =>
-	join(root, "voice", "clips", `${String(i + 1).padStart(2, "0")}.mp3`),
+	join(root, "voice", film, "clips", `${String(i + 1).padStart(2, "0")}.mp3`),
 );
 const scratch = mkdtempSync(join(tmpdir(), "cdl-voice-"));
 
@@ -73,7 +78,8 @@ const chain = starts.map(
 );
 const placed = starts.map((_, i) => `[p${i}]`).join("");
 const filter = `${chain.join(";")};${placed}amix=inputs=${clips.length}:normalize=0:dropout_transition=0,loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000[out]`;
-const voice = join(root, "public", "voice.mp3");
+const voice = join(root, "public", film, "voice.mp3");
+mkdirSync(join(root, "public", film), { recursive: true });
 run("ffmpeg", [
 	"-v",
 	"error",
@@ -229,7 +235,7 @@ for (let i = 0; i < words.length; i++) {
 
 const duration = seconds(voice);
 writeFileSync(
-	join(root, "src", "words.json"),
+	join(root, "src", film, "words.json"),
 	JSON.stringify(
 		{ durationMs: Math.round(duration * 1000), sentences },
 		(_key, value) => (typeof value === "number" ? Math.round(value) : value),

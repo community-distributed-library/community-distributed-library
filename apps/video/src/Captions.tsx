@@ -1,5 +1,6 @@
 import { useCurrentFrame } from "remotion";
-import { frameAt, sentences, type Word } from "./timing.ts";
+import { frameAt, type Sentence, type Word } from "./timeline.ts";
+import { explainer } from "./timing.ts";
 import { palette, radius } from "./theme.ts";
 import { useShape } from "./ui.tsx";
 
@@ -9,7 +10,7 @@ type Chunk = { words: Word[]; start: number; end: number };
  * The narration in short pieces, a sentence or part of one at a time. A
  * piece breaks at a comma or colon when it can, so it reads as said.
  */
-function chunks(limit: number): Chunk[] {
+function chunks(sentences: Sentence[], limit: number): Chunk[] {
 	const pieces: Word[][] = [];
 	for (const { words } of sentences) {
 		let piece: Word[] = [];
@@ -39,14 +40,25 @@ function chunks(limit: number): Chunk[] {
 	});
 }
 
-const byLimit = new Map<number, Chunk[]>();
+const cache = new Map<string, Chunk[]>();
 
-export function Captions() {
+/** The narration as captions; the explainer's unless another film's is given. */
+export function Captions({
+	sentences = explainer.sentences,
+	film = "explainer",
+	bottom,
+}: {
+	sentences?: Sentence[];
+	film?: string;
+	/** Pixels from the bottom of the frame, if not the shape's own. */
+	bottom?: number;
+}) {
 	const frame = useCurrentFrame();
 	const { width, gutter, captionBottom, captionSize, captionChars, portrait } =
 		useShape();
-	const all = byLimit.get(captionChars) ?? chunks(captionChars);
-	byLimit.set(captionChars, all);
+	const key = `${film}:${captionChars}`;
+	const all = cache.get(key) ?? chunks(sentences, captionChars);
+	cache.set(key, all);
 	const chunk = all.find(({ start, end }) => frame >= start && frame < end);
 	if (!chunk) return null;
 	return (
@@ -55,7 +67,7 @@ export function Captions() {
 				position: "absolute",
 				left: 0,
 				right: 0,
-				bottom: captionBottom,
+				bottom: bottom ?? captionBottom,
 				display: "flex",
 				justifyContent: "center",
 				padding: `0 ${gutter}px`,

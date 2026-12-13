@@ -47,8 +47,11 @@ const FASTEST = 1.25;
 const SEEDS = [1, 2, 3, 4, 5, 6];
 
 const root = new URL("..", import.meta.url).pathname;
+/** FILM=neighbours records voice/neighbours/; the explainer is voice/. */
+const film = process.env.FILM ?? "";
+const lines = join(root, "voice", film);
 const script: Script = JSON.parse(
-	readFileSync(join(root, "voice", "lines.json"), "utf8"),
+	readFileSync(join(lines, "lines.json"), "utf8"),
 );
 const takes = Number(process.env.TAKES ?? 2);
 const server = process.env.VOICESTUDIO_URL ?? "http://localhost:3900";
@@ -94,8 +97,8 @@ const tokens = (text: string) =>
 		.map(norm)
 		.filter(Boolean);
 
-const work = join(root, "out", "voice");
-const clips = join(root, "voice", "clips");
+const work = join(root, "out", film ? `voice-${film}` : "voice");
+const clips = join(lines, "clips");
 if (!only.length) rmSync(work, { recursive: true, force: true });
 mkdirSync(work, { recursive: true });
 mkdirSync(clips, { recursive: true });
@@ -175,7 +178,7 @@ function matched(want: string[], heard: string[]) {
 
 const trim =
 	"silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.03";
-const record = join(root, "voice", "takes.txt");
+const record = join(lines, "takes.txt");
 const rows = new Map<string, string>(
 	only.length && existsSync(record)
 		? readFileSync(record, "utf8")

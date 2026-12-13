@@ -1,8 +1,12 @@
 import { Composition } from "remotion";
 import { Explainer, length } from "./Explainer.tsx";
+import * as neighbours from "./neighbours/Neighbours.tsx";
 import { FPS, frames } from "./theme.ts";
 
-/** One video, in the two shapes it is shown in. */
+/**
+ * The explainer, in the two shapes it is shown in, and the film for a
+ * street's group chat, portrait only.
+ */
 export function Root() {
 	return (
 		<>
@@ -18,6 +22,14 @@ export function Root() {
 					durationInFrames={length}
 				/>
 			))}
+			<Composition
+				id="neighbours"
+				component={neighbours.Neighbours}
+				width={neighbours.WIDTH}
+				height={neighbours.HEIGHT}
+				fps={FPS}
+				durationInFrames={neighbours.length}
+			/>
 		</>
 	);
 }

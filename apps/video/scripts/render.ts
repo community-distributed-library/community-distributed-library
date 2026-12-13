@@ -1,5 +1,7 @@
 /**
- * Render the explainer, both shapes, into out/.
+ * Render the explainer, both shapes, into out/; or, with FILM=neighbours, the
+ * film for a street's group chat, portrait only, small enough for WhatsApp to
+ * send as a video (under 16 MB).
  *
  * Usage:
  *   npm run render                         both videos, out/explainer-<shape>.mp4
@@ -20,13 +22,18 @@ const { values } = parseArgs({
 	options: { stills: { type: "string" }, only: { type: "string" } },
 });
 const root = new URL("..", import.meta.url).pathname;
-const shapes = values.only ? [values.only] : ["landscape", "portrait"];
+const film = process.env.FILM;
+const shapes = film
+	? ["portrait"]
+	: values.only
+		? [values.only]
+		: ["landscape", "portrait"];
 
 const serveUrl = await bundle({ entryPoint: join(root, "src", "index.ts") });
 // Away from 3000, where a Remotion Studio of another project may be running.
 const port = 3110;
 for (const shape of shapes) {
-	const id = `explainer-${shape}`;
+	const id = film ?? `explainer-${shape}`;
 	const composition = await selectComposition({
 		serveUrl,
 		id,
@@ -40,7 +47,12 @@ for (const shape of shapes) {
 				composition.durationInFrames - 1,
 				Math.round(second * composition.fps),
 			);
-			const output = join(root, "out", "stills", `${shape}-${second}.png`);
+			const output = join(
+				root,
+				"out",
+				"stills",
+				`${film ?? shape}-${second}.png`,
+			);
 			await renderStill({
 				serveUrl,
 				composition,
@@ -58,7 +70,7 @@ for (const shape of shapes) {
 		serveUrl,
 		composition,
 		codec: "h264",
-		crf: 18,
+		...(film ? { videoBitrate: "1100k" } : { crf: 18 }),
 		audioBitrate: "192k",
 		outputLocation: output,
 		inputProps: { shape },
