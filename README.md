@@ -4,7 +4,7 @@ Neighbours lend each other what they already own. Everything stays in its owner'
 is the shared part: one catalogue, requests, a handoff time that suits both people, a record of who
 holds what, and reminders.
 
-[![A street drawn in green ink, with books, a drill and a ladder set out on a bench, under the words "Start one for your street"](apps/landing/site/video/open-a-library-drawn.jpg)](https://community-distributed-library.com/open-a-library)
+[![A street of brick houses drawn in green and orange ink, with books, a drill and a ladder set out on a bench, under the words "Start one for your street"](apps/landing/site/video/open-a-library-street-drawn.jpg)](https://community-distributed-library.com/open-a-library)
 
 [Watch the one-minute video](https://community-distributed-library.com/open-a-library) on what a
 library is and how to open one for your street.
