@@ -10,6 +10,7 @@ const PAGES = [
 	"index",
 	"assistants",
 	"open-a-library",
+	"ask-your-street",
 	"developers",
 	"guide",
 	"tour",

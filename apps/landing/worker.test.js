@@ -103,6 +103,7 @@ const TWINS = [
 	["/", "/index.md"],
 	["/assistants", "/assistants.md"],
 	["/open-a-library", "/open-a-library.md"],
+	["/ask-your-street", "/ask-your-street.md"],
 	["/developers", "/developers.md"],
 	["/guide", "/guide.md"],
 	["/tour", "/tour.md"],

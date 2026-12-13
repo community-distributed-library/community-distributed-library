@@ -638,6 +638,40 @@ main > section.elsewhere {
 	background: var(--surface);
 }
 
+/* Ask your street first (ask-your-street.html): the film is upright, for a
+   phone, so it stands narrow; the message to send sits in a quiet box. */
+.film-upright video {
+	max-inline-size: 22rem;
+	aspect-ratio: 9 / 16;
+}
+
+.film-upright .actions {
+	margin-block-start: 1.25rem;
+}
+
+.film-note {
+	margin-block-start: 0.5rem;
+	color: var(--muted);
+}
+
+.send-with {
+	max-inline-size: var(--measure);
+	margin-block-start: 1rem;
+	margin-inline: 0;
+	padding: 1.25rem 1.5rem;
+	border: 1px solid var(--line-strong);
+	border-radius: var(--radius);
+	background: var(--surface);
+}
+
+img.upright {
+	display: block;
+	inline-size: 100%;
+	max-inline-size: 26rem;
+	block-size: auto;
+	margin-inline: auto;
+}
+
 .transcript {
 	margin-block-start: 1.25rem;
 	max-inline-size: var(--measure);

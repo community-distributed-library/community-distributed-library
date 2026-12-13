@@ -9,6 +9,7 @@ const PAGES = [
 	"/",
 	"/tour",
 	"/open-a-library",
+	"/ask-your-street",
 	"/assistants",
 	"/guide",
 	"/developers",
