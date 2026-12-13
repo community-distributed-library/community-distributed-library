@@ -85,7 +85,7 @@ export const story = [
 		scene: "gwen-reads",
 		who: "gwen",
 		size: [800, 800],
-		alt: "Gwen at a kitchen table at night under a lamp, following a line in a very thick book with one finger, an enormous dictionary open beside it with a cat asleep on the pages, a notebook and a cup of tea",
+		alt: "Gwen at a kitchen table at night under a lamp, following a line in a thick novel with one finger, an enormous dictionary open beside it with a cat asleep on the pages, a closed notebook, a teapot and a cup of tea",
 		text: "The reader who has it is Gwen. Gwen is from here. Gwen took up Hebrew at an evening class six years ago, for a holiday, and somehow never put it down. This is Gwen's first whole novel, and it goes at four pages a night, with a dictionary.",
 	},
 	{
@@ -93,7 +93,7 @@ export const story = [
 		who: "tamar",
 		small: true,
 		size: [800, 800],
-		alt: "Tamar at a rainy window, doing a sum on the back of an envelope with a pencil and counting on the fingers of the other hand",
+		alt: "Tamar standing at the cooker in a puffy jacket and a long scarf, stirring a saucepan that is boiling over with one hand and doing a sum with a pencil on the back of an envelope with the other, with rain on the kitchen window",
 		text: "Gwen is on page 212. Tamar does the sum on the back of an envelope, and then again to be sure. It comes to ninety-seven more nights.",
 	},
 	{
@@ -145,7 +145,7 @@ export const story = [
 		who: "both",
 		wide: true,
 		size: [1200, 800],
-		alt: "On the bench under the awning of the town library, in the rain, Gwen holds out a thick book in a striped carrier bag with both hands, Tamar reaches for it with a phone in the other hand, and the librarian watches through the window",
+		alt: "On the bench under the awning of the town library, in the rain, Gwen holds a thick book in a striped carrier bag in both arms, Tamar reaches for it with one hand and holds a phone in the other, and a young librarian in a bow tie watches through the window",
 		text: "Only now does the library say where: the bench outside the town library, the dry end. Gwen has put the book in a carrier bag against the rain, and hands it over in both hands, like somebody else's baby.",
 	},
 	{
@@ -194,7 +194,7 @@ export const story = [
 		scene: "call",
 		who: "tamar",
 		size: [800, 800],
-		alt: "Tamar at a kitchen table on a video call, the phone propped against a teapot showing an older woman holding up the same thick book with a bookmark near its beginning, and Tamar with a hand clapped over a grin",
+		alt: "Tamar at a kitchen table on a video call, the phone propped against a teapot showing an older woman with a long white plait holding up the same thick book with a bookmark near its beginning, and Tamar with a hand clapped over a grin",
 		text: "Tamar's mother rings from home and holds a book up to the camera: page ninety, and nobody is to say a word. For the first time since the summer, Tamar is ahead.",
 	},
 ];
