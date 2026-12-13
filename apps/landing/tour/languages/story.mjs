@@ -82,7 +82,7 @@ export const story = [
 		text: "It says that Avner said yes. Avner says yes to everybody. The book came over in Avner's suitcase in the space meant for the coffee, went out the same week, and has not been home since.",
 	},
 	{
-		scene: "gwen-reads",
+		scene: "gwen-dictionary",
 		who: "gwen",
 		size: [800, 800],
 		alt: "Gwen at a kitchen table at night under a lamp, following a line in a thick novel with one finger, an enormous dictionary open beside it with a cat asleep on the pages, a closed notebook, a teapot and a cup of tea",
