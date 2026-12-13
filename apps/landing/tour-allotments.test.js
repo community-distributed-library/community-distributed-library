@@ -20,14 +20,14 @@ const named = (kind) =>
 const escaped = (text) =>
 	text.replaceAll("&", "&amp;").replaceAll('"', "&quot;");
 const STORIES = [
-	"/tour",
+	"/tour/books",
 	"/tour/things",
 	"/tour/languages",
 	"/tour/allotments",
 ];
 
 /**
- * /tour/allotments is the fourth story, put together the way /tour is: the
+ * /tour/allotments is the fourth story, put together the way /tour/books is: the
  * story (tour/allotments/story.mjs), what the capture took from a real
  * library of things shared by two allotment sites
  * (tour/allotments/beats.json and site/images/tour-allotments/, written by
@@ -145,20 +145,6 @@ describe("the tour of a library of things on two allotment sites", () => {
 		assert.doesNotMatch(markdown, /!\[\]\(/);
 		assert.match(markdown, new RegExp(`${tale.library}\\s*\\n`));
 		assert.match(markdown, /### /);
-	});
-
-	it("is led to from each other story, and leads to each of them", () => {
-		for (const path of STORIES) {
-			const page = readFileSync(`${here}dist${path}.html`, "utf8");
-			const [end] =
-				page.match(/<section class="tour-end">[\s\S]*?<\/section>/) ?? [];
-			for (const other of STORIES.filter((story) => story !== path))
-				assert.match(
-					end,
-					new RegExp(`<a[^>]*href="${other}"`),
-					`${path} leads to ${other}`,
-				);
-		}
 	});
 
 	it("has a card on the front page, beside the other stories", () => {

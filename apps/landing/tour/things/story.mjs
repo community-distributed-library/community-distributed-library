@@ -1,7 +1,7 @@
 // The second tour, in order (/tour/things): one ask in a made-up library of
 // things, told as a strip. It is a story about a dinner first and about the
 // app second: most beats are drawings, and a screen is there only where the
-// story turns on it. Each entry is one beat, as in ../story.mjs:
+// story turns on it. Each entry is one beat, as in ../books/story.mjs:
 //
 //   scene    a drawing (site/images/tour-things-<scene>-drawn.jpg and .webp)
 //   screen   what a phone shows (site/images/tour-things/<screen>.*,

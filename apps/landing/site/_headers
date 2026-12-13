@@ -20,6 +20,8 @@
   Content-Type: text/html; charset=utf-8
 /tour
   Content-Type: text/html; charset=utf-8
+/tour/books
+  Content-Type: text/html; charset=utf-8
 /tour/things
   Content-Type: text/html; charset=utf-8
 /tour/languages

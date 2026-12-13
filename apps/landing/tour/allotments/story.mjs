@@ -2,7 +2,7 @@
 // between two allotment sites, in a made-up library of things, told as a
 // strip. It is a story about two neighbours first and about the app second:
 // most beats are drawings, and a screen is there only where the story turns
-// on it. Each entry is one beat, as in ../story.mjs:
+// on it. Each entry is one beat, as in ../books/story.mjs:
 //
 //   scene    a drawing (site/images/tour-allotments-<scene>-drawn.jpg and
 //            .webp)

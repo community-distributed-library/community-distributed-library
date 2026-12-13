@@ -1,20 +1,20 @@
 #!/usr/bin/env node
-// The tour's pictures and words (/tour): one loan played out in a made-up
+// The first story's pictures and words (/tour/books): one loan played out in a made-up
 // library, from the first tap to the book being back on its shelf.
 //
-//   npm run tour      (stop `npm run dev` first: it uses the same ports)
+//   npm run tour:books   (stop `npm run dev` first: it uses the same ports)
 //
-// It starts a clean library (stack.mjs), fills it with library.sql and
+// It starts a clean library (../stack.mjs), fills it with library.sql and
 // books.json, then does what Sam and Dana would do on two phones, with the
 // real pages and the real buttons. What it leaves:
 //
 //   site/images/tour/<screen>.jpg and .webp   one per screen it stops at
-//   tour/beats.json                           what was agreed, and every
+//   tour/books/beats.json                     what was agreed, and every
 //                                             message the library sent
 //
 // story.mjs tells the story in order and names these screens and
 // notifications; build.mjs lays the page out from the two. A screen or a
-// notification added here needs its place there (tour.test.js checks both
+// notification added here needs its place there (tour-books.test.js checks both
 // ways).
 //
 // Time cannot pass in a test library. A handoff can only be agreed for
@@ -23,10 +23,10 @@
 // must not show a date, or it would disagree with the screens before it.
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { open } from "./phones.mjs";
-import { root } from "./stack.mjs";
+import { open } from "../phones.mjs";
+import { root } from "../stack.mjs";
 
-const here = join(root, "apps/landing/tour");
+const here = join(root, "apps/landing/tour/books");
 const pictures = join(root, "apps/landing/site/images/tour");
 // The made-up library holds twelve books, and a street's library holds more:
 // the count on the front page is written over with this, and nothing else

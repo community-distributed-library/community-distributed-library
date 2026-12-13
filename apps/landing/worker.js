@@ -18,6 +18,7 @@ const TWINS = {
 	"/developers": "/developers.md",
 	"/guide": "/guide.md",
 	"/tour": "/tour.md",
+	"/tour/books": "/tour/books.md",
 	"/tour/things": "/tour/things.md",
 	"/tour/languages": "/tour/languages.md",
 	"/tour/allotments": "/tour/allotments.md",

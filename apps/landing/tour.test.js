@@ -3,30 +3,30 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { before, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
-import { Message } from "@cdl/contracts";
-import sharp from "sharp";
-import { every as beatsOf, tale } from "./tour/story.mjs";
-import { strip } from "./tour/strip.mjs";
-
-const every = beatsOf();
 
 const here = fileURLToPath(new URL(".", import.meta.url));
 const ORIGIN = "https://community-distributed-library.com";
-const beats = JSON.parse(readFileSync(`${here}tour/beats.json`, "utf8"));
-const { render } = await import("../../services/notify/src/templates.ts");
-const named = (kind) =>
-	every.filter((beat) => beat[kind]).map((beat) => beat[kind]);
-const escaped = (text) =>
-	text.replaceAll("&", "&amp;").replaceAll('"', "&quot;");
+const REPO = "https://github.com/omrilotan/community-distributed-library";
+/** The stories, in the order a reader is led through them. */
+const STORIES = [
+	"/tour/books",
+	"/tour/things",
+	"/tour/languages",
+	"/tour/allotments",
+];
+const section = (html, name) =>
+	html.match(
+		new RegExp(
+			`<section class="(?:[^"]* )?${name}(?: [^"]*)?"[\\s\\S]*?</section>`,
+		),
+	)?.[0] ?? "";
 
 /**
- * /tour is put together from three things that have to agree: the story
- * (tour/story.mjs), what the capture took from a real library (tour/beats.json
- * and site/images/tour/, written by `npm run tour`), and the drawings. When
- * one of these tests fails after a change to the app or to a message, run
- * `npm run tour` and read the page again.
+ * /tour is the page about the people: what a library is for, the four stories
+ * that show it, and how to tell us a real one. Each story lives one step
+ * under it (/tour/books and the rest), leads to the next and leads back here.
  */
-describe("the tour", () => {
+describe("the page of stories", () => {
 	let html;
 	let markdown;
 	before(() => {
@@ -38,61 +38,57 @@ describe("the tour", () => {
 		markdown = readFileSync(`${here}dist/tour.md`, "utf8");
 	});
 
-	it("is one whole page, with nothing left to fill in", () => {
+	it("is one whole page, and is not itself a story", () => {
 		assert.equal(html.match(/<html/g).length, 1);
 		assert.equal(html.match(/<main/g).length, 1);
 		assert.doesNotMatch(html, /\{\{/);
+		assert.doesNotMatch(html, /class="beat/);
 	});
 
-	it("shows every screen the capture took, and no screen it did not", () => {
-		const shown = named("screen").sort();
-		assert.deepEqual(shown, Object.keys(beats.screens).sort());
-		assert.deepEqual(
-			readdirSync(`${here}site/images/tour`).sort(),
-			shown.flatMap((name) => [`${name}.jpg`, `${name}.webp`]).sort(),
-		);
-	});
-
-	it("says every message the library sent, and no other", () => {
-		assert.deepEqual(named("notice").sort(), Object.keys(beats.notices).sort());
-	});
-
-	it("keeps only messages a library can still send", () => {
-		for (const [name, { message }] of Object.entries(beats.notices))
-			assert.ok(Message.safeParse(message).success, `${name} is no message`);
-	});
-
-	it("says in each notification what the email Worker says today", () => {
-		for (const [name, { message }] of Object.entries(beats.notices)) {
-			const { subject, text } = render(message);
-			assert.ok(html.includes(escaped(subject)), `${name}: its title`);
-			assert.ok(
-				html.includes(escaped(text.split("\n").find((line) => line.trim()))),
-				`${name}: its first line`,
+	it("leads to every story, each with a drawing from it", () => {
+		const cards = section(html, "stories").split('<li class="story">').slice(1);
+		assert.equal(cards.length, STORIES.length);
+		for (const [index, path] of STORIES.entries()) {
+			assert.match(cards[index], new RegExp(`<a[^>]*href="${path}"`), path);
+			assert.match(
+				cards[index],
+				/<img[^>]*src="\/images\/tour-[a-z0-9-]+-drawn\.jpg"/,
 			);
 		}
 	});
 
-	it("has each drawing in both formats, at the size the story gives", async () => {
-		for (const { scene, size } of every.filter((beat) => beat.scene)) {
-			const file = `${here}site/images/tour-${scene}-drawn`;
-			assert.ok(existsSync(`${file}.webp`), `${scene} has no webp`);
-			const { width, height } = await sharp(`${file}.jpg`).metadata();
-			assert.deepEqual([width, height], size, scene);
-		}
+	it("says a library is ready for an assistant and made for people", () => {
+		const made = section(html, "stories-made");
+		assert.match(made, /<a[^>]*href="\/assistants"/);
+		assert.match(made, /assistant/);
+		assert.match(made, /-drawn\.jpg"/);
 	});
 
-	it("names the day the two agreed on as a weekday, never as a date", () => {
-		const day = new Date(`${beats.handoff.day}T12:00:00Z`).toLocaleDateString(
-			"en-GB",
-			{ weekday: "long", timeZone: "UTC" },
-		);
-		assert.ok(html.includes(`${day} ${beats.handoff.period}`));
-		assert.ok(html.includes(`${beats.daysLater} days later`));
+	it("asks for a reader's own story, on a form that exists", () => {
+		const tell = section(html, "stories-tell");
+		assert.match(tell, /-drawn\.jpg"/);
+		const [, template] =
+			tell.match(
+				new RegExp(`href="${REPO}/issues/new\\?template=([a-z-]+\\.md)"`),
+			) ?? [];
+		assert.ok(template, "no link to a form");
+		assert.ok(existsSync(`${here}../../.github/ISSUE_TEMPLATE/${template}`));
+	});
+
+	it("offers help with opening a library, on a form that exists", () => {
+		const help = section(html, "stories-help");
+		assert.match(help, /-drawn\.jpg"/);
+		assert.match(help, /<a[^>]*href="\/open-a-library"/);
+		const [, template] =
+			help.match(
+				new RegExp(`href="${REPO}/issues/new\\?template=([a-z-]+\\.md)"`),
+			) ?? [];
+		assert.ok(template, "no link to a form");
+		assert.ok(existsSync(`${here}../../.github/ISSUE_TEMPLATE/${template}`));
 	});
 
 	it("has a Markdown twin, a sitemap entry and a place in llms.txt", () => {
-		assert.match(markdown, new RegExp(`url: ${ORIGIN}/tour`));
+		assert.match(markdown, new RegExp(`url: ${ORIGIN}/tour\\n`));
 		assert.match(
 			readFileSync(`${here}dist/sitemap.xml`, "utf8"),
 			new RegExp(`<loc>${ORIGIN}/tour</loc>`),
@@ -103,74 +99,38 @@ describe("the tour", () => {
 		);
 	});
 
-	it("tells its story in Markdown without the portraits", () => {
-		assert.doesNotMatch(markdown, /!\[\]\(/);
-		assert.match(markdown, /Our Street Library\s*\n/);
-		assert.match(markdown, /### Dana says yes/);
-	});
-
-	it("is where the front page sends a visitor who wants to see a loan", () => {
-		const front = readFileSync(`${here}dist/index.html`, "utf8");
-		const [look] =
-			front.match(/<section class="look" id="look">[\s\S]*?<\/section>/) ?? [];
-		assert.match(look, /<a[^>]*href="\/tour"/);
-	});
-
-	it("is offered by the front page's first screen, beside how it works", () => {
-		const front = readFileSync(`${here}dist/index.html`, "utf8");
-		const [hero] =
-			front.match(/<section class="hero">[\s\S]*?<\/section>/) ?? [];
-		const [, actions] = hero.match(/<p class="actions">([\s\S]*?)<\/p>/) ?? [];
-		assert.match(actions, /href="#how"/);
-		assert.match(actions, /<a class="button quiet" href="\/tour"/);
-	});
-
-	it("follows the front page's steps of a loan, with a drawing from the story", () => {
-		const front = readFileSync(`${here}dist/index.html`, "utf8");
-		const [how] =
-			front.match(/<section class="how" id="how">[\s\S]*?<\/section>/) ?? [];
-		const [card] = how.match(/<div class="tour-card">[\s\S]*$/) ?? [];
-		assert.ok(card, "no card after the steps");
-		assert.ok(how.indexOf("</ol>") < how.indexOf('class="tour-card"'));
-		assert.match(card, /src="\/images\/tour-handover-drawn\.jpg"/);
-		assert.match(card, /loading="lazy"/);
-		assert.match(card, /<a class="button[^"]*" href="\/tour"/);
-	});
-
-	it("has a picture to share that exists", () => {
+	it("has a picture to share that exists, and is not a story's", () => {
 		const [, image] =
 			html.match(/property="og:image"\s+content="([^"]+)"/) ?? [];
 		assert.ok(existsSync(`${here}dist${new URL(image).pathname}`));
+		for (const path of STORIES)
+			assert.ok(
+				!readFileSync(`${here}dist${path}.html`, "utf8").includes(image),
+				`${path} shares the same picture`,
+			);
 	});
 
-	// A library may speak more than one language, and writes to each member
-	// in theirs. A story told on such a phone shows the message as it lands.
-	describe("a notification in another language than the page's", () => {
-		const hebrew = structuredClone(beats);
-		hebrew.notices.accepted.message.locale = "he";
-		const page = strip({ ...tale, libraries: { he: "ספריית הרחוב" } }, hebrew);
-		const [notice] =
-			page.match(/<div class="notice" lang="he"[\s\S]*?<\/div>/) ?? [];
+	it("is where every story ends: the next story, and all of them", () => {
+		for (const [index, path] of STORIES.entries()) {
+			const end = section(
+				readFileSync(`${here}dist${path}.html`, "utf8"),
+				"tour-end",
+			);
+			const next = STORIES[(index + 1) % STORIES.length];
+			assert.match(end, new RegExp(`<a[^>]*href="${next}"`), `${path}: next`);
+			assert.match(end, /<a[^>]*href="\/tour"/, `${path}: all the stories`);
+		}
+	});
 
-		it("is marked with its language and its direction", () => {
-			assert.match(notice ?? "", /^<div class="notice" lang="he" dir="rtl">/);
-		});
-
-		it("says what the email Worker says in that language", () => {
-			const { subject } = render(hebrew.notices.accepted.message);
-			assert.ok(notice.includes(escaped(subject)));
-			assert.notEqual(subject, render(beats.notices.accepted.message).subject);
-		});
-
-		it("names the library, and says now, as that phone would", () => {
-			assert.ok(notice.includes("<span>ספריית הרחוב</span>"));
-			assert.doesNotMatch(notice, />now</);
-		});
-
-		it("leaves every other notification as it was", () => {
-			const plain = page.match(/<div class="notice">/g) ?? [];
-			assert.equal(plain.length, Object.keys(beats.notices).length - 1);
-			assert.doesNotMatch(strip(tale, beats), /<div class="notice" lang=/);
-		});
+	it("is in the navigation of every page", () => {
+		for (const name of readdirSync(`${here}dist`, { recursive: true }).filter(
+			(name) => name.endsWith(".html"),
+		)) {
+			const [nav] =
+				readFileSync(`${here}dist/${name}`, "utf8").match(
+					/<nav aria-label="Sections">[\s\S]*?<\/nav>/,
+				) ?? [];
+			assert.match(nav ?? "", /<a href="\/tour">Stories<\/a>/, name);
+		}
 	});
 });

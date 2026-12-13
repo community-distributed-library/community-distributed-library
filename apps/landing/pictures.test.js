@@ -12,6 +12,7 @@ const PAGES = [
 	"developers",
 	"guide",
 	"tour",
+	"tour/books",
 	"tour/things",
 	"tour/languages",
 	"tour/allotments",

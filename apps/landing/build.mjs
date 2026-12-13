@@ -16,7 +16,7 @@ import {
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { Marked, Renderer } from "marked";
-import { tale as loan } from "./tour/story.mjs";
+import { tale as books } from "./tour/books/story.mjs";
 import { cast, strip } from "./tour/strip.mjs";
 import { tale as languages } from "./tour/languages/story.mjs";
 import { tale as allotments } from "./tour/allotments/story.mjs";
@@ -249,13 +249,15 @@ const pages = readdirSync(site)
 	.filter((name) => name.endsWith(".html"))
 	.map((name) => [name, readFileSync(`${site}/${name}`, "utf8")]);
 pages.push(["guide.html", guide()]);
-// /tour, /tour/things, /tour/languages and /tour/allotments: a story as a strip, laid out
-// from tour/ inside its page. What each is made of is also what dates it in the sitemap.
+// /tour/books, /tour/things, /tour/languages and /tour/allotments: a story as
+// a strip, laid out from its folder in tour/ inside its page. What each is
+// made of is also what dates it in the sitemap. (/tour itself is a page like
+// any other: site/tour.html.)
 const TOURS = {
-	tour: {
-		tale: loan,
-		page: "tour.html",
-		from: ["tour.html", "tour/strip.mjs", "tour/story.mjs", "tour/beats.json"],
+	"tour/books": {
+		tale: books,
+		page: "tour-books.html",
+		from: ["tour-books.html", "tour/strip.mjs", "tour/books"],
 	},
 	"tour/things": {
 		tale: things,

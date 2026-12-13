@@ -2,7 +2,7 @@
 // whose people read in a language the town does not speak, told as a strip.
 // It is a story about two readers first and about the app second: most beats
 // are drawings, and a screen is there only where the story turns on it. Each
-// entry is one beat, as in ../story.mjs:
+// entry is one beat, as in ../books/story.mjs:
 //
 //   scene    a drawing (site/images/tour-hebrew-<scene>-drawn.jpg and
 //            .webp)

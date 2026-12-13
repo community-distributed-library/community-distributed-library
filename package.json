@@ -16,7 +16,7 @@
     "db:seed": "wrangler d1 execute cdl-core --local --persist-to .wrangler/state -c services/core/wrangler.jsonc --file services/core/scripts/seed.sql",
     "db:seed:things": "wrangler d1 execute cdl-core --local --persist-to .wrangler/state -c services/core/wrangler.jsonc --file services/core/scripts/seed-things.sql",
     "languages": "node packages/languages/report.ts",
-    "tour": "node apps/landing/tour/capture.mjs",
+    "tour:books": "node apps/landing/tour/books/capture.mjs",
     "tour:things": "node apps/landing/tour/things/capture.mjs",
     "tour:languages": "node apps/landing/tour/languages/capture.mjs",
     "tour:allotments": "node apps/landing/tour/allotments/capture.mjs",

@@ -1848,3 +1848,119 @@ main > section.tour {
 		padding: 1.5rem;
 	}
 }
+
+/* The page of stories (/tour): what a library is for, the four stories, and
+   three things said with a drawing beside each. Its drawings are panels like
+   the stories' own: an ink line round each. */
+.stories-hero {
+	padding-block-end: 0 !important;
+}
+
+.stories-hero .hero-photo {
+	aspect-ratio: 3 / 2;
+	border: 2px solid var(--ink);
+	border-radius: 0.25rem;
+}
+
+.stories > p {
+	font-size: 1.125rem;
+	color: var(--muted);
+	max-inline-size: var(--measure);
+}
+
+.story-list {
+	list-style: none;
+	margin: 2.5rem 0 0;
+	padding: 0;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 1.5rem;
+}
+
+.story {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 1.25rem;
+	align-content: start;
+	padding: 1.25rem;
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	background: var(--surface);
+}
+
+.story img,
+.stories-said img {
+	inline-size: 100%;
+	block-size: auto;
+	border: 2px solid var(--ink);
+	border-radius: 0.25rem;
+}
+
+.story h3 {
+	font-size: 1.5rem;
+	margin-block-end: 0.5rem;
+}
+
+.story p:not(.actions) {
+	color: var(--muted);
+}
+
+.story .actions {
+	margin-block-start: 1.25rem;
+}
+
+.stories-said {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 2rem;
+	align-items: center;
+}
+
+.stories-said h2 {
+	margin-block-end: 1rem;
+}
+
+.stories-said p:not(.actions) {
+	font-size: 1.125rem;
+	color: var(--muted);
+	max-inline-size: var(--measure);
+}
+
+.stories-said p + p:not(.actions) {
+	margin-block-start: 1rem;
+}
+
+.stories-said p.stories-note {
+	font-size: 0.9375rem;
+}
+
+/* A picture is no box of its own here (picture, above): its img is placed. */
+.stories-said img {
+	max-inline-size: 26rem;
+}
+
+@media (min-width: 48rem) {
+	.story-list {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (min-width: 56rem) {
+	.stories-said {
+		grid-template-columns: minmax(0, 5fr) minmax(0, 4fr);
+		gap: 4rem;
+	}
+
+	/* Every other one has its drawing on the other side. */
+	.stories-said.turned {
+		grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+	}
+
+	.stories-said img {
+		max-inline-size: none;
+	}
+
+	.stories-said.turned img {
+		order: -1;
+	}
+}

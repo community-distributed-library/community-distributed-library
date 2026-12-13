@@ -19,7 +19,7 @@ const escaped = (text) =>
 	text.replaceAll("&", "&amp;").replaceAll('"', "&quot;");
 
 /**
- * /tour/things is the second story, put together the way /tour is: the story
+ * /tour/things is the second story, put together the way /tour/books is: the story
  * (tour/things/story.mjs), what the capture took from a real library of
  * things (tour/things/beats.json and site/images/tour-things/, written by
  * `npm run tour:things`), and the drawings. When one of these tests fails
@@ -120,14 +120,6 @@ describe("the tour of a library of things", () => {
 		assert.doesNotMatch(markdown, /!\[\]\(/);
 		assert.match(markdown, new RegExp(`${tale.library}\\s*\\n`));
 		assert.match(markdown, /### /);
-	});
-
-	it("leads to the other story, and the other story leads here", () => {
-		assert.match(html, /<a[^>]*href="\/tour"/);
-		assert.match(
-			readFileSync(`${here}dist/tour.html`, "utf8"),
-			/<a[^>]*href="\/tour\/things"/,
-		);
 	});
 
 	it("is where the front page sends a visitor who wants to see things lent", () => {
