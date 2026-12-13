@@ -53,15 +53,27 @@ async function answers(url, seconds) {
 	return false;
 }
 
-/** Run SQL on the tour library's database, as time passing or as its seed. */
-export function sql(statements) {
+/**
+ * Run SQL on the tour library's database, as time passing or as its seed.
+ * `service` is whose database: core's, or convo's for what was said on a
+ * loan.
+ */
+export function sql(statements, service = "core") {
 	const file = join(scratch, "statement.sql");
 	writeFileSync(file, statements);
-	execSync(own("db:seed").replace(/--file \S+/, `--file ${file}`), {
-		cwd: root,
-		env,
-		stdio: ["ignore", "ignore", "inherit"],
-	});
+	const command = own("db:seed").replace(/--file \S+/, `--file ${file}`);
+	if (!command.includes("cdl-core") || !command.includes("services/core/"))
+		throw new Error("package.json's db:seed no longer names core's database");
+	execSync(
+		command
+			.replace("cdl-core", `cdl-${service}`)
+			.replace("services/core/", `services/${service}/`),
+		{
+			cwd: root,
+			env,
+			stdio: ["ignore", "ignore", "inherit"],
+		},
+	);
 }
 
 /**

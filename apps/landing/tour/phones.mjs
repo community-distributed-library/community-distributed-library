@@ -58,13 +58,17 @@ export async function open({ seed, members, pictures, link }) {
 			return (await uploaded.json()).coverUrl;
 		},
 
-		/** A phone, signed in the way a member signs in: ask for a link, follow it. */
-		async phone(who) {
+		/**
+		 * A phone, signed in the way a member signs in: ask for a link, follow
+		 * it. With `language`, the phone is set to it and the member has chosen
+		 * to read the library in it, of the languages the library offers.
+		 */
+		async phone(who, language) {
 			const context = await browser.newContext({
 				...devices["Pixel 7"],
 				viewport: { width: 412, height: 760 },
 				baseURL: WEB,
-				locale: "en-GB",
+				locale: language && language !== "en" ? language : "en-GB",
 			});
 			const page = await context.newPage();
 			const asked = await http.post(`${CORE}/v1/auth/magic-link`, {
@@ -74,18 +78,23 @@ export async function open({ seed, members, pictures, link }) {
 			await page.goto(debugUrl);
 			await page.locator('form[action="/api/auth/exchange"] button').click();
 			await page.waitForURL(/\/(\?.*)?$/);
+			// The switch every page has, when a library speaks more than one.
+			if (language) await page.goto(`/locale/${language}`);
 			return page;
 		},
 
 		/**
 		 * Keep what a phone shows now, in both formats the site serves; with
-		 * `middle`, scrolled so that part of the page is mid-screen.
+		 * `middle`, scrolled so that part of the page is mid-screen, or at
+		 * the top of it with `block` "start".
 		 */
-		async shot(page, name, middle) {
+		async shot(page, name, middle, block = "center") {
 			await page.waitForLoadState("networkidle");
 			if (middle)
-				await middle.evaluate((part) =>
-					part.scrollIntoView({ block: "center" }),
+				await middle.evaluate(
+					// At once: a page that scrolls smoothly would be caught on its way.
+					(part, block) => part.scrollIntoView({ block, behavior: "instant" }),
+					block,
 				);
 			const image = sharp(await page.screenshot()).resize({ width: WIDTH });
 			const { width, height } = await image

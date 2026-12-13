@@ -5,7 +5,8 @@ import { before, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { Message } from "@cdl/contracts";
 import sharp from "sharp";
-import { every as beatsOf } from "./tour/story.mjs";
+import { every as beatsOf, tale } from "./tour/story.mjs";
+import { strip } from "./tour/strip.mjs";
 
 const every = beatsOf();
 
@@ -140,5 +141,36 @@ describe("the tour", () => {
 		const [, image] =
 			html.match(/property="og:image"\s+content="([^"]+)"/) ?? [];
 		assert.ok(existsSync(`${here}dist${new URL(image).pathname}`));
+	});
+
+	// A library may speak more than one language, and writes to each member
+	// in theirs. A story told on such a phone shows the message as it lands.
+	describe("a notification in another language than the page's", () => {
+		const hebrew = structuredClone(beats);
+		hebrew.notices.accepted.message.locale = "he";
+		const page = strip({ ...tale, libraries: { he: "ספריית הרחוב" } }, hebrew);
+		const [notice] =
+			page.match(/<div class="notice" lang="he"[\s\S]*?<\/div>/) ?? [];
+
+		it("is marked with its language and its direction", () => {
+			assert.match(notice ?? "", /^<div class="notice" lang="he" dir="rtl">/);
+		});
+
+		it("says what the email Worker says in that language", () => {
+			const { subject } = render(hebrew.notices.accepted.message);
+			assert.ok(notice.includes(escaped(subject)));
+			assert.notEqual(subject, render(beats.notices.accepted.message).subject);
+		});
+
+		it("names the library, and says now, as that phone would", () => {
+			assert.ok(notice.includes("<span>ספריית הרחוב</span>"));
+			assert.doesNotMatch(notice, />now</);
+		});
+
+		it("leaves every other notification as it was", () => {
+			const plain = page.match(/<div class="notice">/g) ?? [];
+			assert.equal(plain.length, Object.keys(beats.notices).length - 1);
+			assert.doesNotMatch(strip(tale, beats), /<div class="notice" lang=/);
+		});
 	});
 });

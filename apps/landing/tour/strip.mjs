@@ -35,6 +35,17 @@ const weekday = (day) =>
 		timeZone: "UTC",
 	});
 
+/**
+ * How a notification in another language than the page's is marked: its
+ * language and its direction, so Hebrew sits on a lock screen the way it
+ * does on a phone. One in English is left as it is.
+ */
+function spoken(locale) {
+	if (locale === "en") return "";
+	const { direction } = new Intl.Locale(locale).getTextInfo();
+	return ` lang="${locale}" dir="${direction}"`;
+}
+
 /** One notification, as it lands on a lock screen. */
 function notification(tale, beats, name) {
 	const sent = beats.notices[name];
@@ -45,7 +56,14 @@ function notification(tale, beats, name) {
 		title: subject,
 		body: text.split("\n").find((line) => line.trim()) ?? "",
 	};
-	return `<div class="notice"><p class="notice-app"><svg data-icon="bell-ringing" class="icon"></svg><span>${escape(tale.library)}</span><span data-markdown="skip">now</span></p><p class="notice-title">${escape(said.title)}</p><p class="notice-body">${escape(said.body)}</p></div>`;
+	const { locale } = sent.message;
+	// The library's name and "now", as that phone says them.
+	const library = tale.libraries?.[locale] ?? tale.library;
+	const now = new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(
+		0,
+		"second",
+	);
+	return `<div class="notice"${spoken(locale)}><p class="notice-app"><svg data-icon="bell-ringing" class="icon"></svg><span>${escape(library)}</span><span data-markdown="skip">${escape(now)}</span></p><p class="notice-title">${escape(said.title)}</p><p class="notice-body">${escape(said.body)}</p></div>`;
 }
 
 function body(tale, beat, beats, first) {
