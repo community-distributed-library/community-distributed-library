@@ -1803,22 +1803,24 @@ main > section.tour {
 	justify-content: center;
 }
 
-/* The front page's way into the tour, after the steps of a loan: a panel
-   from the story beside two lines of it. */
+/* The front page's way into the stories, after the steps of a loan: four
+   small cards, two to a row, each a panel from its story and one line of it. */
+.tour-cards {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0.75rem;
+	margin-block-start: 3rem;
+}
+
 .tour-card {
 	display: grid;
-	gap: 1.5rem;
-	align-items: center;
-	margin-block-start: 3rem;
-	padding: 1.25rem;
+	grid-template-columns: minmax(0, 1fr);
+	grid-template-rows: auto 1fr;
+	gap: 0.75rem;
+	padding: 0.75rem;
 	border: 1px solid var(--line);
 	border-radius: var(--radius);
 	background: var(--surface);
-}
-
-/* A second story's card sits close under the first. */
-.tour-card + .tour-card {
-	margin-block-start: 1.25rem;
 }
 
 .tour-card img {
@@ -1828,24 +1830,59 @@ main > section.tour {
 }
 
 .tour-card h3 {
-	font-size: 1.5rem;
-	margin-block-end: 0.5rem;
+	font-size: 1.0625rem;
+	margin-block-end: 0.25rem;
 }
 
 .tour-card p:not(.actions) {
 	color: var(--muted);
-	max-inline-size: 30rem;
+	font-size: 0.9375rem;
+}
+
+/* The buttons of two cards in a row sit on one line, whatever is above. */
+.tour-card > div {
+	display: flex;
+	flex-direction: column;
 }
 
 .tour-card .actions {
+	margin-block-start: auto;
+	padding-block-start: 0.75rem;
+}
+
+.tour-card .button {
+	padding: 0.5rem 0.875rem;
+	font-size: 0.9375rem;
+}
+
+.tour-more {
 	margin-block-start: 1.25rem;
 }
 
 @media (min-width: 48rem) {
+	.tour-cards {
+		gap: 1.25rem;
+	}
+
 	.tour-card {
 		grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-		gap: 2.5rem;
-		padding: 1.5rem;
+		grid-template-rows: auto;
+		gap: 1.25rem;
+		align-items: center;
+		padding: 1rem;
+	}
+
+	.tour-card .actions {
+		margin-block-start: 0;
+	}
+
+	.tour-card h3 {
+		font-size: 1.375rem;
+		margin-block-end: 0.5rem;
+	}
+
+	.tour-card p:not(.actions) {
+		font-size: 1rem;
 	}
 }
 

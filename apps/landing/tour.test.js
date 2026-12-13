@@ -133,4 +133,13 @@ describe("the page of stories", () => {
 			assert.match(nav ?? "", /<a href="\/tour">Stories<\/a>/, name);
 		}
 	});
+
+	it("is offered by the front page under its four story cards", () => {
+		const how = section(readFileSync(`${here}dist/index.html`, "utf8"), "how");
+		const [, cards, after] =
+			how.match(/<div class="tour-cards">([\s\S]*)<\/div>\s*(<p[\s\S]*)$/) ??
+			[];
+		assert.equal(cards?.match(/<div class="tour-card">/g)?.length, 4);
+		assert.match(after ?? "", /<a[^>]*href="\/tour"/);
+	});
 });

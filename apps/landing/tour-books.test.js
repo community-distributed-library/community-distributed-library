@@ -132,7 +132,11 @@ describe("the story of one book", () => {
 			front.match(/<section class="how" id="how">[\s\S]*?<\/section>/) ?? [];
 		const [card] = how.match(/<div class="tour-card">[\s\S]*$/) ?? [];
 		assert.ok(card, "no card after the steps");
-		assert.ok(how.indexOf("</ol>") < how.indexOf('class="tour-card"'));
+		assert.ok(how.indexOf("</ol>") < how.indexOf('class="tour-cards"'));
+		assert.ok(
+			how.indexOf('class="tour-cards"') < how.indexOf('class="tour-card"'),
+			"the cards are side by side, in one group",
+		);
 		assert.match(card, /src="\/images\/tour-handover-drawn\.jpg"/);
 		assert.match(card, /loading="lazy"/);
 		assert.match(card, /<a class="button[^"]*" href="\/tour\/books"/);
