@@ -114,8 +114,9 @@ The order a member is told in is drawn in [architecture.md](architecture.md#tell
 
 The website tells four stories as strips, and [/tour](https://community-distributed-library.com/tour)
 is the page that leads to them (`apps/landing/site/tour.html`, tested by `tour.test.js`): what a
-library is for, the four stories, how to send in a real one and an offer of help. Its two forms
-are the issue templates `story.md` and `help.md`.
+library is for, the four stories, how to send in a real one and an offer of help. Its two
+invitations are emails (`stories@` and `help@` the website's domain, which the domain's catch-all
+forwards to the owner).
 [/tour/books](https://community-distributed-library.com/tour/books) is one loan of a book on both
 neighbours' phones;
 [/tour/things](https://community-distributed-library.com/tour/things) is one ask in a library of

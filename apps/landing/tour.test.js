@@ -6,7 +6,6 @@ import { fileURLToPath } from "node:url";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
 const ORIGIN = "https://community-distributed-library.com";
-const REPO = "https://github.com/omrilotan/community-distributed-library";
 /** The stories, in the order a reader is led through them. */
 const STORIES = [
 	"/tour/books",
@@ -64,27 +63,29 @@ describe("the page of stories", () => {
 		assert.match(made, /-drawn\.jpg"/);
 	});
 
-	it("asks for a reader's own story, on a form that exists", () => {
+	// A neighbour is not asked to open an account anywhere to say something:
+	// both invitations are an email, and the address is in words as well, for
+	// a reader whose phone opens nothing.
+	it("asks for a reader's own story, by email", () => {
 		const tell = section(html, "stories-tell");
 		assert.match(tell, /-drawn\.jpg"/);
-		const [, template] =
-			tell.match(
-				new RegExp(`href="${REPO}/issues/new\\?template=([a-z-]+\\.md)"`),
-			) ?? [];
-		assert.ok(template, "no link to a form");
-		assert.ok(existsSync(`${here}../../.github/ISSUE_TEMPLATE/${template}`));
+		assert.match(
+			tell,
+			/<a\s+class="button"\s+href="mailto:stories@community-distributed-library\.com\?subject=[^"]+"/,
+		);
+		assert.match(tell, />stories@community-distributed-library\.com</);
+		assert.doesNotMatch(tell, /github/i);
 	});
 
-	it("offers help with opening a library, on a form that exists", () => {
+	it("offers help with opening a library, by email", () => {
 		const help = section(html, "stories-help");
 		assert.match(help, /-drawn\.jpg"/);
 		assert.match(help, /<a[^>]*href="\/open-a-library"/);
-		const [, template] =
-			help.match(
-				new RegExp(`href="${REPO}/issues/new\\?template=([a-z-]+\\.md)"`),
-			) ?? [];
-		assert.ok(template, "no link to a form");
-		assert.ok(existsSync(`${here}../../.github/ISSUE_TEMPLATE/${template}`));
+		assert.match(
+			help,
+			/href="mailto:help@community-distributed-library\.com\?subject=[^"]+"/,
+		);
+		assert.doesNotMatch(help, /github/i);
 	});
 
 	it("has a Markdown twin, a sitemap entry and a place in llms.txt", () => {

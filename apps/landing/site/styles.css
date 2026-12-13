@@ -1969,6 +1969,7 @@ main > section.tour {
 
 .stories-said p.stories-note {
 	font-size: 0.9375rem;
+	overflow-wrap: anywhere;
 }
 
 /* A picture is no box of its own here (picture, above): its img is placed. */
