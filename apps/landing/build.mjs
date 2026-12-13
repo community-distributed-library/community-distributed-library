@@ -210,7 +210,7 @@ const guide = () => {
 		description:
 			"Open a neighbourhood lending library on your own domain and Cloudflare account.",
 		url: `${ORIGIN}/guide`,
-		image: `${ORIGIN}/images/guide-setup-drawn.jpg`,
+		image: `${ORIGIN}/images/guide-checklist-drawn.jpg`,
 		totalTime: "PT20M",
 		estimatedCost: { "@type": "MonetaryAmount", currency: "USD", value: "5" },
 		...(modified && { dateModified: modified }),

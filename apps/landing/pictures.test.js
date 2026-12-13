@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { before, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
+import sharp from "sharp";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
 const PAGES = [
@@ -58,12 +59,39 @@ describe("the site's pictures", () => {
 		});
 	}
 
+	it("gives every picture the width and height its file has", async () => {
+		for (const name of PAGES) {
+			const html = readFileSync(`${here}dist/${name}.html`, "utf8");
+			for (const img of html.match(/<img[\s\S]*?>/g) ?? []) {
+				const [, src] = img.match(/src="(\/images\/[^"]+\.jpg)"/) ?? [];
+				if (!src) continue;
+				const { width, height } = await sharp(`${here}dist${src}`).metadata();
+				const [, w] = img.match(/width="(\d+)"/) ?? [];
+				const [, h] = img.match(/height="(\d+)"/) ?? [];
+				assert.deepEqual([Number(w), Number(h)], [width, height], src);
+			}
+		}
+	});
+
+	// A drawing that is drawn again gets a new name, and the old file goes:
+	// nothing is published that no page shows.
+	it("keeps no drawing that no page shows", () => {
+		const pages = PAGES.map((name) =>
+			readFileSync(`${here}dist/${name}.html`, "utf8"),
+		).join("");
+		const unused = readdirSync(`${here}site/images`).filter(
+			(file) =>
+				file.endsWith("-drawn.jpg") && !pages.includes(`/images/${file}`),
+		);
+		assert.deepEqual(unused, []);
+	});
+
 	// The front page's two invitations leave half a wide screen empty beside
 	// their words: a drawing fills it there, and stays away on a phone, where
 	// the page is long enough.
 	for (const [section, drawing] of [
-		["assistants", "own-ai-drawn"],
-		["open", "start-one-drawn"],
+		["assistants", "ask-ai-drawn"],
+		["open", "hang-sign-drawn"],
 	]) {
 		it(`the front page's ${section} section has a drawing beside its words on a wide screen`, () => {
 			const html = readFileSync(`${here}dist/index.html`, "utf8");
