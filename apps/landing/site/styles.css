@@ -632,9 +632,10 @@ main > section.elsewhere {
 }
 
 /* Ask your street first (ask-your-street.html): the film is upright, for a
-   phone, so it stands narrow; the message to send sits in a quiet box. */
+   phone, so it stands narrow in the middle; the message to send sits in a quiet box. */
 .film-upright video {
 	max-inline-size: 22rem;
+	margin-inline: auto;
 	aspect-ratio: 9 / 16;
 }
 
