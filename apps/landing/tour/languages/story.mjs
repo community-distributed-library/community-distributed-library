@@ -70,11 +70,11 @@ export const story = [
 		alt: "The library's front page on Tamar's phone, in Hebrew and running right to left: a search box and a grid of book covers with Hebrew titles, each with its owner's name and how far away it is",
 	},
 	{
-		screen: "ask",
+		screen: "ask-near",
 		who: "tamar",
 		heading: "The one everybody at home has read",
 		text: "It is called Air Conditioner: six hundred pages about one very hot August. The town has a single copy, Avner's, and it is out. But Avner lets it go from one reader straight to the next, so Tamar asks to be next. The note says: I have read the boiler instructions. Twice.",
-		alt: "The book's page on Tamar's phone, in Hebrew: a cover with an air conditioner on it, one copy, out on loan and free to pass straight on, a button to ask to be next, and the note Tamar has typed",
+		alt: "The book's page on Tamar's phone, in Hebrew: a cover with an air conditioner on it, one copy, out on loan and free to pass straight on, a button to ask to be next, the note Tamar has typed, and a map of the town with a circle round where Avner lives",
 	},
 	{
 		notice: "accepted",

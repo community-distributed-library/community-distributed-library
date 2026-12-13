@@ -140,7 +140,7 @@ const asking = tamar.locator('form:has(input[name="message"])').first();
 await asking.locator('input[name="message"]').fill(NOTE);
 // From the top, the book's name and cover down to the note: the cover is
 // what a reader who has no Hebrew knows the book by.
-await shot(tamar, "ask", tamar.locator("body"), "start");
+await shot(tamar, "ask-near", tamar.locator("body"), "start");
 await asking.locator('button[type="submit"]').click();
 await tamar.waitForURL(/requested=1/);
 const loan = (await as("tamar", "/v1/me/loans")).borrowing[0].id;

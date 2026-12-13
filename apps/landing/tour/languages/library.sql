@@ -2,9 +2,8 @@
 -- (languages/capture.mjs): six people in an English town who read in Hebrew,
 -- one of them a local who is learning it. Nobody here is real, and neither is
 -- any book. The library offers both languages and opens in Hebrew; each
--- member reads it in the one they chose. Avner has told the library no area,
--- as a member may: the town is made up, and a map under Avner's book would
--- show a real one.
+-- member reads it in the one they chose. The town is made up and the map
+-- under a book is real, as in the first story: a circle, never a pin.
 INSERT INTO communities
 	(id, slug, name, centre_lat, centre_lng, radius_m, join_policy, loan_days, languages_offered, language_default, created_at)
 VALUES
@@ -30,7 +29,7 @@ INSERT INTO members
 VALUES
 	('01J0MEMBER0000000000000001', 'tamar@example.com', 'Tamar', 51.5980, -0.1975, 'Mill Lane', 'he', NULL, unixepoch() - 2 * 86400),
 	('01J0MEMBER0000000000000002', 'gwen@example.com', 'Gwen', 51.6021, -0.1890, 'Bridge Street', 'en', 'The bench outside the town library, the dry end', unixepoch() - 700 * 86400),
-	('01J0MEMBER0000000000000003', 'avner@example.com', 'Avner', NULL, NULL, NULL, 'he', NULL, unixepoch() - 2000 * 86400),
+	('01J0MEMBER0000000000000003', 'avner@example.com', 'Avner', 51.6030, -0.1945, 'High Street', 'he', NULL, unixepoch() - 2000 * 86400),
 	('01J0MEMBER0000000000000004', 'yael@example.com', 'Yael', 51.5995, -0.1905, 'Station Road', 'he', NULL, unixepoch() - 900 * 86400),
 	('01J0MEMBER0000000000000005', 'dov@example.com', 'Dov', 51.6005, -0.1990, 'Mill Lane', 'he', NULL, unixepoch() - 400 * 86400),
 	('01J0MEMBER0000000000000006', 'shira@example.com', 'Shira', 51.6050, -0.1880, 'Over the river', 'he', NULL, unixepoch() - 150 * 86400);
