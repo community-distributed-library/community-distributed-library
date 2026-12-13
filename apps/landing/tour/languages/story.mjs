@@ -4,7 +4,7 @@
 // are drawings, and a screen is there only where the story turns on it. Each
 // entry is one beat, as in ../story.mjs:
 //
-//   scene    a drawing (site/images/tour-languages-<scene>-drawn.jpg and
+//   scene    a drawing (site/images/tour-hebrew-<scene>-drawn.jpg and
 //            .webp)
 //   screen   what a phone shows (site/images/tour-languages/<screen>.*,
 //            capture.mjs)
@@ -52,7 +52,7 @@ export const story = [
 		who: "tamar",
 		small: true,
 		size: [800, 800],
-		alt: "At the desk of the town library, a beaming librarian holds up one thin old book with a long-legged bird on its cover, while Tamar smiles politely, umbrella dripping",
+		alt: "At the desk of the town library, a beaming librarian in a bow tie holds up one thin old book with a long-legged bird on its cover, while Tamar smiles politely, umbrella dripping",
 		text: "The town library has one book in Hebrew, and is proud of it. It is a guide to the birds of the desert, printed in 1974. Tamar has read that as well.",
 	},
 	{
@@ -108,7 +108,7 @@ export const story = [
 		who: "both",
 		wide: true,
 		size: [1200, 800],
-		alt: "Gwen's kitchen in the evening: Gwen reads aloud from a notebook with one hand flat on the closed thick book, the cat asleep on top of it, and Tamar leans back laughing with a hand held up against it",
+		alt: "Gwen's kitchen in the evening: Gwen reads aloud from a notebook with one hand flat on the closed thick book, the cat asleep beside it, and Tamar leans back laughing with a hand held up against it",
 		text: "So on Thursdays Tamar goes round. Gwen keeps a notebook of every word that had to be looked up, and reads them out; Tamar says what they mean. The book itself stays shut. Tamar would like to be told nothing.",
 	},
 	{
@@ -210,7 +210,7 @@ export const tale = {
 	people: PEOPLE,
 	story,
 	/** A drawing is site<drawn><scene>-drawn.jpg; a portrait, <who> for <scene>. */
-	drawn: "/images/tour-languages-",
+	drawn: "/images/tour-hebrew-",
 	screens: "/images/tour-languages/",
 	beats: new URL("beats.json", import.meta.url),
 };

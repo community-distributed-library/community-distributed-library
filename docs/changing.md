@@ -126,14 +126,14 @@ Worker on every build, so a change to either shows there.
 Each story has its own folder, laid out by the same code (`apps/landing/tour/strip.mjs`, with the
 capture's helpers in `phones.mjs` and `stack.mjs`):
 
-|                  | The book                         | The chairs                              | The novel                                  | The fork                                    |
-| ---------------- | -------------------------------- | --------------------------------------- | ------------------------------------------ | ------------------------------------------- |
-| Take its screens | `npm run tour`                   | `npm run tour:things`                   | `npm run tour:languages`                   | `npm run tour:allotments`                   |
-| Folder           | `apps/landing/tour/`             | `apps/landing/tour/things/`             | `apps/landing/tour/languages/`             | `apps/landing/tour/allotments/`             |
-| Page around it   | `apps/landing/tour.html`         | `apps/landing/tour-things.html`         | `apps/landing/tour-languages.html`         | `apps/landing/tour-allotments.html`         |
-| Screens          | `site/images/tour/`              | `site/images/tour-things/`              | `site/images/tour-languages/`              | `site/images/tour-allotments/`              |
-| Drawings         | `site/images/tour-<scene>-drawn` | `site/images/tour-things-<scene>-drawn` | `site/images/tour-languages-<scene>-drawn` | `site/images/tour-allotments-<scene>-drawn` |
-| Test             | `apps/landing/tour.test.js`      | `apps/landing/tour-things.test.js`      | `apps/landing/tour-languages.test.js`      | `apps/landing/tour-allotments.test.js`      |
+|                  | The book                         | The chairs                              | The novel                               | The fork                                    |
+| ---------------- | -------------------------------- | --------------------------------------- | --------------------------------------- | ------------------------------------------- |
+| Take its screens | `npm run tour`                   | `npm run tour:things`                   | `npm run tour:languages`                | `npm run tour:allotments`                   |
+| Folder           | `apps/landing/tour/`             | `apps/landing/tour/things/`             | `apps/landing/tour/languages/`          | `apps/landing/tour/allotments/`             |
+| Page around it   | `apps/landing/tour.html`         | `apps/landing/tour-things.html`         | `apps/landing/tour-languages.html`      | `apps/landing/tour-allotments.html`         |
+| Screens          | `site/images/tour/`              | `site/images/tour-things/`              | `site/images/tour-languages/`           | `site/images/tour-allotments/`              |
+| Drawings         | `site/images/tour-<scene>-drawn` | `site/images/tour-things-<scene>-drawn` | `site/images/tour-hebrew-<scene>-drawn` | `site/images/tour-allotments-<scene>-drawn` |
+| Test             | `apps/landing/tour.test.js`      | `apps/landing/tour-things.test.js`      | `apps/landing/tour-languages.test.js`   | `apps/landing/tour-allotments.test.js`      |
 
 | Step | Where                                                                                    | Caught by                            |
 | ---- | ---------------------------------------------------------------------------------------- | ------------------------------------ |
