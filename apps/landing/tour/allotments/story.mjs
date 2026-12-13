@@ -57,7 +57,7 @@ export const story = [
 		screen: "shelves",
 		who: "jamal",
 		heading: "One library, two sheds",
-		text: "The council would pay for one library of things, not two. Both committees voted yes, on the same evening, in different pubs. It holds a rotavator that starts for Ken, a scarecrow with experience, and two sets of scales, each of them the accurate ones.",
+		text: "Only Gasworks Lane has anybody who can set up a library of things: Ken's grandson, who was paid in rhubarb. Cemetery Road would not go without one. So there is one library, and both committees voted to be in it, on the same evening, in different pubs. It holds a rotavator that starts for Ken, a scarecrow with experience, and two sets of scales, each of them the accurate ones.",
 		alt: "The library's front page on Jamal's phone: a search box and photos of things the plot holders lend, among them two sets of scales with the same name and different owners",
 	},
 	{
