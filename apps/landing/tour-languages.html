@@ -1,0 +1,130 @@
+<!-- The page around the third tour (/tour/languages): build.mjs fills
+     {{cast}} and {{strip}} from tour/languages/ (story.mjs, beats.json) with
+     tour/strip.mjs. -->
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Four pages a night · Community Distributed Library</title>
+		<meta
+			name="description"
+			content="One Hebrew novel going round an English town, told as a comic strip: a newcomer who has run out of books waits for the only copy, and the reader who has it gets through four pages a night, with a dictionary."
+		/>
+		<meta name="robots" content="index, follow, max-image-preview:large" />
+		<meta name="color-scheme" content="light dark" />
+		<meta
+			name="theme-color"
+			content="#f5f7f6"
+			media="(prefers-color-scheme: light)"
+		/>
+		<meta
+			name="theme-color"
+			content="#131817"
+			media="(prefers-color-scheme: dark)"
+		/>
+		<link
+			rel="canonical"
+			href="https://community-distributed-library.com/tour/languages"
+		/>
+		<link rel="icon" href="/favicon.ico" sizes="any" />
+		<link rel="icon" href="/icon.svg" type="image/svg+xml" />
+		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+		<meta property="og:type" content="article" />
+		<meta property="og:site_name" content="Community Distributed Library" />
+		<meta property="og:locale" content="en_GB" />
+		<meta
+			property="og:url"
+			content="https://community-distributed-library.com/tour/languages"
+		/>
+		<meta property="og:title" content="Four pages a night" />
+		<meta
+			property="og:description"
+			content="A town has one copy of the book everybody wants, and its reader needs a dictionary."
+		/>
+		<meta
+			property="og:image"
+			content="https://community-distributed-library.com/images/share-tour-languages.jpg"
+		/>
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta
+			property="og:image:alt"
+			content="An illustration of two readers at a kitchen table in the evening, one reading aloud from a notebook with a hand on a closed book, the other laughing and shielding both eyes from it"
+		/>
+		<meta name="twitter:card" content="summary_large_image" />
+		<link
+			rel="preload"
+			href="/fonts/outfit-latin.woff2"
+			as="font"
+			type="font/woff2"
+			crossorigin
+		/>
+		<link rel="stylesheet" href="/styles.css" />
+	</head>
+	<body>
+		<header class="top">
+			<a class="mark" href="/">
+				<svg viewBox="0 0 1110 936" aria-hidden="true">
+					<path
+						d="M289.6 102.4c135.3 135.2 182.8 323.8 140.6 490.9 167.1-42.2 355.7 5.4 490.9 140.6L820.9 834.1C676.5 689.7 450.1 681.4 314 815.5L208 709.6c134.1-136.1 125.8-362.5-18.6-506.9L289.6 102.4z"
+					/>
+				</svg>
+				<span>Community Distributed Library</span>
+			</a>
+			<nav aria-label="Sections">
+				<a href="/#how">How it works</a>
+				<a href="/#open">Start one</a>
+			</nav>
+		</header>
+
+		<main>
+			<section class="tour-intro">
+				<h1>Four pages a night</h1>
+				<p>
+					Tamar reads in Hebrew, in a town where the shops do not sell it and
+					the library owns one book of it, about birds. There is a single copy
+					of the novel everybody at home has read, and Gwen has it. Gwen reads
+					four pages a night, with a dictionary. Tamar is next.
+				</p>
+				<p class="tour-small">
+					The screens are the real app, photographed in a made-up library, and
+					the notifications say what a real one says, to each reader in the
+					language that reader chose. Tamar's phone is in Hebrew, so some of
+					this page is too. Tamar, Gwen, Avner and every book on the shelves are
+					invented. The rain needed no inventing.
+				</p>
+				{{cast}}
+			</section>
+
+			<section class="tour">{{strip}}</section>
+
+			<section class="tour-end">
+				<h2>Your language has a town like this</h2>
+				<p>
+					A library is one street, one block, or the few people in a town who
+					read what the town does not. It speaks English and Hebrew today, right
+					to left where that is the way, and each reader picks; another language
+					is a folder of words that somebody adds. Anyone can open one: it runs
+					on your own domain and your own Cloudflare account, and the code is
+					free. You can now read one word of Hebrew. It means air conditioner.
+				</p>
+				<p class="actions">
+					<a class="button" href="/open-a-library">Start a library</a>
+					<a class="button quiet" href="/tour">Another story: one book</a>
+					<a class="button quiet" href="/tour/things"
+						>And another: six chairs</a
+					>
+				</p>
+			</section>
+		</main>
+
+		<footer>
+			<span>Community Distributed Library</span>
+			<a href="/developers">Developers</a>
+			<a href="https://github.com/omrilotan/community-distributed-library"
+				>Open source, public domain</a
+			>
+		</footer>
+	</body>
+</html>

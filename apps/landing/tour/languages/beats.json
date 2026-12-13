@@ -1,0 +1,62 @@
+{
+  "book": {
+    "title": "מזגן",
+    "author": "שרב תמוז"
+  },
+  "handoff": {
+    "day": "2026-12-14",
+    "period": "evening"
+  },
+  "screens": {
+    "shelves": {
+      "width": 600,
+      "height": 1106
+    },
+    "ask": {
+      "width": 600,
+      "height": 1106
+    },
+    "thread": {
+      "width": 600,
+      "height": 1106
+    },
+    "read-code": {
+      "width": 600,
+      "height": 1106
+    },
+    "type-code": {
+      "width": 600,
+      "height": 1106
+    }
+  },
+  "notices": {
+    "accepted": {
+      "to": "tamar",
+      "message": {
+        "to": "tamar@example.com",
+        "locale": "he",
+        "url": "https://our-street.example.org/loans",
+        "kind": "loan_decision",
+        "bookTitle": "מזגן",
+        "lenderName": "Avner",
+        "accepted": true
+      }
+    },
+    "proposed": {
+      "to": "gwen",
+      "message": {
+        "to": "gwen@example.com",
+        "locale": "en",
+        "url": "https://our-street.example.org/loans",
+        "kind": "handoff",
+        "bookTitle": "מזגן",
+        "otherName": "Tamar",
+        "stage": "proposed",
+        "day": "2026-12-14",
+        "period": "evening",
+        "place": null,
+        "code": null
+      }
+    }
+  }
+}

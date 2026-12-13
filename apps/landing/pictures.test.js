@@ -13,6 +13,7 @@ const PAGES = [
 	"guide",
 	"tour",
 	"tour/things",
+	"tour/languages",
 	"404",
 ];
 

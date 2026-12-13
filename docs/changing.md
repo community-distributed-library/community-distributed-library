@@ -112,24 +112,26 @@ The order a member is told in is drawn in [architecture.md](architecture.md#tell
 
 ## The tours on the website
 
-The website tells two stories as strips. [/tour](https://community-distributed-library.com/tour)
+The website tells three stories as strips. [/tour](https://community-distributed-library.com/tour)
 is one loan of a book on both neighbours' phones;
 [/tour/things](https://community-distributed-library.com/tour/things) is one ask in a library of
-things, from "has anyone got chairs?" to the chairs being listed. Their screens are photographs of
-the real app in a made-up library, and their notifications are written by the email Worker on every
-build, so a change to either shows there.
+things, from "has anyone got chairs?" to the chairs being listed;
+[/tour/languages](https://community-distributed-library.com/tour/languages) is one novel passing
+from reader to reader in a library that reads Hebrew in an English town, on a phone in each
+language. Their screens are photographs of the real app in a made-up library, and their
+notifications are written by the email Worker on every build, so a change to either shows there.
 
 Each story has its own folder, laid out by the same code (`apps/landing/tour/strip.mjs`, with the
 capture's helpers in `phones.mjs` and `stack.mjs`):
 
-|                  | The book                         | The chairs                              |
-| ---------------- | -------------------------------- | --------------------------------------- |
-| Take its screens | `npm run tour`                   | `npm run tour:things`                   |
-| Folder           | `apps/landing/tour/`             | `apps/landing/tour/things/`             |
-| Page around it   | `apps/landing/tour.html`         | `apps/landing/tour-things.html`         |
-| Screens          | `site/images/tour/`              | `site/images/tour-things/`              |
-| Drawings         | `site/images/tour-<scene>-drawn` | `site/images/tour-things-<scene>-drawn` |
-| Test             | `apps/landing/tour.test.js`      | `apps/landing/tour-things.test.js`      |
+|                  | The book                         | The chairs                              | The novel                                  |
+| ---------------- | -------------------------------- | --------------------------------------- | ------------------------------------------ |
+| Take its screens | `npm run tour`                   | `npm run tour:things`                   | `npm run tour:languages`                   |
+| Folder           | `apps/landing/tour/`             | `apps/landing/tour/things/`             | `apps/landing/tour/languages/`             |
+| Page around it   | `apps/landing/tour.html`         | `apps/landing/tour-things.html`         | `apps/landing/tour-languages.html`         |
+| Screens          | `site/images/tour/`              | `site/images/tour-things/`              | `site/images/tour-languages/`              |
+| Drawings         | `site/images/tour-<scene>-drawn` | `site/images/tour-things-<scene>-drawn` | `site/images/tour-languages-<scene>-drawn` |
+| Test             | `apps/landing/tour.test.js`      | `apps/landing/tour-things.test.js`      | `apps/landing/tour-languages.test.js`      |
 
 | Step | Where                                                                                    | Caught by                            |
 | ---- | ---------------------------------------------------------------------------------------- | ------------------------------------ |
@@ -143,8 +145,15 @@ capture's helpers in `phones.mjs` and `stack.mjs`):
 A capture runs its own clean library in `.wrangler/tour`, on the ports of the local stack. Every
 member, book, thing, cover and photo in it is invented (`library.sql` in each folder, with
 `books.json` and `covers/`, or `things.json` and `photos/`). One number is written over in each:
-the count on the front page (`BOOKS_SHOWN`, `THINGS_UNSEEN`), since a dozen is few for a street
-or a block.
+the count on the front page (`BOOKS_SHOWN`, `THINGS_UNSEEN`), since a dozen is few for a street,
+a block or a town.
+
+The novel's story has a phone in each language. A phone is given its language in the capture
+(`phone(who, language)` in `phones.mjs`), a message carries its reader's (`locale`), and the
+strip marks a notification that is not in English with its language and direction and names the
+library as that phone would (`libraries` in the story's `tale`). The captions say in English what
+a Hebrew screen says. The covers' art has no letters on it: the Hebrew titles are set on it in the
+app's own font, since a drawing tool cannot be trusted to spell.
 
 A picture made again under its old name stays the old one for anyone who has seen it:
 `site/_headers` keeps everything under `/images/` for a year. A drawing that is drawn again gets a
@@ -153,7 +162,10 @@ new scene name. The screens keep their names, so a reader who comes back may see
 Time cannot pass in a capture. In the book's story a handoff can only be agreed for tomorrow or
 later, so no screen from the handover on may show a date. The chairs' story happens in one evening:
 "come by now" is a meeting agreed for today, which the loan's page shows as a date. That page is
-not kept: the code at the door is told in a drawing, and the story names no day.
+not kept: the code at the door is told in a drawing, and the story names no day. In the novel's
+story seven weeks pass between the asking and the handover: what was asked and written is dated
+seven weeks before the capture (the conversation is in convo's database, which `sql` in
+`stack.mjs` reaches by name), and the story names no day and no month.
 
 ## A Worker
 

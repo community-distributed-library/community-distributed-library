@@ -1,0 +1,58 @@
+[
+  {
+    "cover": "phrasebook",
+    "owner": "gwen",
+    "title": "עברית למטייל",
+    "authors": ["י. תייר"],
+    "line": "מהדורת 1962"
+  },
+  {
+    "cover": "grandma-mute",
+    "owner": "shira",
+    "title": "סבתא, את על השתק",
+    "authors": ["אלי קליטה"],
+    "line": "המדריך המלא לשיחת וידאו"
+  },
+  {
+    "cover": "dark-at-four",
+    "owner": "dov",
+    "title": "חושך בארבע",
+    "authors": ["ליל חורפי"],
+    "line": "מותחן"
+  },
+  {
+    "cover": "not-bad",
+    "owner": "yael",
+    "title": "לא רע",
+    "authors": ["פולי טנס"],
+    "line": "מה האנגלים באמת מתכוונים"
+  },
+  {
+    "cover": "answer-in-hebrew",
+    "owner": "yael",
+    "title": "ילדים, תענו בעברית!",
+    "authors": ["תקווה אבודי"],
+    "line": "מהדורה שביעית"
+  },
+  {
+    "cover": "rain-again",
+    "owner": "dov",
+    "title": "גשם, שוב",
+    "authors": ["ענן בן־מטר"],
+    "line": "שירים"
+  },
+  {
+    "cover": "23-kilo",
+    "owner": "shira",
+    "title": "23 קילו",
+    "authors": ["מזי וודה"],
+    "line": "מה נשאר בחוץ"
+  },
+  {
+    "cover": "mazgan",
+    "owner": "avner",
+    "title": "מזגן",
+    "authors": ["שרב תמוז"],
+    "line": "רומן"
+  }
+]

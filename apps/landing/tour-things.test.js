@@ -138,7 +138,7 @@ describe("the tour of a library of things", () => {
 		const [how] =
 			front.match(/<section class="how" id="how">[\s\S]*?<\/section>/) ?? [];
 		const cards = how.match(/<div class="tour-card">/g) ?? [];
-		assert.equal(cards.length, 2, "a card for each story");
+		assert.equal(cards.length, 3, "a card for each story");
 		assert.match(how, /<a class="button[^"]*" href="\/tour\/things"/);
 	});
 

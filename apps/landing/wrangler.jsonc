@@ -25,6 +25,7 @@
       "/guide",
       "/tour",
       "/tour/things",
+      "/tour/languages",
       "/video/*",
     ],
     "not_found_handling": "404-page",
