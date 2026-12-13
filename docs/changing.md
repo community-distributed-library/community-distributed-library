@@ -146,6 +146,10 @@ member, book, thing, cover and photo in it is invented (`library.sql` in each fo
 the count on the front page (`BOOKS_SHOWN`, `THINGS_UNSEEN`), since a dozen is few for a street
 or a block.
 
+A picture made again under its old name stays the old one for anyone who has seen it:
+`site/_headers` keeps everything under `/images/` for a year. A drawing that is drawn again gets a
+new scene name. The screens keep their names, so a reader who comes back may see an old screen.
+
 Time cannot pass in a capture. In the book's story a handoff can only be agreed for tomorrow or
 later, so no screen from the handover on may show a date. The chairs' story happens in one evening:
 "come by now" is a meeting agreed for today, which the loan's page shows as a date. That page is

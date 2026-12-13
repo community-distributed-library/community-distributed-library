@@ -56,7 +56,7 @@ export const story = [
 		alt: "The ask form on Noor's phone: what do you need, chairs; a note about nine people for dinner and four chairs; needed today, for a day",
 	},
 	{
-		scene: "wilf-jigsaw",
+		scene: "wilf-puzzle",
 		who: "wilf",
 		size: [800, 800],
 		alt: "Wilf at a table by the window with a nearly finished jigsaw of a lighthouse, one piece in hand, glancing at a phone that is buzzing beside a cup of tea",
