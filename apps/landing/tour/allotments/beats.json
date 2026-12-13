@@ -1,0 +1,93 @@
+{
+  "thing": "The good fork",
+  "screens": {
+    "shelves": {
+      "width": 600,
+      "height": 1106
+    },
+    "borrow": {
+      "width": 600,
+      "height": 859
+    },
+    "offer": {
+      "width": 600,
+      "height": 794
+    },
+    "listed": {
+      "width": 600,
+      "height": 1106
+    }
+  },
+  "notices": {
+    "asked": {
+      "to": "edie",
+      "message": {
+        "to": "edie@example.com",
+        "locale": "en",
+        "url": "https://our-street.example.org/loans",
+        "kind": "loan_request",
+        "libraryType": "things",
+        "bookTitle": "The good fork",
+        "borrowerName": "Jamal",
+        "note": "Plot 31. Couch grass. I own a trowel.",
+        "relay": false
+      }
+    },
+    "nudged": {
+      "to": "jamal",
+      "message": {
+        "to": "jamal@example.com",
+        "locale": "en",
+        "url": "https://our-street.example.org/loans",
+        "kind": "loan_nudge",
+        "bookTitle": "The good fork",
+        "fromName": "Edie",
+        "stage": "overdue",
+        "days": 3
+      }
+    },
+    "offered": {
+      "to": "jamal",
+      "message": {
+        "to": "jamal@example.com",
+        "locale": "en",
+        "url": "https://our-street.example.org/loans",
+        "kind": "loan_give",
+        "libraryType": "things",
+        "bookTitle": "The good fork",
+        "otherName": "Edie",
+        "stage": "proposed",
+        "by": "lender",
+        "note": "It likes the work. Mind the third tine."
+      }
+    },
+    "kept": {
+      "to": "edie",
+      "message": {
+        "to": "edie@example.com",
+        "locale": "en",
+        "url": "https://our-street.example.org/loans",
+        "kind": "loan_give",
+        "libraryType": "things",
+        "bookTitle": "The good fork",
+        "otherName": "Jamal",
+        "stage": "agreed",
+        "by": "lender"
+      }
+    },
+    "next": {
+      "to": "jamal",
+      "message": {
+        "to": "jamal@example.com",
+        "locale": "en",
+        "url": "https://our-street.example.org/loans",
+        "kind": "loan_request",
+        "libraryType": "things",
+        "bookTitle": "The good fork",
+        "borrowerName": "Ola",
+        "note": "Plot 12 at Cemetery Road. Brambles. I own a spoon.",
+        "relay": false
+      }
+    }
+  }
+}

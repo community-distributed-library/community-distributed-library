@@ -1,0 +1,133 @@
+<!-- The page around the fourth tour (/tour/allotments): build.mjs fills
+     {{cast}} and {{strip}} from tour/allotments/ (story.mjs, beats.json) with
+     tour/strip.mjs. -->
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>The good fork · Community Distributed Library</title>
+		<meta
+			name="description"
+			content="A library of things shared by two allotment sites that have not spoken since 1989, told as a comic strip: a new plot holder borrows the only good fork from the other side of the railway, and is late giving it back."
+		/>
+		<meta name="robots" content="index, follow, max-image-preview:large" />
+		<meta name="color-scheme" content="light dark" />
+		<meta
+			name="theme-color"
+			content="#f5f7f6"
+			media="(prefers-color-scheme: light)"
+		/>
+		<meta
+			name="theme-color"
+			content="#131817"
+			media="(prefers-color-scheme: dark)"
+		/>
+		<link
+			rel="canonical"
+			href="https://community-distributed-library.com/tour/allotments"
+		/>
+		<link rel="icon" href="/favicon.ico" sizes="any" />
+		<link rel="icon" href="/icon.svg" type="image/svg+xml" />
+		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+		<meta property="og:type" content="article" />
+		<meta property="og:site_name" content="Community Distributed Library" />
+		<meta property="og:locale" content="en_GB" />
+		<meta
+			property="og:url"
+			content="https://community-distributed-library.com/tour/allotments"
+		/>
+		<meta property="og:title" content="The good fork" />
+		<meta
+			property="og:description"
+			content="Two allotment sites have one good fork between them, and it is on the wrong side of the railway."
+		/>
+		<meta
+			property="og:image"
+			content="https://community-distributed-library.com/images/share-tour-allotments.jpg"
+		/>
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta
+			property="og:image:alt"
+			content="An illustration of two plot holders at an allotment gate, one handing a garden fork to the other without quite letting go of it"
+		/>
+		<meta name="twitter:card" content="summary_large_image" />
+		<link
+			rel="preload"
+			href="/fonts/outfit-latin.woff2"
+			as="font"
+			type="font/woff2"
+			crossorigin
+		/>
+		<link rel="stylesheet" href="/styles.css" />
+	</head>
+	<body>
+		<header class="top">
+			<a class="mark" href="/">
+				<svg viewBox="0 0 1110 936" aria-hidden="true">
+					<path
+						d="M289.6 102.4c135.3 135.2 182.8 323.8 140.6 490.9 167.1-42.2 355.7 5.4 490.9 140.6L820.9 834.1C676.5 689.7 450.1 681.4 314 815.5L208 709.6c134.1-136.1 125.8-362.5-18.6-506.9L289.6 102.4z"
+					/>
+				</svg>
+				<span>Community Distributed Library</span>
+			</a>
+			<nav aria-label="Sections">
+				<a href="/#how">How it works</a>
+				<a href="/#open">Start one</a>
+			</nav>
+		</header>
+
+		<main>
+			<section class="tour-intro">
+				<h1>The good fork</h1>
+				<p>
+					Two allotment sites, one each side of a railway, have not lent each
+					other so much as a trowel since 1989. Jamal has a new plot, a great
+					deal of couch grass and no fork. There is one good fork between the
+					two sites. It is Edie's, and it is on the other side.
+				</p>
+				<p class="tour-small">
+					The screens are the real app, photographed in a made-up library of
+					things, and the notifications say what a real one says. Jamal, Edie,
+					both sites and everything in their sheds are invented. The couch grass
+					is real, and is probably in your garden now.
+				</p>
+				{{cast}}
+			</section>
+
+			<section class="tour">{{strip}}</section>
+
+			<section class="tour-end">
+				<h2>Somewhere near you there is a shed like this</h2>
+				<p>
+					A library of things is a street, a block of flats, or two allotment
+					sites that would rather not talk about it. A thing is lent, handed
+					over, chased when it is late, and now and then given for good; and a
+					thing that is given can go on being lent. Anyone can open one: it runs
+					on your own domain and your own Cloudflare account, and the code is
+					free. Edie would like it known that the scales at Cemetery Road are
+					the accurate ones.
+				</p>
+				<p class="actions">
+					<a class="button" href="/open-a-library">Start a library</a>
+					<a class="button quiet" href="/tour">Another story: one book</a>
+					<a class="button quiet" href="/tour/things"
+						>And another: six chairs</a
+					>
+					<a class="button quiet" href="/tour/languages"
+						>And one more: one novel, one town</a
+					>
+				</p>
+			</section>
+		</main>
+
+		<footer>
+			<span>Community Distributed Library</span>
+			<a href="/developers">Developers</a>
+			<a href="https://github.com/omrilotan/community-distributed-library"
+				>Open source, public domain</a
+			>
+		</footer>
+	</body>
+</html>

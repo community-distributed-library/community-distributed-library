@@ -1,0 +1,127 @@
+[
+  {
+    "photo": "bath",
+    "owner": "winston",
+    "name": "Bath, outdoor. Collect it yourself",
+    "category": "garden",
+    "details": {
+      "included": "No plug, no taps",
+      "needs": "Four people, or one who has not thought about it"
+    }
+  },
+  {
+    "photo": "kettle",
+    "owner": "maureen",
+    "name": "Kettle, the shed one",
+    "category": "kitchen",
+    "details": {
+      "included": "A gas ring. Mugs are your own affair"
+    }
+  },
+  {
+    "photo": "netting",
+    "owner": "maureen",
+    "name": "Netting, pigeon-tested",
+    "category": "garden",
+    "details": {
+      "care": "There is one hole. The pigeons know where it is"
+    }
+  },
+  {
+    "photo": "hosepipe",
+    "owner": "winston",
+    "name": "Hosepipe, 30 metres, four leaks",
+    "category": "garden",
+    "details": {
+      "needs": "A tap, and no hosepipe ban",
+      "care": "It waters the path as well. The path is doing nicely"
+    }
+  },
+  {
+    "photo": "slug-pubs",
+    "owner": "ken",
+    "name": "Slug pubs, set of six",
+    "category": "garden",
+    "details": {
+      "needs": "Beer. The cheap one. They cannot tell"
+    }
+  },
+  {
+    "photo": "apple-press",
+    "owner": "edie",
+    "name": "Apple press",
+    "category": "kitchen",
+    "details": {
+      "included": "A bucket",
+      "care": "Wash it the same day, or it is sticky until March"
+    }
+  },
+  {
+    "photo": "deckchair",
+    "owner": "winston",
+    "name": "Deckchair, for watching other people dig",
+    "category": "garden"
+  },
+  {
+    "photo": "bean-poles",
+    "owner": "maureen",
+    "name": "Bean poles, forty, none of them straight",
+    "category": "garden"
+  },
+  {
+    "photo": "wheelbarrow",
+    "owner": "ken",
+    "name": "Wheelbarrow, pulls to the left",
+    "category": "tools",
+    "details": {
+      "needs": "A path that bends left"
+    }
+  },
+  {
+    "photo": "fork",
+    "owner": "edie",
+    "name": "The good fork",
+    "category": "tools",
+    "details": {
+      "needs": "Your back. Mine has done its share",
+      "care": "Clean it. Oil it. I will know"
+    }
+  },
+  {
+    "photo": "scarecrow",
+    "owner": "winston",
+    "name": "Scarecrow, experienced",
+    "category": "garden",
+    "details": {
+      "care": "Answers to Gerald. Do not change the hat"
+    }
+  },
+  {
+    "photo": "rotavator",
+    "owner": "ken",
+    "name": "Rotavator. Starts for Ken",
+    "category": "tools",
+    "details": {
+      "needs": "Petrol, and Ken",
+      "care": "Not on couch grass. You have been told"
+    }
+  },
+  {
+    "photo": "scales-ken",
+    "owner": "ken",
+    "name": "Scales (the accurate ones)",
+    "category": "tools",
+    "details": {
+      "care": "Checked against a bag of sugar in 1989"
+    }
+  },
+  {
+    "photo": "scales-maureen",
+    "owner": "maureen",
+    "name": "Scales (the accurate ones)",
+    "category": "tools",
+    "details": {
+      "care": "Checked against two bags of sugar in 1989"
+    }
+  }
+]

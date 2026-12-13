@@ -19,7 +19,12 @@ const named = (kind) =>
 	every.flatMap((beat) => (beat[kind] ? [beat[kind]].flat() : []));
 const escaped = (text) =>
 	text.replaceAll("&", "&amp;").replaceAll('"', "&quot;");
-const STORIES = ["/tour", "/tour/things", "/tour/languages"];
+const STORIES = [
+	"/tour",
+	"/tour/things",
+	"/tour/languages",
+	"/tour/allotments",
+];
 
 /**
  * /tour/languages is the third story, put together the way /tour is: the
@@ -159,7 +164,7 @@ describe("the tour of a library that reads in another language", () => {
 		}
 	});
 
-	it("has a card on the front page, beside the other two stories", () => {
+	it("has a card on the front page, beside the other stories", () => {
 		const front = readFileSync(`${here}dist/index.html`, "utf8");
 		const [how] =
 			front.match(/<section class="how" id="how">[\s\S]*?<\/section>/) ?? [];

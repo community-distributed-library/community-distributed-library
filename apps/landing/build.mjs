@@ -19,6 +19,7 @@ import { Marked, Renderer } from "marked";
 import { tale as loan } from "./tour/story.mjs";
 import { cast, strip } from "./tour/strip.mjs";
 import { tale as languages } from "./tour/languages/story.mjs";
+import { tale as allotments } from "./tour/allotments/story.mjs";
 import { tale as things } from "./tour/things/story.mjs";
 import { NodeHtmlMarkdown } from "node-html-markdown";
 
@@ -248,7 +249,7 @@ const pages = readdirSync(site)
 	.filter((name) => name.endsWith(".html"))
 	.map((name) => [name, readFileSync(`${site}/${name}`, "utf8")]);
 pages.push(["guide.html", guide()]);
-// /tour, /tour/things and /tour/languages: a story as a strip, laid out
+// /tour, /tour/things, /tour/languages and /tour/allotments: a story as a strip, laid out
 // from tour/ inside its page. What each is made of is also what dates it in the sitemap.
 const TOURS = {
 	tour: {
@@ -265,6 +266,11 @@ const TOURS = {
 		tale: languages,
 		page: "tour-languages.html",
 		from: ["tour-languages.html", "tour/strip.mjs", "tour/languages"],
+	},
+	"tour/allotments": {
+		tale: allotments,
+		page: "tour-allotments.html",
+		from: ["tour-allotments.html", "tour/strip.mjs", "tour/allotments"],
 	},
 };
 for (const [path, { tale, page }] of Object.entries(TOURS))

@@ -26,6 +26,7 @@
       "/tour",
       "/tour/things",
       "/tour/languages",
+      "/tour/allotments",
       "/video/*",
     ],
     "not_found_handling": "404-page",

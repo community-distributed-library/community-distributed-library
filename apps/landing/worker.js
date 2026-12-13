@@ -20,6 +20,7 @@ const TWINS = {
 	"/tour": "/tour.md",
 	"/tour/things": "/tour/things.md",
 	"/tour/languages": "/tour/languages.md",
+	"/tour/allotments": "/tour/allotments.md",
 };
 
 export default {

@@ -19,6 +19,7 @@
     "tour": "node apps/landing/tour/capture.mjs",
     "tour:things": "node apps/landing/tour/things/capture.mjs",
     "tour:languages": "node apps/landing/tour/languages/capture.mjs",
+    "tour:allotments": "node apps/landing/tour/allotments/capture.mjs",
     "library:books": "wrangler d1 execute cdl-core --local --persist-to .wrangler/state -c services/core/wrangler.jsonc --command \"UPDATE communities SET type = 'books'\"",
     "library:things": "wrangler d1 execute cdl-core --local --persist-to .wrangler/state -c services/core/wrangler.jsonc --command \"UPDATE communities SET type = 'things'\"",
     "types": "npm run types --workspaces --if-present",

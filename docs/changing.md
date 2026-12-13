@@ -112,26 +112,28 @@ The order a member is told in is drawn in [architecture.md](architecture.md#tell
 
 ## The tours on the website
 
-The website tells three stories as strips. [/tour](https://community-distributed-library.com/tour)
+The website tells four stories as strips. [/tour](https://community-distributed-library.com/tour)
 is one loan of a book on both neighbours' phones;
 [/tour/things](https://community-distributed-library.com/tour/things) is one ask in a library of
 things, from "has anyone got chairs?" to the chairs being listed;
 [/tour/languages](https://community-distributed-library.com/tour/languages) is one novel passing
 from reader to reader in a library that reads Hebrew in an English town, on a phone in each
-language. Their screens are photographs of the real app in a made-up library, and their
-notifications are written by the email Worker on every build, so a change to either shows there.
+language; [/tour/allotments](https://community-distributed-library.com/tour/allotments) is one
+fork lent between two allotment sites, chased when it is late, and then given. Their screens are
+photographs of the real app in a made-up library, and their notifications are written by the email
+Worker on every build, so a change to either shows there.
 
 Each story has its own folder, laid out by the same code (`apps/landing/tour/strip.mjs`, with the
 capture's helpers in `phones.mjs` and `stack.mjs`):
 
-|                  | The book                         | The chairs                              | The novel                                  |
-| ---------------- | -------------------------------- | --------------------------------------- | ------------------------------------------ |
-| Take its screens | `npm run tour`                   | `npm run tour:things`                   | `npm run tour:languages`                   |
-| Folder           | `apps/landing/tour/`             | `apps/landing/tour/things/`             | `apps/landing/tour/languages/`             |
-| Page around it   | `apps/landing/tour.html`         | `apps/landing/tour-things.html`         | `apps/landing/tour-languages.html`         |
-| Screens          | `site/images/tour/`              | `site/images/tour-things/`              | `site/images/tour-languages/`              |
-| Drawings         | `site/images/tour-<scene>-drawn` | `site/images/tour-things-<scene>-drawn` | `site/images/tour-languages-<scene>-drawn` |
-| Test             | `apps/landing/tour.test.js`      | `apps/landing/tour-things.test.js`      | `apps/landing/tour-languages.test.js`      |
+|                  | The book                         | The chairs                              | The novel                                  | The fork                                    |
+| ---------------- | -------------------------------- | --------------------------------------- | ------------------------------------------ | ------------------------------------------- |
+| Take its screens | `npm run tour`                   | `npm run tour:things`                   | `npm run tour:languages`                   | `npm run tour:allotments`                   |
+| Folder           | `apps/landing/tour/`             | `apps/landing/tour/things/`             | `apps/landing/tour/languages/`             | `apps/landing/tour/allotments/`             |
+| Page around it   | `apps/landing/tour.html`         | `apps/landing/tour-things.html`         | `apps/landing/tour-languages.html`         | `apps/landing/tour-allotments.html`         |
+| Screens          | `site/images/tour/`              | `site/images/tour-things/`              | `site/images/tour-languages/`              | `site/images/tour-allotments/`              |
+| Drawings         | `site/images/tour-<scene>-drawn` | `site/images/tour-things-<scene>-drawn` | `site/images/tour-languages-<scene>-drawn` | `site/images/tour-allotments-<scene>-drawn` |
+| Test             | `apps/landing/tour.test.js`      | `apps/landing/tour-things.test.js`      | `apps/landing/tour-languages.test.js`      | `apps/landing/tour-allotments.test.js`      |
 
 | Step | Where                                                                                    | Caught by                            |
 | ---- | ---------------------------------------------------------------------------------------- | ------------------------------------ |

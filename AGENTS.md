@@ -26,7 +26,7 @@ person who runs libraries is the **operator**; their list of libraries is the ma
 | `npm run typecheck`                             | Every change to TypeScript.                                                                              |
 | `npm run format`                                | Before every commit. `npm run lint` is the same check without writing; CI fails on a diff.               |
 | `npm run build`                                 | When a build could break: the web app, the landing page (`-w @cdl/landing`), contracts.                  |
-| `npm run tour`, `tour:things`, `tour:languages` | When a page of a loan or an ask changes: takes a website tour's screens again. Stop `npm run dev` first. |
+| `npm run tour`, `npm run tour:<story>`          | When a page of a loan or an ask changes: takes a website tour's screens again. Stop `npm run dev` first. |
 | `npm run languages`                             | How much of each language is translated, and every string that is missing.                               |
 | `npm run check:libraries`                       | When `scripts/libraries.mjs`, `libraries.example.json` or a `wrangler.jsonc` changes.                    |
 | `npm run deploy`, `provision`, `ops`, `observe` | **Production. Never without the owner's go-ahead.** See [Deploys](#deploys).                             |
