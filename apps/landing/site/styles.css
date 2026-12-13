@@ -273,13 +273,6 @@ main > section {
 	max-inline-size: 30rem;
 }
 
-/* Bring your own AI, said once, right under the promise. */
-.hero p.hero-ai {
-	color: var(--ink);
-	font-weight: 500;
-	margin-block-end: 1rem;
-}
-
 .actions {
 	display: flex;
 	flex-wrap: wrap;
@@ -404,7 +397,7 @@ main > section {
 	}
 }
 
-/* Three steps, one under the other, each with its glyph. */
+/* The steps, one under the other, each with its glyph. */
 .steps {
 	list-style: none;
 	margin: 0;
