@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
-const FILM = "/video/ask-your-street.mp4";
+const FILM = "/video/ask-your-street-loft.mp4";
 const ORIGIN = "https://community-distributed-library.com";
 
 /**
@@ -48,7 +48,7 @@ describe("the page for asking a street first (/ask-your-street)", () => {
 
 	it("says what the film says, for those who will not watch it", () => {
 		assert.match(html, /Anyone got a wallpaper steamer\?/);
-		assert.match(html, /Either is a\s+fine answer\./);
+		assert.match(html, /Or is the chat\s+enough\?/);
 	});
 
 	for (const page of ["open-a-library", "tour"]) {
@@ -108,7 +108,7 @@ describe("the page for asking a street first (/ask-your-street)", () => {
 				?.slice(1)
 				.reduce((m, s) => Number(m ?? 0) * 60 + Number(s)),
 		);
-		assert.ok(seconds >= 80 && seconds <= 90, block.duration);
+		assert.ok(seconds >= 90 && seconds <= 100, block.duration);
 		assert.ok(block.transcript?.includes("wallpaper steamer"), "a transcript");
 	});
 });

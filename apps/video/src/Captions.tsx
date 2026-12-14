@@ -10,7 +10,7 @@ type Chunk = { words: Word[]; start: number; end: number };
  * The narration in short pieces, a sentence or part of one at a time. A
  * piece breaks at a comma or colon when it can, so it reads as said.
  */
-function chunks(sentences: Sentence[], limit: number): Chunk[] {
+function chunks(sentences: Sentence[], limit: number, hold = 12): Chunk[] {
 	const pieces: Word[][] = [];
 	for (const { words } of sentences) {
 		let piece: Word[] = [];
@@ -34,7 +34,7 @@ function chunks(sentences: Sentence[], limit: number): Chunk[] {
 	return pieces.map((words, i) => {
 		const start = frameAt(words[0]!.s) - 3;
 		const next = pieces[i + 1];
-		const done = frameAt(words.at(-1)!.e) + 12;
+		const done = frameAt(words.at(-1)!.e) + hold;
 		const end = next ? Math.min(done, frameAt(next[0]!.s) - 3) : done;
 		return { words, start, end: Math.max(end, frameAt(words.at(-1)!.e)) };
 	});
@@ -47,17 +47,20 @@ export function Captions({
 	sentences = explainer.sentences,
 	film = "explainer",
 	bottom,
+	hold,
 }: {
 	sentences?: Sentence[];
 	film?: string;
 	/** Pixels from the bottom of the frame, if not the shape's own. */
 	bottom?: number;
+	/** Frames a piece stays up after its last word, if no piece follows sooner. */
+	hold?: number;
 }) {
 	const frame = useCurrentFrame();
 	const { width, gutter, captionBottom, captionSize, captionChars, portrait } =
 		useShape();
-	const key = `${film}:${captionChars}`;
-	const all = cache.get(key) ?? chunks(sentences, captionChars);
+	const key = `${film}:${captionChars}:${hold}`;
+	const all = cache.get(key) ?? chunks(sentences, captionChars, hold);
 	cache.set(key, all);
 	const chunk = all.find(({ start, end }) => frame >= start && frame < end);
 	if (!chunk) return null;

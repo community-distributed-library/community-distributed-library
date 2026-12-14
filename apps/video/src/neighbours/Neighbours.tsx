@@ -8,7 +8,7 @@ import {
 } from "remotion";
 import { Captions } from "../Captions.tsx";
 import { FPS, LEAD, TAIL, font } from "../theme.ts";
-import { frameAt, timeline } from "../timeline.ts";
+import { timeline } from "../timeline.ts";
 import { Logo, ShapeContext, progress } from "../ui.tsx";
 import narration from "./words.json" with { type: "json" };
 
@@ -19,7 +19,7 @@ import narration from "./words.json" with { type: "json" };
  * captions sit in the band below it. Every change of picture is a cut.
  */
 
-const { sentences, narrationMs, cue } = timeline(narration);
+const { sentences, cue, cueEnd } = timeline(narration);
 
 export const WIDTH = 1080;
 export const HEIGHT = 1920;
@@ -30,12 +30,15 @@ const paper = "#f4ead6";
 const ink = "#1f4636";
 const clay = "#b9542a";
 
-export const length = frameAt(narrationMs) + Math.round(TAIL * FPS);
-
 /** A picture comes in this many frames before its first word. */
 const LEAD_IN = 4;
 const at = (phrase: string, after = 0) =>
 	Math.max(0, cue(phrase, after) - LEAD_IN);
+
+/** The last question stays up this long after it is said, then the end card. */
+const ending = cueEnd("is the chat enough") + Math.round(1.6 * FPS);
+/** The end card is held long enough to read twice. */
+export const length = ending + Math.round((TAIL + 2) * FPS);
 
 type Shot =
 	| { kind: "picture"; src: string; at: number }
@@ -60,32 +63,27 @@ const shots: Shot[] = [
 	picture("nb-04-bins", "Then it's bin"),
 	picture("nb-05-parcel", "a parcel lands"),
 	picture("nb-06-cat", "and somebody's cat"),
-	picture("nb-07-winnie", "Thursday"),
-	picture("nb-08-dev", "Dev finds"),
-	picture("nb-09-pip-remembers", "Pip remembers"),
-	picture("nb-10-silence", "Nobody answers"),
-	picture("nb-11-shop", "Ossie buys"),
+	picture("nb-09-pip-loft", "Pip never sees"),
+	picture("nb-11-shop", "Thursday"),
 	picture("nb-12-two-steamers", "The street now owns"),
-	picture("nb-13-cobweb", "Ever seen"),
+	picture("nb-08-dev", "Ever seen"),
 	picture("nb-14-loft", "What is in your loft"),
 	picture("nb-15-scissors", "Have you ever"),
 	picture("nb-16-list", "A library of things"),
+	picture("nb-17-look", "so you can look"),
 	{
-		kind: "screens",
-		src: "neighbours/images/nb-17-look.jpg",
-		screens: [
-			{ src: "neighbours/screens/shelves.jpg", at: at("so you can look") },
-		],
-		at: at("so you can look"),
-	},
-	{
+		// The phone on its own, after the line, so it never hides a drawing.
 		kind: "screens",
 		src: "",
 		screens: [
+			{
+				src: "neighbours/screens/shelves.jpg",
+				at: cueEnd("before you ask") + 8,
+			},
 			{ src: "neighbours/screens/ask.jpg", at: at("And if it isn't") },
 			{ src: "neighbours/screens/offers.jpg", at: at("When it's sorted") },
 		],
-		at: at("And if it isn't"),
+		at: cueEnd("before you ask") + 8,
 	},
 	picture("nb-18-bath-again", "Pip can stay"),
 	picture("nb-19-browser", "It opens"),
@@ -95,34 +93,51 @@ const shots: Shot[] = [
 	picture("nb-23-marmalade", "Nothing costs"),
 	picture("nb-24-cat-bin", "The chat stays"),
 	picture("nb-25-street", "So would our"),
-	{ kind: "end", at: at("Either is") },
+	{ kind: "end", at: ending },
 ];
 
-/** Chat messages the film draws over a picture: they come, hold, and clear before the cut. */
-const bubbles = [
-	{
-		text: "Anyone got a wallpaper steamer? Asking for my wrists.",
-		at: cue("for a wallpaper steamer"),
-		until: at("Pip has one") - 4,
-	},
-	{
-		text: "Bins tomorrow!",
-		at: cue("bin day"),
-		until: at("a parcel lands") - 2,
-	},
-	{
-		text: "Parcel for number 9 is on my step. It is raining.",
-		at: cue("lands at number"),
-		until: at("and somebody's cat") - 2,
-	},
-	{
-		text: "Whose cat is this?",
-		at: cue("cat is on"),
-		until: at("Thursday") - 2,
-	},
-];
+/**
+ * The street's group chat, small in the bottom right corner of the pictures
+ * from the ask to the cat.
+ * Each message comes in at the bottom and pushes the others up, so the ask
+ * climbs out of sight while the street talks about other things.
+ */
+const chat = {
+	from: cue("for a wallpaper steamer"),
+	until: at("Pip never sees") - 2,
+	messages: [
+		{
+			who: "Ossie",
+			text: "Anyone got a wallpaper steamer? Asking for my wrists.",
+			at: cue("for a wallpaper steamer"),
+		},
+		{ who: "Winnie", text: "Bins tomorrow!", at: cue("bin day") },
+		{
+			who: "Kemi",
+			text: "Parcel for number 9 is on my step. It is raining.",
+			at: cue("lands at number"),
+		},
+		{
+			who: "Raf",
+			text: "That's mine! Back at six. Sorry!",
+			at: cue("lands at number") + 48,
+		},
+		{ who: "Dev", text: "Whose cat is this?", at: cue("cat is on") },
+		{
+			who: "Winnie",
+			text: "That's Biscuit. He does that.",
+			at: cue("cat is on") + 36,
+		},
+		{ who: "Kemi", text: "He's on mine now.", at: cue("cat is on") + 72 },
+		{
+			who: "Winnie",
+			text: "I'm coming to get him.",
+			at: cue("cat is on") + 108,
+		},
+	],
+};
 
-/** The questions the film exists to ask, set large; their lines are not captioned twice. */
+/** The questions the film exists to ask, set large at the foot of the frame; their lines are not captioned twice. */
 const questions = [
 	"Ever seen an old request, and not known what to do with it?",
 	"What is in your loft that the street knows nothing about?",
@@ -146,11 +161,7 @@ export function Neighbours() {
 		<ShapeContext.Provider value="portrait">
 			<AbsoluteFill style={{ background: paper, fontFamily: font, color: ink }}>
 				<Shown shot={shot} />
-				{bubbles.map((bubble) =>
-					frame >= bubble.at && frame < bubble.until ? (
-						<Bubble key={bubble.text} text={bubble.text} at={bubble.at} />
-					) : null,
-				)}
+				{frame >= chat.from && frame < chat.until ? <Chat /> : null}
 				{questions.map((question) =>
 					frame >= question.at && frame < question.until ? (
 						<Question
@@ -166,6 +177,7 @@ export function Neighbours() {
 						({ text }) => !questions.some((q) => q.text.includes(text)),
 					)}
 					bottom={92}
+					hold={40}
 				/>
 				<Sequence from={Math.round(LEAD * FPS)}>
 					<Html5Audio src={staticFile("neighbours/voice.mp3")} />
@@ -263,36 +275,140 @@ function Phone({
 	);
 }
 
-/** A message in the street's chat, drawn crisp over the drawing. */
-function Bubble({ text, at }: { text: string; at: number }) {
+const senders: Record<string, string> = {
+	Ossie: clay,
+	Winnie: "#2f6f8f",
+	Kemi: "#7a4f9a",
+	Raf: "#3a7d44",
+	Dev: "#a0522d",
+};
+
+/** Whose phone the chat is on: that sender's messages are their own. */
+const MINE = "Ossie";
+const CHAT_TEXT = 40;
+const CHAT_LINE = 1.25;
+const CHAT_WIDTH = 520;
+
+/** About how tall a message is, to slide it in by its own height. */
+const tall = (text: string) =>
+	Math.ceil((text.length * CHAT_TEXT * 0.5) / (CHAT_WIDTH - 60)) *
+		CHAT_TEXT *
+		CHAT_LINE +
+	30 +
+	36 +
+	16;
+
+/** The street's group chat, drawn crisp over the drawing. */
+function Chat() {
 	const frame = useCurrentFrame();
-	const t = progress(frame, at, 8);
+	const shown = chat.messages.filter((m) => frame >= m.at);
+	const newest = shown.at(-1)!;
+	const slide = (1 - progress(frame, newest.at, 10)) * tall(newest.text);
+	const t = progress(frame, chat.from, 8);
 	return (
 		<div
 			style={{
+				// A phone, small in the corner: the chat is seen to move, not read.
 				position: "absolute",
-				left: 72,
-				right: 160,
-				top: 120,
+				right: 48,
+				top: PICTURE - 48 - 1160,
+				width: 640,
+				height: 1160,
+				transform: "scale(0.34)",
+				transformOrigin: "bottom right",
+				padding: 18,
+				background: ink,
+				borderRadius: 72,
+				boxShadow: `14px 14px 0 ${ink}40`,
 				opacity: t,
-				transform: `translateY(${(1 - t) * 24}px)`,
 			}}
 		>
 			<div
 				style={{
-					display: "inline-block",
-					background: "#ffffff",
-					color: "#1b2120",
-					fontSize: 50,
-					fontWeight: 500,
-					lineHeight: 1.25,
-					padding: "26px 34px",
-					borderRadius: "8px 34px 34px 34px",
-					border: `3px solid ${ink}`,
-					boxShadow: `6px 6px 0 ${ink}33`,
+					width: "100%",
+					height: "100%",
+					display: "flex",
+					flexDirection: "column",
+					background: "#efe6d4",
+					borderRadius: 56,
+					overflow: "hidden",
 				}}
 			>
-				{text}
+				<div
+					style={{
+						padding: "56px 36px 18px",
+						background: ink,
+						color: paper,
+						fontSize: 36,
+						fontWeight: 600,
+						lineHeight: 1.2,
+					}}
+				>
+					Our street
+					<span style={{ fontSize: 26, fontWeight: 400, opacity: 0.75 }}>
+						{"  "}42 neighbours
+					</span>
+				</div>
+				<div
+					style={{
+						flex: 1,
+						display: "flex",
+						flexDirection: "column",
+						justifyContent: "flex-end",
+						overflow: "hidden",
+						padding: "0 24px 8px",
+					}}
+				>
+					<div style={{ transform: `translateY(${slide}px)` }}>
+						{shown.map((m) => (
+							<div
+								key={m.text}
+								style={{
+									marginTop: 16,
+									// The ask is the sender's own message: green, on the right, as in WhatsApp.
+									textAlign: m.who === MINE ? "right" : "left",
+								}}
+							>
+								<div
+									style={{
+										display: "inline-block",
+										textAlign: "left",
+										maxWidth: CHAT_WIDTH,
+										background: m.who === MINE ? "#d9fdd3" : "#ffffff",
+										color: "#1b2120",
+										padding: "14px 26px 18px",
+										borderRadius:
+											m.who === MINE
+												? "28px 6px 28px 28px"
+												: "6px 28px 28px 28px",
+									}}
+								>
+									{m.who === MINE ? null : (
+										<div
+											style={{
+												fontSize: 26,
+												fontWeight: 600,
+												lineHeight: 1.15,
+												color: senders[m.who],
+											}}
+										>
+											{m.who}
+										</div>
+									)}
+									<div
+										style={{
+											fontSize: CHAT_TEXT,
+											fontWeight: 500,
+											lineHeight: CHAT_LINE,
+										}}
+									>
+										{m.text}
+									</div>
+								</div>
+							</div>
+						))}
+					</div>
+				</div>
 			</div>
 		</div>
 	);
@@ -306,15 +422,15 @@ function Question({ text, at }: { text: string; at: number }) {
 		<div
 			style={{
 				position: "absolute",
-				left: 60,
-				right: 60,
-				top: 110,
-				padding: "40px 48px",
-				background: `${paper}f0`,
+				left: 48,
+				right: 48,
+				bottom: 56,
+				padding: "32px 44px",
+				background: paper,
 				border: `4px solid ${ink}`,
 				borderRadius: 28,
 				color: clay,
-				fontSize: 78,
+				fontSize: 62,
 				fontWeight: 700,
 				lineHeight: 1.12,
 				letterSpacing: "-0.015em",
