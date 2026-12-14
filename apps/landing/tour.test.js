@@ -143,4 +143,19 @@ describe("the page of stories", () => {
 		assert.equal(cards?.match(/<div class="tour-card">/g)?.length, 4);
 		assert.match(after ?? "", /<a[^>]*href="\/tour"/);
 	});
+
+	it("is offered on /open-a-library under its questions, with the same cards", () => {
+		const read = (name) => readFileSync(`${here}dist/${name}`, "utf8");
+		const cards = (html, id) =>
+			section(html, id).match(/<div class="tour-cards">[\s\S]*<\/div>/)?.[0];
+		const fit = section(read("open-a-library.html"), "faq");
+		assert.ok(
+			fit.lastIndexOf("</details>") < fit.indexOf('class="tour-cards"'),
+		);
+		assert.equal(
+			cards(read("open-a-library.html"), "faq"),
+			cards(read("index.html"), "how"),
+		);
+		assert.match(fit, /<p class="tour-more">\s*<a href="\/tour">/);
+	});
 });
