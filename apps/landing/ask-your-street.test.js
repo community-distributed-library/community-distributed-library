@@ -59,6 +59,14 @@ describe("the page for asking a street first (/ask-your-street)", () => {
 		});
 	}
 
+	it("is offered under the questions on /open-a-library, before the stories", () => {
+		const from = readFileSync(`${here}dist/open-a-library.html`, "utf8");
+		const [faq] = from.match(/<section class="faq"[\s\S]*?<\/section>/) ?? [""];
+		const link = faq.search(/<a[^>]*href="\/ask-your-street"/);
+		assert.ok(link > faq.lastIndexOf("</details>"), "after the questions");
+		assert.ok(link < faq.indexOf('class="tour-cards"'), "before the stories");
+	});
+
 	it("is found by search engines at one address", () => {
 		assert.match(
 			html,

@@ -1128,6 +1128,12 @@ footer a {
 	color: var(--muted);
 }
 
+/* After the questions, before the stories: ask the street first. */
+.faq .faq-ask {
+	max-inline-size: var(--measure);
+	margin-block-start: 1.5rem;
+}
+
 /* The setup card spans the row, so its commands fit on one line; the two
    after it sit side by side beneath. */
 @media (min-width: 48rem) {
