@@ -8,9 +8,11 @@ notify or convo), or its scheduled jobs have stopped.
 
 ## First look
 
-- The issue lists what failed: an address that does not answer, a part that is `failing`, or
-  `jobs late`.
-- `npm run probe` from your computer: the same questions now.
+- The issue lists what failed: a library's home page, health or assistant sign-in that does not
+  answer, a part that is `failing`, or `jobs late`. The repository is public, so the issue names
+  each library by a six-character label, never by its address.
+- `npm run probe` from your computer: the same questions now, with each failing address and its
+  label in brackets, so you can tell which library the issue meant.
 - `curl -s https://<host>/api/v1/health`: each part and the late jobs.
 - [Cloudflare status](https://www.cloudflarestatus.com) if every library fails at once.
 

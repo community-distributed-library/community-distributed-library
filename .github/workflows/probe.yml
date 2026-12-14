@@ -2,8 +2,10 @@ name: Probe
 
 # Asks every library, from outside Cloudflare, whether it works: Cloudflare
 # cannot say that Cloudflare is unreachable, nor that a job stopped running
-# altogether. The hosts are the repository variable CDL_LIBRARY_HOSTS, which
-# `npm run observe` sets; without it the probe does nothing. A failure opens
+# altogether. The hosts are the repository secret CDL_LIBRARY_HOSTS, which
+# `npm run observe` sets; without it the probe does nothing. The repository is
+# public, and so are this log and the issue: each host is masked, and a
+# failure names its library only by a label (scripts/probe.mjs). A failure opens
 # an issue (GitHub emails the repository's watchers), and the issue is closed
 # when every library answers again. It only reads: CI never deploys.
 
@@ -22,18 +24,30 @@ concurrency:
 
 jobs:
   probe:
-    if: vars.CDL_LIBRARY_HOSTS != ''
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      # A secret is masked whole; each host is masked too, should one be
+      # printed alone.
+      - id: hosts
+        env:
+          CDL_LIBRARY_HOSTS: ${{ secrets.CDL_LIBRARY_HOSTS }}
+        run: |
+          for host in $(echo "$CDL_LIBRARY_HOSTS" | tr ',' ' '); do
+            echo "::add-mask::$host"
+          done
+          if [ -n "$CDL_LIBRARY_HOSTS" ]; then echo "set=1" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.hosts.outputs.set
+        uses: actions/checkout@v7
+      - if: steps.hosts.outputs.set
+        uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
       # Twice, a minute apart, so one dropped request is not an alarm.
       - id: probe
+        if: steps.hosts.outputs.set
         env:
-          CDL_LIBRARY_HOSTS: ${{ vars.CDL_LIBRARY_HOSTS }}
+          CDL_LIBRARY_HOSTS: ${{ secrets.CDL_LIBRARY_HOSTS }}
         run: |
           node scripts/probe.mjs > first.txt 2>&1 && exit 0
           sleep 60
@@ -58,7 +72,7 @@ jobs:
             gh label create library-down --color B60205 --description "The outside probe found a library not working" 2>/dev/null || true
             gh issue create --title "A library is not working" --label library-down --body "$body"
           fi
-      - if: success()
+      - if: success() && steps.hosts.outputs.set
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

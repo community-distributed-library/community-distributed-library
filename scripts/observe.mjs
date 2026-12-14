@@ -443,24 +443,33 @@ async function main() {
 	);
 
 	// 5. The outside probe (.github/workflows/probe.yml) reads the hosts from
-	// a repository variable, since the manifest is not in git. Optional: it
-	// needs the GitHub CLI, signed in to this repository's fork.
+	// a repository secret, since the manifest is not in git and the
+	// repository's logs are public. Optional: it needs the GitHub CLI, signed
+	// in to this repository's fork.
 	console.log("\n━━ The outside probe");
 	const hosts = data.libraries.map((lib) => lib.host).join(",");
-	if (dry) console.log(`  would set CDL_LIBRARY_HOSTS to ${hosts}`);
+	if (dry)
+		console.log(
+			`  would set the secret CDL_LIBRARY_HOSTS to ${data.libraries.length} hosts`,
+		);
 	else {
 		const set = spawnSync(
 			"gh",
-			["variable", "set", "CDL_LIBRARY_HOSTS", "--body", hosts],
+			["secret", "set", "CDL_LIBRARY_HOSTS", "--body", hosts],
 			{ cwd: root, encoding: "utf8" },
 		);
+		// An older copy kept the hosts in a variable, which a public log shows.
+		spawnSync("gh", ["variable", "delete", "CDL_LIBRARY_HOSTS"], {
+			cwd: root,
+			encoding: "utf8",
+		});
 		if (set.status === 0)
 			console.log(
 				`✓ GitHub probes ${data.libraries.length} libraries every 15 minutes`,
 			);
 		else
 			console.log(
-				"! The outside probe is not set up: install the GitHub CLI (gh), run gh auth login, then npm run observe again. Or set the repository variable CDL_LIBRARY_HOSTS to the libraries' hosts.",
+				"! The outside probe is not set up: install the GitHub CLI (gh), run gh auth login, then npm run observe again. Or set the repository secret CDL_LIBRARY_HOSTS to the libraries' hosts, comma separated.",
 			);
 	}
 	console.log("✓ Alerts and traces are set up.");

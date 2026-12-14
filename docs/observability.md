@@ -335,10 +335,12 @@ stopped altogether. `.github/workflows/probe.yml` runs `scripts/probe.mjs` every
 GitHub. For each library it asks for `/`, `/api/v1/health` and
 `mcp.<host>/.well-known/oauth-authorization-server`. On a failure it asks again a minute later. If
 it fails twice, it opens, or comments on, a GitHub issue labelled `library-down`, and it closes that
-issue when every library answers again. The hosts come from the repository variable
+issue when every library answers again. The hosts come from the repository secret
 `CDL_LIBRARY_HOSTS`, which `npm run observe` sets with the GitHub CLI, because the manifest is not
-in git. `npm run probe` asks the same from your own computer. The workflow only reads: CI does not
-deploy.
+in git. The repository is public, and so are the workflow's log and its issues: the workflow masks
+every host, and a failure names its library by a label, six characters of the host's SHA-256.
+`npm run probe` asks the same from your own computer, and prints each failing address with its
+label. The workflow only reads: CI does not deploy.
 
 **The health route.** Core answers `/v1/health` (`/api/v1/health` through the web app) with whether
 its database, images bucket, notify Worker and convo Worker answer, and a list of late jobs. It
