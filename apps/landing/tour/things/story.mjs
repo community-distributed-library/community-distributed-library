@@ -113,11 +113,11 @@ export const story = [
 		text: "In flat 6, Kofi reads this standing next to a piano stool that had already been dusted.",
 	},
 	{
-		scene: "doorstep",
+		scene: "handover-wilf",
 		who: "both",
 		wide: true,
 		size: [1200, 800],
-		alt: "In a ground-floor corridor, Wilf in the doorway hands a folded wooden chair to Noor, five more leaning against the wall, a boot scraper by the doormat, both holding phones",
+		alt: "In a ground-floor corridor, Wilf in the doorway hands a folded wooden chair to Noor with both hands, a phone in the pocket of Wilf's knitted vest, five more chairs leaning against the wall, a boot scraper by the doormat, and Noor holding a phone",
 		text: "Only now does the library say which door: flat 3, the one with the boot scraper. Wilf has the chairs out, counted, and in order of merit. A short code is read off one phone and typed into the other, and that is all the paperwork there is.",
 	},
 	{

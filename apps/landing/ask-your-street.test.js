@@ -52,7 +52,7 @@ describe("the page for asking a street first (/ask-your-street)", () => {
 		assert.match(html, /Or is the chat\s+enough\?/);
 	});
 
-	for (const page of ["open-a-library", "tour"]) {
+	for (const page of ["index", "open-a-library", "tour"]) {
 		it(`is reached from /${page}`, () => {
 			const from = readFileSync(`${here}dist/${page}.html`, "utf8");
 			assert.match(from, /<a[^>]*href="\/ask-your-street"/);
