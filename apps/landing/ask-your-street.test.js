@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
-const FILM = "/video/ask-your-street-loft.mp4";
+const FILM = "/video/ask-your-street-chat.mp4";
 const ORIGIN = "https://community-distributed-library.com";
 
 /**
