@@ -123,9 +123,12 @@ describe("the page of stories", () => {
 		}
 	});
 
-	it("never names Hebrew, in what the site says or in a file's name", () => {
+	it("names Hebrew only in the story that is about it, never in a file's name", () => {
+		// /tour/languages is the story of a Hebrew novel; nothing else says so.
+		const story = /^tour\/languages\.(html|md)$/;
 		for (const name of readdirSync(`${here}dist`, { recursive: true })) {
 			assert.doesNotMatch(String(name), /hebrew/i, name);
+			if (story.test(name)) continue;
 			if (!/\.(html|md|txt|xml|json|webmanifest)$/.test(name)) continue;
 			const text = readFileSync(`${here}dist/${name}`, "utf8");
 			assert.doesNotMatch(text, /hebrew|עברית/i, name);
