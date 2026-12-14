@@ -8,7 +8,8 @@ import type { Pages } from "@cdl/languages";
 import type { Strings } from "./i18n.ts";
 import { links } from "./markdown.ts";
 
-const REPOSITORY = "https://github.com/omrilotan/community-distributed-library";
+const REPOSITORY =
+	"https://github.com/community-distributed-library/community-distributed-library";
 const FRONT_DOOR = "https://community-distributed-library.com";
 
 /**

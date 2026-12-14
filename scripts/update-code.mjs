@@ -30,7 +30,7 @@ import { dirname, isAbsolute, join, normalize, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 export const TARBALL =
-	"https://github.com/omrilotan/community-distributed-library/archive/refs/heads/main.tar.gz";
+	"https://github.com/community-distributed-library/community-distributed-library/archive/refs/heads/main.tar.gz";
 /** The list of files the last update put here, to know what the code dropped. */
 export const LIST = ".cdl-files";
 

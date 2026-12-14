@@ -9,13 +9,13 @@ own Cloudflare account. No programming.
 In Claude Code:
 
 ```text
-/plugin install community-library --marketplace omrilotan/community-distributed-library
+/plugin install community-library --marketplace community-distributed-library/community-distributed-library
 ```
 
 On a Claude Code older than 2.1.275, in two steps:
 
 ```text
-/plugin marketplace add omrilotan/community-distributed-library
+/plugin marketplace add community-distributed-library/community-distributed-library
 /plugin install community-library@community-distributed-library
 ```
 
@@ -73,10 +73,10 @@ the email addresses you give them and write them to your own library. Commands r
 (your own account), once OpenStreetMap's place search with your neighbourhood's name, and, if you
 have GitHub's `gh` signed in, your own copy of the project there with your libraries' addresses.
 
-The whole of it: [PRIVACY.md](https://github.com/omrilotan/community-distributed-library/blob/main/.claude/PRIVACY.md).
+The whole of it: [PRIVACY.md](https://github.com/community-distributed-library/community-distributed-library/blob/main/.claude/PRIVACY.md).
 
 ## More
 
 - The project: <https://community-distributed-library.com>
-- Doing it by hand: [docs/self-hosting.md](https://github.com/omrilotan/community-distributed-library/blob/main/docs/self-hosting.md)
-- The code: <https://github.com/omrilotan/community-distributed-library>
+- Doing it by hand: [docs/self-hosting.md](https://github.com/community-distributed-library/community-distributed-library/blob/main/docs/self-hosting.md)
+- The code: <https://github.com/community-distributed-library/community-distributed-library>

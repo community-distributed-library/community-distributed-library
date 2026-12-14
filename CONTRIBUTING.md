@@ -14,7 +14,7 @@ change, you agree that it is released the same way.
   first and say what you have in mind. A library is a small community's shared space, and some ideas
   are left out on purpose: there are no ratings, no reviews and no stars, for items or for people.
 - **A security problem:** please do not open a public issue.
-  [Report it privately](https://github.com/omrilotan/community-distributed-library/security/advisories/new)
+  [Report it privately](https://github.com/community-distributed-library/community-distributed-library/security/advisories/new)
   instead; [SECURITY.md](SECURITY.md) says what helps.
 
 > ### Rules that matter
@@ -233,7 +233,7 @@ No time for the files? Open an issue with the translations and somebody will put
 ## Run your own library
 
 That is not contributing, but it is the point. In Claude Code, add the plugin
-(`/plugin marketplace add omrilotan/community-distributed-library`, then
+(`/plugin marketplace add community-distributed-library/community-distributed-library`, then
 `/plugin install community-library@community-distributed-library`) and ask Claude to open a
 library, or follow [docs/self-hosting.md](docs/self-hosting.md).
 

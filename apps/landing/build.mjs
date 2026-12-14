@@ -147,7 +147,7 @@ const changed = (...files) => {
 // files in the repository go to GitHub.
 const ORIGIN = "https://community-distributed-library.com";
 const REPO =
-	"https://github.com/omrilotan/community-distributed-library/blob/main/docs/";
+	"https://github.com/community-distributed-library/community-distributed-library/blob/main/docs/";
 const anchor = (html) =>
 	plain(html)
 		.toLowerCase()

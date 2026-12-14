@@ -199,7 +199,7 @@ test.describe("agents", () => {
 			"(https://community-distributed-library.com/developers)",
 		);
 		expect(text).toContain(
-			"(https://github.com/omrilotan/community-distributed-library)",
+			"(https://github.com/community-distributed-library/community-distributed-library)",
 		);
 	});
 

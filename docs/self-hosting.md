@@ -3,7 +3,7 @@
 > **Using Claude Code?** Add the plugin, in Claude Code:
 >
 > ```text
-> /plugin marketplace add omrilotan/community-distributed-library
+> /plugin marketplace add community-distributed-library/community-distributed-library
 > /plugin install community-library@community-distributed-library
 > ```
 >
@@ -44,7 +44,7 @@ A few words this guide uses:
 ## 1. Get the code
 
 ```sh
-git clone https://github.com/omrilotan/community-distributed-library.git
+git clone https://github.com/community-distributed-library/community-distributed-library.git
 cd community-distributed-library
 npm i
 ```
@@ -53,7 +53,7 @@ Without git, download it instead:
 
 ```sh
 mkdir community-distributed-library
-curl -fL https://github.com/omrilotan/community-distributed-library/archive/refs/heads/main.tar.gz \
+curl -fL https://github.com/community-distributed-library/community-distributed-library/archive/refs/heads/main.tar.gz \
   | tar -xz --strip-components=1 -C community-distributed-library
 cd community-distributed-library
 npm i

@@ -41,11 +41,11 @@ in their folder.
    they run it, without the `!`, in a terminal in this folder:
 
    ```text
-   ! git clone --depth 1 https://github.com/omrilotan/community-distributed-library && npm i --prefix community-distributed-library
+   ! git clone --depth 1 https://github.com/community-distributed-library/community-distributed-library && npm i --prefix community-distributed-library
    ```
 
    Without git (`git --version` fails): they download
-   <https://github.com/omrilotan/community-distributed-library/archive/refs/heads/main.zip> in
+   <https://github.com/community-distributed-library/community-distributed-library/archive/refs/heads/main.zip> in
    their browser, unzip it into this folder, and type
    `! npm i --prefix community-distributed-library-main`.
 

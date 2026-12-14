@@ -43,4 +43,4 @@ terms of your Claude account, not by this plugin.
 
 ## Questions
 
-Open an issue at <https://github.com/omrilotan/community-distributed-library/issues>.
+Open an issue at <https://github.com/community-distributed-library/community-distributed-library/issues>.

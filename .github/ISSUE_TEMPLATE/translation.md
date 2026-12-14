@@ -13,7 +13,7 @@ they should say.
 
 **If adding:** you do not need to translate everything at once. Whatever is not translated yet is
 said in English. The steps are in
-[CONTRIBUTING.md](https://github.com/omrilotan/community-distributed-library/blob/main/CONTRIBUTING.md#add-a-language),
+[CONTRIBUTING.md](https://github.com/community-distributed-library/community-distributed-library/blob/main/CONTRIBUTING.md#add-a-language),
 and `npm run languages` lists what is left. A pull request with only the words is welcome, even
 if the checks do not pass yet; so is a list of translations in this issue, for somebody else to
 put in.

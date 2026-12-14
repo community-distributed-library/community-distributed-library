@@ -17,7 +17,7 @@ You need a domain on Cloudflare, the Workers Paid plan (US$5 a month, email incl
 twenty minutes. No programming. In [Claude Code](https://claude.com/claude-code), add the plugin:
 
 ```text
-/plugin marketplace add omrilotan/community-distributed-library
+/plugin marketplace add community-distributed-library/community-distributed-library
 /plugin install community-library@community-distributed-library
 ```
 
@@ -169,9 +169,9 @@ Open source and in the public domain: no permission and no credit needed. Transl
 fixes are welcome. Want something this project will not build? Take the code and build it.
 
 - **A translation:** [add a language](CONTRIBUTING.md#add-a-language), a few words at a time, or
-  [open an issue](https://github.com/omrilotan/community-distributed-library/issues/new?template=translation.md)
+  [open an issue](https://github.com/community-distributed-library/community-distributed-library/issues/new?template=translation.md)
   with the words. `npm run languages` shows how far each language is.
-- **An idea or a fix:** [open an issue](https://github.com/omrilotan/community-distributed-library/issues/new?template=suggestion.md),
+- **An idea or a fix:** [open an issue](https://github.com/community-distributed-library/community-distributed-library/issues/new?template=suggestion.md),
   or send a pull request ([CONTRIBUTING.md](CONTRIBUTING.md)).
 - **Something else entirely:** fork it, and make of it what you need.
 

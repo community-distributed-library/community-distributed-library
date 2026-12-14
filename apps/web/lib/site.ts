@@ -35,7 +35,7 @@ export function imagesOrigin(): string | null {
 /** The project's source, for whoever wants to read or run it. */
 /** The steps for adding a language, for a person or an assistant. */
 export const ADD_A_LANGUAGE =
-	"https://github.com/omrilotan/community-distributed-library/blob/main/CONTRIBUTING.md#add-a-language";
+	"https://github.com/community-distributed-library/community-distributed-library/blob/main/CONTRIBUTING.md#add-a-language";
 
 /**
  * The invitation, in the same words wherever the project gives it: its
@@ -45,7 +45,7 @@ export const INVITATION =
 	"Open source and in the public domain: no permission and no credit needed. Translations, ideas and fixes are welcome. Want something this project will not build? Take the code and build it.";
 
 export const REPOSITORY =
-	"https://github.com/omrilotan/community-distributed-library";
+	"https://github.com/community-distributed-library/community-distributed-library";
 
 /** The project's public page about the API, MCP server and webhooks. */
 export const DEVELOPER_PAGE =

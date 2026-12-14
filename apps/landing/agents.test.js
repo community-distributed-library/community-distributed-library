@@ -8,9 +8,9 @@ const here = fileURLToPath(new URL(".", import.meta.url));
 const root = `${here}../../`;
 const ORIGIN = "https://community-distributed-library.com";
 const RAW =
-	"https://raw.githubusercontent.com/omrilotan/community-distributed-library/main/";
+	"https://raw.githubusercontent.com/community-distributed-library/community-distributed-library/main/";
 const BLOB =
-	"https://github.com/omrilotan/community-distributed-library/blob/main/";
+	"https://github.com/community-distributed-library/community-distributed-library/blob/main/";
 const SKILL = ".claude/skills/open-a-library/SKILL.md";
 const PAGES = [
 	"index",

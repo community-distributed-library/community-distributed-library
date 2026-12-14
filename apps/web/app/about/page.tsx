@@ -102,5 +102,6 @@ export default async function AboutPage() {
 	);
 }
 
-const REPOSITORY = "https://github.com/omrilotan/community-distributed-library";
+const REPOSITORY =
+	"https://github.com/community-distributed-library/community-distributed-library";
 const FRONT_DOOR = "https://community-distributed-library.com";

@@ -4,7 +4,7 @@
       "identifier": "urn:air:community-distributed-library.com:open-a-library",
       "displayName": "Open a library",
       "type": "application/agent-skills+md",
-      "url": "https://raw.githubusercontent.com/omrilotan/community-distributed-library/main/.claude/skills/open-a-library/SKILL.md",
+      "url": "https://raw.githubusercontent.com/community-distributed-library/community-distributed-library/main/.claude/skills/open-a-library/SKILL.md",
       "description": "For a coding agent with a shell: opens a new Community Distributed Library, a neighbourhood lending library of books or things, on the person's own domain and Cloudflare account. It fetches the code, has the person put one Cloudflare token in a file (never in the chat), asks before it makes anything, and leaves them signed in as the library's admin. In Claude Code the same skill comes with the community-library plugin.",
       "capabilities": ["OpenLibrary"],
       "representativeQueries": [

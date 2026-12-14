@@ -1,7 +1,7 @@
 # Security
 
 Found a security problem? Please report it privately, on GitHub:
-**[Report a vulnerability](https://github.com/omrilotan/community-distributed-library/security/advisories/new)**
+**[Report a vulnerability](https://github.com/community-distributed-library/community-distributed-library/security/advisories/new)**
 (the repository's **Security** tab, then **Report a vulnerability**). Only the maintainers see it, and
 you can follow the report and its fix there.
 

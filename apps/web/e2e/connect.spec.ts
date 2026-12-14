@@ -51,7 +51,7 @@ test.describe("the connect page for developers", () => {
 		await expect(links.locator('a[href="#webhooks"]')).toHaveCount(1);
 		await expect(
 			links.locator(
-				'a[href="https://github.com/omrilotan/community-distributed-library"]',
+				'a[href="https://github.com/community-distributed-library/community-distributed-library"]',
 			),
 		).toHaveCount(1);
 		await expect(
