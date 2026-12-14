@@ -123,6 +123,15 @@ describe("the page of stories", () => {
 		}
 	});
 
+	it("never names Hebrew, in what the site says or in a file's name", () => {
+		for (const name of readdirSync(`${here}dist`, { recursive: true })) {
+			assert.doesNotMatch(String(name), /hebrew/i, name);
+			if (!/\.(html|md|txt|xml|json|webmanifest)$/.test(name)) continue;
+			const text = readFileSync(`${here}dist/${name}`, "utf8");
+			assert.doesNotMatch(text, /hebrew|עברית/i, name);
+		}
+	});
+
 	it("is in the navigation of every page", () => {
 		for (const name of readdirSync(`${here}dist`, { recursive: true }).filter(
 			(name) => name.endsWith(".html"),
