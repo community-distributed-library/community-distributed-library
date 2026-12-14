@@ -11,8 +11,9 @@
     "issues": { "enabled": true },
   },
   // Static files, which build.mjs writes to dist/. Code runs only for the
-  // pages, to give an agent their Markdown when it asks, and for /video/*, to
-  // answer the byte ranges a video player asks for (worker.js).
+  // pages, to give an agent their Markdown when it asks, and for /video/*:
+  // the films come from the VIDEOS bucket, in the byte ranges a video player
+  // asks for (worker.js).
   "main": "worker.js",
   "assets": {
     "directory": "dist",
@@ -34,6 +35,9 @@
     "not_found_handling": "404-page",
     "html_handling": "auto-trailing-slash",
   },
+  // The films, put there by the films repository under names never used
+  // before. Read only, never listed.
+  "r2_buckets": [{ "binding": "VIDEOS", "bucket_name": "cdl-landing-video" }],
   "workers_dev": false,
   "preview_urls": false,
 }

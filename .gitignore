@@ -44,3 +44,5 @@ libraries.json
 *.tsbuildinfo
 # Incident records name hosts, Workers and request ids; kept on this machine only
 docs/incidents/
+# Films are served from R2 (apps/landing/worker.js), not from here.
+apps/landing/site/video/*.mp4

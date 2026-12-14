@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { before, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
@@ -36,9 +36,10 @@ describe("the page for asking a street first (/ask-your-street)", () => {
 		assert.match(html, new RegExp(`<a[^>]*href="${FILM}"[^>]*download`));
 	});
 
-	it("is small enough for WhatsApp to send as a video", () => {
-		const size = statSync(`${here}site${FILM}`).size;
-		assert.ok(size < 16 * 1000 * 1000, `${size} bytes`);
+	it("says it is small enough for WhatsApp to send as a video", () => {
+		// The film itself is in R2; the films repository keeps it under 16 MB.
+		const size = Number(html.match(/One file, (\d+) MB/)?.[1]);
+		assert.ok(size < 16, `${size} MB`);
 	});
 
 	it("gives a message to send with it, that asks nothing of anyone", () => {

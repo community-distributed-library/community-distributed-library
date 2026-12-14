@@ -4,7 +4,8 @@
   Cache-Control: public, max-age=31536000, immutable
 /styles/*
   Cache-Control: public, max-age=31536000, immutable
-# Kept a year like the images: a new cut gets a new name.
+# Posters, kept a year like the images (the films themselves come from R2,
+# worker.js): a new cut gets a new name.
 /video/*
   Cache-Control: public, max-age=31536000, immutable
 # Live, the pages go out as bare text/html; name the charset in the header too.

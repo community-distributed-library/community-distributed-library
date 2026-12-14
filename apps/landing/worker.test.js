@@ -6,76 +6,151 @@ import worker from "./worker.js";
 const VIDEO = "https://example.test/video/clip.mp4";
 const BYTES = new Uint8Array(100).map((_, index) => index);
 
-/** Assets that serve BYTES whole, as the asset server does for a video. */
-function assets() {
+/**
+ * The video bucket, as R2 answers: head() for what an object is, get() for
+ * its bytes, the whole of it or { offset, length }. Every get is recorded.
+ */
+function bucket(objects = { "clip.mp4": BYTES }) {
+	const gets = [];
+	const meta = (key) => ({
+		key,
+		size: objects[key].byteLength,
+		httpEtag: '"v1"',
+		writeHttpMetadata(headers) {
+			headers.set("Content-Type", "video/mp4");
+		},
+	});
 	return {
-		fetch: async () =>
-			new Response(BYTES, {
-				headers: { "Content-Type": "video/mp4", "Content-Length": "100" },
-			}),
+		gets,
+		head: async (key) => (objects[key] ? meta(key) : null),
+		get: async (key, options = {}) => {
+			gets.push({ key, ...options });
+			if (!objects[key]) return null;
+			const { offset = 0, length = objects[key].byteLength - offset } =
+				options.range ?? {};
+			return {
+				...meta(key),
+				body: new Response(objects[key].slice(offset, offset + length)).body,
+			};
+		},
 	};
 }
 
-/**
- * Assets whose body breaks after the first chunk, as it does when the
- * visitor hangs up while the file is still coming.
- */
-function hungUp() {
+/** The site's own files: a poster, and the 404 page for anything else. */
+function site() {
+	const asked = [];
 	return {
-		fetch: async () =>
-			new Response(
-				new ReadableStream({
-					pull(controller) {
-						if (!this.sent) {
-							this.sent = true;
-							controller.enqueue(BYTES.slice(0, 10));
-						} else {
-							controller.error(new Error("Network connection lost."));
-						}
-					},
-				}),
-				{ headers: { "Content-Type": "video/mp4" } },
-			),
+		asked,
+		fetch: async (request) => {
+			const { pathname } = new URL(request.url);
+			asked.push(pathname);
+			return pathname.endsWith(".jpg")
+				? new Response("poster", { headers: { "Content-Type": "image/jpeg" } })
+				: new Response("not found", { status: 404 });
+		},
 	};
 }
+
+const get = (headers = {}, method = "GET") =>
+	new Request(VIDEO, { method, headers });
 
 describe("a video", () => {
-	it("is passed through whole, without being read, when no range is asked for", async () => {
-		const response = await worker.fetch(new Request(VIDEO), {
-			ASSETS: hungUp(),
-		});
+	it("comes whole from the bucket when no range is asked for, kept a year", async () => {
+		const VIDEOS = bucket();
+		const response = await worker.fetch(get(), { VIDEOS, ASSETS: site() });
 		assert.equal(response.status, 200);
+		assert.equal(response.headers.get("Content-Type"), "video/mp4");
+		assert.equal(response.headers.get("Content-Length"), "100");
 		assert.equal(response.headers.get("Accept-Ranges"), "bytes");
-	});
-
-	it("is answered whole when no range is asked for", async () => {
-		const response = await worker.fetch(new Request(VIDEO), {
-			ASSETS: assets(),
-		});
-		assert.equal(response.status, 200);
-		assert.deepEqual(new Uint8Array(await response.arrayBuffer()), BYTES);
-	});
-
-	it("is answered in part when a range is asked for", async () => {
-		const response = await worker.fetch(
-			new Request(VIDEO, { headers: { Range: "bytes=10-19" } }),
-			{ ASSETS: assets() },
+		assert.equal(response.headers.get("ETag"), '"v1"');
+		assert.equal(
+			response.headers.get("Cache-Control"),
+			"public, max-age=31536000, immutable",
 		);
+		assert.deepEqual(new Uint8Array(await response.arrayBuffer()), BYTES);
+		assert.deepEqual(VIDEOS.gets, [{ key: "clip.mp4" }]);
+	});
+
+	it("is answered in part when a range is asked for, reading only that part", async () => {
+		const VIDEOS = bucket();
+		const response = await worker.fetch(get({ Range: "bytes=10-19" }), {
+			VIDEOS,
+			ASSETS: site(),
+		});
 		assert.equal(response.status, 206);
 		assert.equal(response.headers.get("Content-Range"), "bytes 10-19/100");
+		assert.equal(response.headers.get("Content-Length"), "10");
 		assert.deepEqual(
 			new Uint8Array(await response.arrayBuffer()),
 			BYTES.slice(10, 20),
 		);
+		assert.deepEqual(VIDEOS.gets, [
+			{ key: "clip.mp4", range: { offset: 10, length: 10 } },
+		]);
+	});
+
+	it("gives its last bytes for a suffix range", async () => {
+		const response = await worker.fetch(get({ Range: "bytes=-5" }), {
+			VIDEOS: bucket(),
+			ASSETS: site(),
+		});
+		assert.equal(response.status, 206);
+		assert.equal(response.headers.get("Content-Range"), "bytes 95-99/100");
 	});
 
 	it("is refused when the range is past its end", async () => {
-		const response = await worker.fetch(
-			new Request(VIDEO, { headers: { Range: "bytes=200-" } }),
-			{ ASSETS: assets() },
-		);
+		const VIDEOS = bucket();
+		const response = await worker.fetch(get({ Range: "bytes=200-" }), {
+			VIDEOS,
+			ASSETS: site(),
+		});
 		assert.equal(response.status, 416);
 		assert.equal(response.headers.get("Content-Range"), "bytes */100");
+		assert.deepEqual(VIDEOS.gets, []);
+	});
+
+	it("answers HEAD without reading the bytes", async () => {
+		const VIDEOS = bucket();
+		const response = await worker.fetch(get({}, "HEAD"), {
+			VIDEOS,
+			ASSETS: site(),
+		});
+		assert.equal(response.status, 200);
+		assert.equal(response.headers.get("Content-Length"), "100");
+		assert.deepEqual(VIDEOS.gets, []);
+	});
+
+	it("is not sent again to a browser that has it", async () => {
+		const VIDEOS = bucket();
+		const response = await worker.fetch(get({ "If-None-Match": '"v1"' }), {
+			VIDEOS,
+			ASSETS: site(),
+		});
+		assert.equal(response.status, 304);
+		assert.deepEqual(VIDEOS.gets, []);
+	});
+
+	it("that is not in the bucket gets the site's 404 page", async () => {
+		const ASSETS = site();
+		const response = await worker.fetch(
+			new Request("https://example.test/video/gone.mp4"),
+			{ VIDEOS: bucket(), ASSETS },
+		);
+		assert.equal(response.status, 404);
+		assert.deepEqual(ASSETS.asked, ["/video/gone.mp4"]);
+	});
+});
+
+describe("a video's poster", () => {
+	it("comes from the site's own files, not the bucket", async () => {
+		const VIDEOS = bucket();
+		const response = await worker.fetch(
+			new Request("https://example.test/video/clip-drawn.jpg"),
+			{ VIDEOS, ASSETS: site() },
+		);
+		assert.equal(response.status, 200);
+		assert.equal(response.headers.get("Content-Type"), "image/jpeg");
+		assert.deepEqual(VIDEOS.gets, []);
 	});
 });
 
