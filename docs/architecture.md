@@ -113,7 +113,8 @@ flowchart BT
   `packages/contracts`.
 - contracts, core and `scripts/` take only the language codes (`@cdl/languages/codes`), never the
   words.
-- `apps/video` (the explainer video) imports nothing of the project and is never deployed.
+- The films are made in a separate repository. Only the finished files come here, in
+  `apps/landing/site/video/`, each under a name it has never had.
 
 ## A loan, start to finish
 

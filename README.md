@@ -123,7 +123,6 @@ finish, how a member is told, alerts, sign-in): **[docs/architecture.md](docs/ar
 | -------------------- | ------------------------------------------------------------------------------------ |
 | `apps/web/`          | The library web app: Next.js App Router on vinext, a PWA, one Worker per library     |
 | `apps/landing/`      | The front page at the bare domain (static), shared                                   |
-| `apps/video/`        | The explainer video, landscape and portrait (Remotion); not deployed                 |
 | `services/core/`     | System of record and the public `/v1` API (Hono, D1)                                 |
 | `services/mcp/`      | OAuth 2.1 server and MCP tools for AI assistants, calling core's `/v1`               |
 | `services/notify/`   | Email through Cloudflare Email Sending, Web Push (RFC 8291/8292); no storage         |

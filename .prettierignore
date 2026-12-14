@@ -10,5 +10,3 @@ apps/landing/dist
 apps/web/lib/__records__
 services/notify/src/__records__
 apps/web/e2e/fixtures/words
-apps/video/models
-apps/video/out
