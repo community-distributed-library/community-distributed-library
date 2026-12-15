@@ -15,7 +15,8 @@ export const FileReport = z.object({
 export const AskModerators = z.object({
 	body: z.string().trim().min(1).max(1000),
 	/** The item it is about, as a whole: never one neighbour's copy. */
-	workId: Id.optional(),
+	// Any name at all: whether the library has such an item is core's to say.
+	workId: z.string().min(1).max(40).optional(),
 });
 /** How many of these one member may send in a day. */
 export const ASK_MODERATORS_A_DAY = 5;
