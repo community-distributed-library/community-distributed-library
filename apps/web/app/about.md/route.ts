@@ -24,6 +24,7 @@ export async function GET(): Promise<Response> {
 			name: words.name,
 			own: words.about,
 			site: appBase().replace(/\/$/, ""),
+			loanDays: info.loanDays,
 		}),
 		{ seconds: 3600 },
 	);

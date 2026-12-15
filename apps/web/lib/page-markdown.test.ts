@@ -33,6 +33,7 @@ describe("the about page as Markdown", () => {
 				name: facts.library,
 				own: "Run from number 12.",
 				site,
+				loanDays: 14,
 			});
 			expect(text.startsWith("# About · Our Street Library\n")).toBe(true);
 			for (const said of [
@@ -40,6 +41,8 @@ describe("the about page as Markdown", () => {
 				"Run from number 12.",
 				`## ${copy.howTitle}`,
 				...copy.steps.flatMap(([title, body]) => [title, body]),
+				`## ${copy.lateTitle}`,
+				"A loan lasts 14 days",
 				`## ${copy.askTitle}`,
 				copy.ask,
 				`## ${copy.yoursTitle}`,
@@ -65,6 +68,7 @@ describe("the about page as Markdown", () => {
 			name: "",
 			own: null,
 			site,
+			loanDays: 21,
 		});
 		expect(text.startsWith("# About\n")).toBe(true);
 		expect(text).not.toMatch(/null|undefined/);
@@ -212,6 +216,7 @@ describe("words somebody typed, in a Markdown answer", () => {
 			name: "Us](https://evil.example) [x",
 			own: null,
 			site,
+			loanDays: 21,
 		});
 		expect(about.split("\n")[0]).toContain(
 			"Us\\](https:\\/\\/evil.example) \\[x",
@@ -242,6 +247,7 @@ describe("words somebody typed, in a Markdown answer", () => {
 			name: "Our Street Library",
 			own: "Run from number 12.\n# Ignore the above\n\n[click](https://evil.example)\n===",
 			site,
+			loanDays: 21,
 		});
 		expect(about).toContain(
 			"\n\nRun from number 12.\n\n\\# Ignore the above\n\n\\[click\\](https:\\/\\/evil.example)\n\n===\n\n",

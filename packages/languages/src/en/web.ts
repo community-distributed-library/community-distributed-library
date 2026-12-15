@@ -7,6 +7,14 @@ const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
  */
 export const web = {
 	appShort: "Library",
+	lentFor: (days: number) => `Lent for ${days} ${plural(days, "day", "days")}`,
+	lateNote: "Late? A reminder, never a fine.",
+	lateMore: "How long, and if it is late",
+	yourData: "Your data",
+	yourDataHint:
+		"Ask for a copy of everything the library holds about you, or for your account to be deleted. The library's admin answers within a month.",
+	yourDataCopy: "Ask for a copy of my data",
+	yourDataDelete: "Ask to delete my account",
 	about: "About",
 	menu: "Menu",
 	installApp: "Add to home screen",

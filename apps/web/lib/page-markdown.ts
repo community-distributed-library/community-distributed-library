@@ -57,6 +57,7 @@ export function aboutMarkdown({
 	name,
 	own,
 	site,
+	loanDays,
 }: {
 	t: Pick<Strings, "about" | "connect" | "terms">;
 	about: Pages["about"];
@@ -67,6 +68,8 @@ export function aboutMarkdown({
 	/** What the library says of itself, if it has written anything. */
 	own: string | null;
 	site: string;
+	/** How long a loan lasts here unless a copy or its owner says otherwise. */
+	loanDays: number;
 }): string {
 	const copy = type === "things" ? about.things(close) : about.books(close);
 	const open = about.open;
@@ -79,6 +82,8 @@ export function aboutMarkdown({
 			`### ${index + 1}. ${title}`,
 			body,
 		]),
+		`## ${copy.lateTitle}`,
+		copy.late.replace("{n}", String(loanDays)),
 		`## ${copy.askTitle}`,
 		copy.ask,
 		`[${t.connect}](${site}/connect)`,

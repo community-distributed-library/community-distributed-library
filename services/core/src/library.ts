@@ -75,6 +75,8 @@ export interface Library {
 	texts: LibraryTexts;
 	/** The library's own colour; null wears the house green. */
 	accent: string | null;
+	/** How long a loan lasts where neither the copy nor its owner says. */
+	loanDays: number;
 }
 
 /**
@@ -85,7 +87,7 @@ export interface Library {
  */
 export async function theLibrary(env: Env): Promise<Library> {
 	const { results } = await env.DB.prepare(
-		"SELECT id, slug, name, type, languages_offered, language_default, compact, week_start, texts, accent FROM communities LIMIT 2",
+		"SELECT id, slug, name, type, languages_offered, language_default, compact, week_start, texts, accent, loan_days FROM communities LIMIT 2",
 	).all<{
 		id: string;
 		slug: string;
@@ -97,6 +99,7 @@ export async function theLibrary(env: Env): Promise<Library> {
 		week_start: number;
 		texts: string;
 		accent: string | null;
+		loan_days: number;
 	}>();
 	const [row, another] = results;
 	if (!row || another)
@@ -113,6 +116,7 @@ export async function theLibrary(env: Env): Promise<Library> {
 		weekStart: row.week_start,
 		texts: readTexts(row.texts),
 		accent: row.accent,
+		loanDays: row.loan_days,
 	};
 }
 

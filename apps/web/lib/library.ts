@@ -21,6 +21,8 @@ export interface LibraryInfo {
 	weekStart: number;
 	/** The library's own colour; null wears the house green. */
 	accent: string | null;
+	/** How long a loan lasts unless a copy or its owner says otherwise. */
+	loanDays: number;
 }
 
 /** The library's words in one language, falling back to its plain name. */
@@ -54,6 +56,7 @@ const UNKNOWN: LibraryInfo = {
 	compact: false,
 	weekStart: 0,
 	accent: null,
+	loanDays: 21,
 };
 
 /**
@@ -95,6 +98,11 @@ export async function library(): Promise<LibraryInfo> {
 					: 0,
 			// Only ever six hex digits: it is written into a style sheet.
 			accent: Accent.safeParse(body.accent).data ?? null,
+			// An older core says nothing: the length every library starts with.
+			loanDays:
+				Number.isInteger(body.loanDays) && (body.loanDays as number) > 0
+					? (body.loanDays as number)
+					: UNKNOWN.loanDays,
 		};
 		known = { value, until: Date.now() + TTL_MS };
 		rememberLibraryType(value.type);

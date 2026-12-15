@@ -26,3 +26,17 @@ test("the about page names the project's home, says the software is open and lin
 		"https://github.com/community-distributed-library/community-distributed-library/blob/main/CONTRIBUTING.md#add-a-language",
 	);
 });
+
+test("the about page says how long a loan lasts here, and that late is never a fine", async ({
+	page,
+}) => {
+	await page.goto("/about?lang=en");
+	const late = page.locator("#late");
+	await expect(late.getByRole("heading")).toHaveText(
+		"How long, and if it is late",
+	);
+	// The library's own number, not a placeholder.
+	await expect(late).toContainText(/A loan lasts \d+ days/);
+	await expect(late).not.toContainText("{n}");
+	await expect(late).toContainText("There are no fines");
+});

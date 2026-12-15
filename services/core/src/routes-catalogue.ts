@@ -85,7 +85,7 @@ catalogue.get("/v1/works/:id", async (c) => {
 	const workId = c.req.param("id");
 
 	// One round of reads; a missing book is answered after, not before.
-	const [work, editions, copies, requests, holds, mine, read, wished] =
+	const [work, editions, copies, requests, holds, mine, read, wished, lengths] =
 		await Promise.all([
 			c.env.DB.prepare(
 				"SELECT id, title, authors, created_at, note FROM works WHERE id = ?",
@@ -144,7 +144,21 @@ catalogue.get("/v1/works/:id", async (c) => {
 			)
 				.bind(member.id, workId)
 				.first(),
+			// The days a loan of each copy lasts, as a loan itself works them
+			// out (routes-loans.ts): the copy's, else its owner's, else the library's.
+			c.env.DB.prepare(
+				`SELECT c.id, coalesce(c.loan_days, o.loan_days, co.loan_days) AS days
+				   FROM copies c
+				   JOIN editions e ON e.id = c.edition_id
+				   JOIN members o ON o.id = c.owner_id
+				   JOIN copy_shares cs ON cs.copy_id = c.id
+				   JOIN communities co ON co.id = cs.community_id
+				  WHERE e.work_id = ? AND cs.community_id = ?`,
+			)
+				.bind(workId, member.communityId)
+				.all<{ id: string; days: number }>(),
 		]);
+	const loanDays = new Map(lengths.results.map((row) => [row.id, row.days]));
 	if (!work) return json(c, problem(404, "No such book"));
 	// Every copy carries the book's tags already (listPage); only a book with
 	// no copy on these shelves is asked for them again.
@@ -214,6 +228,7 @@ catalogue.get("/v1/works/:id", async (c) => {
 					copy.owner.id !== member.id,
 				heldUntil: heldUntil.get(copy.id) ?? null,
 				heldForMe: heldForMe.get(copy.id) ?? null,
+				loanDays: loanDays.get(copy.id) ?? null,
 			})),
 		myWaitlist: mine ? { id: mine.id, position: mine.position } : null,
 		read: Boolean(read),

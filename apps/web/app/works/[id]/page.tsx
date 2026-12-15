@@ -381,6 +381,11 @@ export default async function WorkPageView({
 									</>
 								) : null}
 							</p>
+							{/* How long it is theirs, said before they ask. A thing
+							    given away has no date to come back by. */}
+							{copy.loanDays && !copy.giveAway && !copy.mine ? (
+								<p className="muted loan-length">{t.lentFor(copy.loanDays)}</p>
+							) : null}
 						</>
 					);
 
@@ -470,6 +475,11 @@ export default async function WorkPageView({
 									aria-label={t.requestNote}
 								/>
 							</form>
+							{copy.giveAway ? null : (
+								<p className="muted late-note">
+									{t.lateNote} <a href="/about#late">{t.lateMore}</a>
+								</p>
+							)}
 						</li>
 					);
 				})}

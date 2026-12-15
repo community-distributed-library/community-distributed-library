@@ -237,6 +237,11 @@ export const WorkPage = z.object({
 			heldUntil: Timestamp.nullable(),
 			/** Held for the viewer, from the waitlist, until then: theirs to ask for. */
 			heldForMe: Timestamp.nullable().default(null),
+			/**
+			 * How many days a loan of this copy lasts: the copy's own, else its
+			 * owner's, else the library's. Null where it is not known.
+			 */
+			loanDays: z.number().int().positive().nullable().default(null),
 		}),
 	),
 	/** The viewer's place in the queue for this work, if any. */

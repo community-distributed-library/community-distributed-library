@@ -709,11 +709,19 @@
 	"lastUsed": {
 		"[\"3 Jan\"]": "last used 3 Jan"
 	},
+	"lateMore": "How long, and if it is late",
+	"lateNote": "Late? A reminder, never a fine.",
 	"lendItNow": "Lend it now",
 	"lendLimit": "Books out at once, at most",
 	"lendLimitAny": "no limit",
 	"lendLimitHint": "While you are at your limit your books stay in the catalogue, marked as fully lent out, and nobody can request another.",
 	"lendable": "Available to lend",
+	"lentFor": {
+		"[0]": "Lent for 0 days",
+		"[1]": "Lent for 1 day",
+		"[2]": "Lent for 2 days",
+		"[5]": "Lent for 5 days"
+	},
 	"linkCopied": "Link copied",
 	"linkFailed": "That link did not work. Ask for a new one.",
 	"linkNeedsInvite": "Nothing arriving? You may need an invitation from a member first.",
@@ -1673,6 +1681,10 @@
 	},
 	"youRequested": "You have requested this copy.",
 	"yourCode": "Your handoff code:",
+	"yourData": "Your data",
+	"yourDataCopy": "Ask for a copy of my data",
+	"yourDataDelete": "Ask to delete my account",
+	"yourDataHint": "Ask for a copy of everything the library holds about you, or for your account to be deleted. The library's admin answers within a month.",
 	"yourLoan": "Your loan",
 	"yours": "yours"
 }

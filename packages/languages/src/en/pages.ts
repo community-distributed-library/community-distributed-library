@@ -95,13 +95,16 @@ export const pages = {
 					],
 					[
 						"Borrow a book",
-						"Search or browse, then ask. The owner agrees, you settle a time and place, and you meet. Each side gets a short code that confirms the handover. If a book is already out you can ask to be next, and sometimes it passes straight from the previous reader to you.",
+						"Search or browse, then ask. The owner agrees, you settle a time and place, and you meet. At the door the owner reads out a short code and you type it in, which confirms the handover. If a book is already out you can ask to be next, and sometimes it passes straight from the previous reader to you.",
 					],
 					[
 						"Lend a book",
-						"A request arrives by email. Accept or decline, agree a time, hand it over. Your profile sets how many books you are willing to have out at once; at that limit your books stay in the catalogue but cannot be requested.",
+						"A request reaches your phone, or your email if you miss it. Accept or decline, agree a time, hand it over. Your profile sets how many books you are willing to have out at once; at that limit your books stay in the catalogue but cannot be requested.",
 					],
 				],
+				lateTitle: "How long, and if it is late",
+				// {n} is the library's own number of days.
+				late: "A loan lasts {n} days, unless the owner has set another length for their books or for that one book; its page says how long before you ask. Need more time? You can push the date back by a week, twice, as long as nobody is waiting for the book; the owner always can. You get a reminder three days before it is due and one more the day after. After two weeks late the moderators hear of it, and help the two of you sort it out. There are no fines, and nothing gets blocked.",
 				askTitle: "Or just ask",
 				ask: "You can connect the library to an AI assistant such as Claude or ChatGPT, and then say what you want in your own words, with no forms. It searches the catalogue, lists books, asks for them and answers requests on your behalf.",
 				yoursTitle: "Your books stay yours",
@@ -124,13 +127,16 @@ export const pages = {
 					],
 					[
 						"Borrow",
-						"Search or browse, then ask, and for a set ask for as many as you need. The owner agrees, you settle a time and place, and you meet. Each side gets a short code that confirms the handover. If it is already out you can ask to be next.",
+						"Search or browse, then ask, and for a set ask for as many as you need. The owner agrees, you settle a time and place, and you meet. At the door the owner reads out a short code and you type it in, which confirms the handover. If it is already out you can ask to be next.",
 					],
 					[
 						"Lend",
-						"A request arrives by email. Accept or decline, agree a time, hand it over. Your profile sets how many things you are willing to have out at once; at that limit your things stay listed but cannot be asked for.",
+						"A request reaches your phone, or your email if you miss it. Accept or decline, agree a time, hand it over. Your profile sets how many things you are willing to have out at once; at that limit your things stay listed but cannot be asked for.",
 					],
 				],
+				lateTitle: "How long, and if it is late",
+				// {n} is the library's own number of days.
+				late: "A loan lasts {n} days, unless the owner has set another length for their things or for that one thing; its page says how long before you ask. Need more time? You can push the date back by a week, twice, as long as nobody is waiting for it; the owner always can. You get a reminder three days before it is due and one more the day after. After two weeks late the moderators hear of it, and help the two of you sort it out. There are no fines, and nothing gets blocked.",
 				askTitle: "Or just ask",
 				ask: "You can connect the library to an AI assistant such as Claude or ChatGPT, and then say what you want in your own words, with no forms. It searches, lists what you own, asks for things and answers requests on your behalf.",
 				yoursTitle: "Your things stay yours",

@@ -27,7 +27,8 @@ export default async function AboutPage() {
 	const about = pages(locale).about;
 	// Where everyone lives close by, there are no areas or distances to speak
 	// of; where they spread out, an item shows its owner's rough area.
-	const close = (await library()).compact;
+	const info = await library();
+	const close = info.compact;
 	const copy =
 		libraryType() === "things" ? about.things(close) : about.books(close);
 	const open = about.open;
@@ -49,6 +50,13 @@ export default async function AboutPage() {
 						</li>
 					))}
 				</ol>
+			</section>
+
+			{/* Before anybody asks: how long it is theirs, and that late is not
+			    a fine. The number is this library's own. */}
+			<section className="about-late" id="late">
+				<h2>{copy.lateTitle}</h2>
+				<p>{copy.late.replace("{n}", String(info.loanDays))}</p>
 			</section>
 
 			<section className="about-ask">

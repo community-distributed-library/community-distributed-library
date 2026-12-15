@@ -5,6 +5,14 @@ const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 /** Every word of the web app, in Hebrew. */
 export const web: Web = {
 	appShort: "ספרייה",
+	lentFor: (days: number) => `מושאל ל־${days} ${plural(days, "יום", "ימים")}`,
+	lateNote: "איחור? תזכורת, אף פעם לא קנס.",
+	lateMore: "לכמה זמן, ומה קורה באיחור",
+	yourData: "המידע שלכם",
+	yourDataHint:
+		"אפשר לבקש עותק של כל מה שהספרייה שומרת עליכם, או למחוק את החשבון. מנהל/ת הספרייה עונה בתוך חודש.",
+	yourDataCopy: "בקשת עותק של המידע שלי",
+	yourDataDelete: "בקשה למחוק את החשבון שלי",
 	about: "על הספרייה",
 	menu: "תפריט",
 	installApp: "הוספה למסך הבית",

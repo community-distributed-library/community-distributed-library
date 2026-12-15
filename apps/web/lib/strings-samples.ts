@@ -158,6 +158,7 @@ export const samples: Samples = {
 	setupStepOf: pairs,
 	withinKm: counts,
 	booksTotal: counts,
+	lentFor: counts,
 	copiesSummary: pairs,
 	myLoanBadge: [["requested"], ["accepted"], ["active"]],
 	withYou: [["3 Jan"], [null]],

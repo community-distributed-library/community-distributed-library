@@ -104,6 +104,8 @@ wanted.get("/v1/community", async (c) => {
 		weekStart: library.weekStart,
 		// The library's own colour, or null for the house green.
 		accent: library.accent,
+		// How long a loan lasts unless a copy or its owner says otherwise.
+		loanDays: library.loanDays,
 	});
 });
 
