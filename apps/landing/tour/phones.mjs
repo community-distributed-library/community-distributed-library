@@ -71,6 +71,16 @@ export async function open({ seed, members, pictures, link }) {
 				locale: language && language !== "en" ? language : "en-GB",
 			});
 			const page = await context.newPage();
+			// Nobody in a story is on their first visit: the card that suggests
+			// what to do first would stand between the reader and the shelves.
+			await http.fetch(`${CORE}/v1/me`, {
+				method: "PATCH",
+				headers: {
+					"X-Member-Id": members[who].id,
+					"content-type": "application/json",
+				},
+				data: { firstStepsClosed: true },
+			});
 			const asked = await http.post(`${CORE}/v1/auth/magic-link`, {
 				data: { email: members[who].email },
 			});
