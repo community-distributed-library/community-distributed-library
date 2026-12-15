@@ -81,8 +81,10 @@ export async function POST(request: Request): Promise<Response> {
 		});
 		if (status !== 204)
 			return seeOther(`/start/setup?step=${step === "place" ? 2 : 3}&error=1`);
-		// Set up: straight to the shelves, to find something to borrow.
-		return seeOther(step === "place" ? "/start/setup?step=3" : "/");
+		// Set up: the closing page, with notifications and where to go next.
+		return seeOther(
+			step === "place" ? "/start/setup?step=3" : "/start/setup?step=done",
+		);
 	}
 
 	return seeOther("/start/setup");

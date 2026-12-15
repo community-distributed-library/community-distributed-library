@@ -19,6 +19,7 @@ const signedIn = [
 	["loans", "/loans"],
 	["settings", "/settings"],
 	["setup", "/start/setup?step=3"],
+	["setup, done", "/start/setup?step=done"],
 	["about", "/about"],
 	["terms", "/terms"],
 	["privacy", "/privacy"],

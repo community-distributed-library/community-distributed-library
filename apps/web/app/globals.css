@@ -3624,6 +3624,15 @@ input.tag-quick-add[type="text"] {
 }
 
 /* A new member's setup: which step of how many, as words and a bar. */
+/* The page after the steps: two short sections, set apart. */
+.setup section {
+	margin-block-start: 2rem;
+}
+
+.setup section > h2 {
+	margin-block: 0 0.5rem;
+}
+
 .setup-progress {
 	margin-block-end: 1.5rem;
 }

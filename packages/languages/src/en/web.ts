@@ -7,6 +7,14 @@ const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
  */
 export const web = {
 	appShort: "Library",
+	setupDoneTitle: "You are set",
+	setupDoneLede:
+		"One more thing makes the library work: hearing when a neighbour asks or answers.",
+	setupDoneWhy:
+		"With notifications on, a request reaches you in minutes. Without them it comes by email, when you next look.",
+	setupDoneNext: "Then, when you like",
+	setupDoneBrowse: "See what neighbours lend",
+	setupDoneHow: "How borrowing works",
 	lentFor: (days: number) => `Lent for ${days} ${plural(days, "day", "days")}`,
 	lateNote: "Late? A reminder, never a fine.",
 	lateMore: "How long, and if it is late",

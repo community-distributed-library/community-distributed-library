@@ -46,7 +46,24 @@ test.describe("first setup", () => {
 
 		await page.locator('input[value="4:evening"]').check({ force: true });
 		await page.getByRole("button", { name: "Next" }).click();
-		await expect(page).toHaveURL(/\/(\?.*)?$/);
+		// The steps end on a page of their own: notifications, then where to go.
+		await expect(page).toHaveURL(/step=done/);
+		await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+			"You are set",
+		);
+		await expect(page.locator(".setup-progress")).toHaveCount(0);
+		await expect(
+			page.getByRole("heading", { name: "Notifications" }),
+		).toBeVisible();
+		await expect(
+			page.getByRole("link", { name: "See what neighbours lend" }),
+		).toHaveAttribute("href", "/");
+		await expect(
+			page.getByRole("link", { name: "Your first book" }),
+		).toHaveAttribute("href", "/shelf/add?first=1");
+		await expect(
+			page.getByRole("link", { name: "How borrowing works" }),
+		).toHaveAttribute("href", "/about");
 
 		const final = (await asMember(request, BORROWER.id, "/v1/me/availability"))
 			.body as Availability;

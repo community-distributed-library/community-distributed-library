@@ -9,6 +9,8 @@ import { AreaPicker, MEMBER_REACH_M } from "../../area-picker.tsx";
 import { Callout } from "../../ui.tsx";
 import { WeekGrid } from "../../settings/availability.tsx";
 import { SetupProgress } from "../setup-progress.tsx";
+import { PushToggle } from "../../push-toggle.tsx";
+import { pushLabels } from "../../../lib/push-labels.ts";
 import { titled } from "../../../lib/page-title.ts";
 import { readerLocale } from "../../../lib/reader-locale.ts";
 
@@ -16,7 +18,8 @@ export const generateMetadata = titled((t) => t.welcome);
 
 /**
  * A new member's setup, one thing per screen: name and area, where they
- * meet, when they can. Then the shelves, to find something to borrow.
+ * meet, when they can. Then a last page with no form on it: notifications,
+ * which every loan runs on, and where to go next.
  * Each screen saves on its own, so leaving half-way loses nothing.
  */
 export default async function SetupPage({
@@ -26,7 +29,9 @@ export default async function SetupPage({
 }) {
 	await requireSession();
 	const { step: asked, error } = await searchParams;
-	const step = Math.min(Math.max(Number(asked) || 1, 1), 3);
+	// The page after the steps: nothing to save, so no number of its own.
+	const done = asked === "done";
+	const step = done ? 3 : Math.min(Math.max(Number(asked) || 1, 1), 3);
 	const locale = await readerLocale();
 	const t = strings(locale);
 	const me = await getMe();
@@ -37,7 +42,7 @@ export default async function SetupPage({
 	const compact = body.community.compact;
 	if (step > 1 && !body.area && !compact) redirect("/start/setup?step=1");
 	const availability =
-		step > 1 ? await core<Availability>("/v1/me/availability") : null;
+		step > 1 && !done ? await core<Availability>("/v1/me/availability") : null;
 	const current: Availability =
 		availability?.status === 200
 			? availability.body
@@ -48,6 +53,37 @@ export default async function SetupPage({
 		step === 1
 			? (await libraryWords(locale)).name || body.community.name
 			: null;
+
+	if (done)
+		return (
+			<main className="narrow setup" style={{ maxInlineSize: "34rem" }}>
+				<h1>{t.setupDoneTitle}</h1>
+				<p className="lede">{t.setupDoneLede}</p>
+				<section className="setup-notify" aria-labelledby="setup-notify">
+					<h2 id="setup-notify">{t.notifications}</h2>
+					<p className="muted">{t.setupDoneWhy}</p>
+					<PushToggle labels={pushLabels(t)} />
+				</section>
+				<section aria-labelledby="setup-next">
+					<h2 id="setup-next">{t.setupDoneNext}</h2>
+					<ul className="plain-links">
+						<li>
+							<a className="btn" href="/">
+								{t.setupDoneBrowse}
+							</a>
+						</li>
+						<li>
+							<a className="btn secondary" href="/shelf/add?first=1">
+								{t.setupBookTitle}
+							</a>
+						</li>
+						<li>
+							<a href="/about">{t.setupDoneHow}</a>
+						</li>
+					</ul>
+				</section>
+			</main>
+		);
 
 	return (
 		<main className="narrow setup" style={{ maxInlineSize: "34rem" }}>
@@ -134,7 +170,7 @@ export default async function SetupPage({
 					/>
 					<p className="actions">
 						<button type="submit">{t.setupNext}</button>
-						<a href="/">{t.setupLater}</a>
+						<a href="/start/setup?step=done">{t.setupLater}</a>
 					</p>
 				</form>
 			) : null}
