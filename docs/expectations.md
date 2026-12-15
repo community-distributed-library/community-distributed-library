@@ -433,6 +433,9 @@ one-tap "they didn't come" files a report for missed handoffs.
   read against core: reminders three days before and one day after, moderators after 14 days, two
   extensions, either side marks the return.
 - **Switch:** the release; roll web back.
+- **Release:** commit `2613075` on `main`: web to staging, then to the other two libraries, by
+  22:59 UTC on 2026-12-15. Afterwards each library's health answered and its about page carried
+  the new lines and not the old title.
 
 ## Open decisions
 
