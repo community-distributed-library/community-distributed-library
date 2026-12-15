@@ -153,3 +153,19 @@ test.describe("invites", () => {
 		await plain.close();
 	});
 });
+
+/**
+ * A member's rights over their data are answered by a person, the admin: the
+ * profile says so and leads there, and to the two pages that say the rest.
+ */
+test("leads to a copy or deletion of the member's data, and to the legal pages", async ({
+	page,
+}) => {
+	await page.goto("/settings");
+	const data = page.locator("#data");
+	await expect(data.locator('a[href="/contact?topic=data"]')).toHaveCount(2);
+	await expect(data.locator('a[href="/privacy"]')).toBeVisible();
+	await expect(data.locator('a[href="/terms"]')).toBeVisible();
+	await data.locator('a[href="/contact?topic=data"]').first().click();
+	await expect(page.locator("#topic")).toHaveValue("data");
+});

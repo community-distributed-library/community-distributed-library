@@ -251,7 +251,7 @@ export default async function SettingsPage({
 				</div>
 			</form>
 
-			<section className="account-group">
+			<section id="notifications" className="account-group">
 				<h2>{t.notifications}</h2>
 				<PushToggle labels={pushLabels(t)} />
 			</section>
@@ -388,6 +388,29 @@ export default async function SettingsPage({
 							</div>
 						</article>
 					))}
+				</section>
+			) : null}
+
+			{/* What the law gives a member, where they look for it: a person
+			    answers, so these lead to the admin and not to a button. */}
+			{ready ? (
+				<section id="data" className="account-group">
+					<h2>{t.yourData}</h2>
+					<p className="muted">{t.yourDataHint}</p>
+					<ul className="plain-links">
+						<li>
+							<a href="/contact?topic=data">{t.yourDataCopy}</a>
+						</li>
+						<li>
+							<a href="/contact?topic=data">{t.yourDataDelete}</a>
+						</li>
+						<li>
+							<a href="/privacy">{t.privacy}</a>
+						</li>
+						<li>
+							<a href="/terms">{t.terms}</a>
+						</li>
+					</ul>
 				</section>
 			) : null}
 		</main>
