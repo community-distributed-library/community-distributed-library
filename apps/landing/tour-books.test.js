@@ -139,9 +139,17 @@ describe("the story of one book", () => {
 			inside.indexOf("</ol>") < inside.indexOf('class="tour-cards"'),
 			"the cards follow the screens",
 		);
+		assert.match(
+			inside,
+			/<p class="tour-more">[\s\S]*?<\/p>\s*<\/section>$/,
+			"and close the section",
+		);
+		const [own] =
+			front.match(/<section class="agents"[\s\S]*?<\/section>/) ?? [];
+		assert.doesNotMatch(inside, /List it in a sentence/);
 		assert.ok(
-			inside.indexOf('class="tour-more"') < inside.indexOf("look-add"),
-			"and come before listing by voice",
+			own.indexOf('class="features"') < own.indexOf("List it in a sentence"),
+			"listing by voice is with the assistants",
 		);
 		assert.ok(
 			inside.indexOf('class="tour-cards"') <
