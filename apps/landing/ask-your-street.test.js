@@ -120,4 +120,19 @@ describe("the page for asking a street first (/ask-your-street)", () => {
 		assert.ok(seconds >= 90 && seconds <= 100, block.duration);
 		assert.ok(block.transcript?.includes("wallpaper steamer"), "a transcript");
 	});
+
+	it("dates every film on the site with a time and a timezone, as search engines ask", () => {
+		for (const page of ["ask-your-street", "open-a-library"]) {
+			const [, date] =
+				readFileSync(`${here}dist/${page}.html`, "utf8").match(
+					/"uploadDate": "([^"]*)"/,
+				) ?? [];
+			assert.match(
+				date ?? "",
+				/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(Z|[+-]\d{2}:\d{2})$/,
+				page,
+			);
+			assert.ok(!Number.isNaN(Date.parse(date)), page);
+		}
+	});
 });
