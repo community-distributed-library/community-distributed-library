@@ -1,8 +1,11 @@
 import type { Locale } from "./library.ts";
 import { Hono } from "hono";
 import {
+	ASK_MODERATORS_A_DAY,
+	AskModerators,
 	CloseReport,
 	FileReport,
+	type MyReports,
 	PostReportReply,
 	problem,
 	type ReportThread,
@@ -21,10 +24,15 @@ import { dropStaleHandoffs } from "./stale-handoffs.ts";
 import { tell } from "./notify.ts";
 import { moderator, viewerWith } from "./auth.ts";
 import { ulid, now } from "./ids.ts";
-import { denied, json } from "./problem.ts";
+import { denied, json, tooMany } from "./problem.ts";
+import { take } from "./rate-limit.ts";
 import { onCopyAvailable } from "./waitlist.ts";
 import { emit, loanClosed } from "./events.ts";
-import { loanReports } from "./routes-loan-views.ts";
+import {
+	loanReports,
+	withReplies,
+	type ReportRow,
+} from "./routes-loan-views.ts";
 import { insertReport, tellModerators } from "./report-filing.ts";
 
 export const reports = new Hono<{ Bindings: Env }>();
@@ -149,6 +157,132 @@ reports.post("/v1/loans/:id/report", async (c) => {
 	return c.json({ id }, 201);
 });
 
+/** Active moderators and admins of a library, other than one member. */
+async function otherModerators(
+	env: Env,
+	communityId: string,
+	memberId: string,
+): Promise<number> {
+	const row = await env.DB.prepare(
+		`SELECT count(*) AS n FROM memberships
+		  WHERE community_id = ? AND role IN ('moderator', 'admin') AND status = 'active' AND member_id != ?`,
+	)
+		.bind(communityId, memberId)
+		.first<{ n: number }>();
+	return row?.n ?? 0;
+}
+
+/**
+ * A member writes to the moderators without a loan: a question, or something
+ * wrong with an item. A report like any other, with no loan and nobody it is
+ * about; an item is named as a whole, never as one neighbour's copy, so
+ * nobody is marked as reported. Its owners are not told.
+ */
+reports.post("/v1/reports", async (c) => {
+	const { member, forbidden } = await viewerWith(c, "messages:write");
+	if (!member) return denied(c, forbidden);
+	const parsed = AskModerators.safeParse(await c.req.json().catch(() => null));
+	if (!parsed.success) return json(c, problem(422, "Nothing to send"));
+
+	// The writer is never told of their own message. A moderator with nobody
+	// beside them would be writing to themselves: the admin is who to ask.
+	if (
+		member.role !== "member" &&
+		(await otherModerators(c.env, member.communityId, member.id)) === 0
+	)
+		return json(
+			c,
+			problem(
+				409,
+				"No other moderator",
+				"Nobody else moderates this library, so this would reach only you.",
+			),
+		);
+
+	const work = parsed.data.workId
+		? await c.env.DB.prepare(
+				`SELECT w.id, w.title FROM works w
+				   JOIN work_communities wc ON wc.work_id = w.id
+				  WHERE w.id = ? AND wc.community_id = ?`,
+			)
+				.bind(parsed.data.workId, member.communityId)
+				.first<{ id: string; title: string }>()
+		: null;
+	if (parsed.data.workId && !work) return json(c, problem(404, "No such item"));
+
+	// A person reads each one, so a member may not send them by the dozen.
+	const allowed = await take(c.env, {
+		bucket: "ask_moderators",
+		subject: member.id,
+		allow: ASK_MODERATORS_A_DAY,
+		per: 86_400,
+	});
+	if (!allowed.ok)
+		return tooMany(
+			c,
+			"Too many messages",
+			"Five in a day is the limit. The moderators have the ones you sent.",
+			allowed.retryAfter,
+		);
+
+	const id = ulid();
+	await insertReport(c.env, {
+		id,
+		communityId: member.communityId,
+		reporterId: member.id,
+		subjectId: null,
+		loanId: null,
+		workId: work?.id ?? null,
+		kind: "other",
+		body: parsed.data.body,
+		at: now(),
+	}).run();
+	log.info("reports.asked", { reportId: id, about: work ? "item" : "none" });
+	await tellModerators(c.env, c.executionCtx, {
+		communityId: member.communityId,
+		reporterId: member.id,
+		subjectId: null,
+		kind: "other",
+		bookTitle: work?.title ?? null,
+		body: parsed.data.body,
+		url: `${c.env.APP_URL}/admin/reports/${id}`,
+	});
+	return c.json({ id }, 201);
+});
+
+/**
+ * What the member wrote to the moderators without a loan, newest first, with
+ * what came back. A report on a loan stays in that loan's conversation.
+ */
+reports.get("/v1/me/reports", async (c) => {
+	const { member, forbidden } = await viewerWith(c, "messages:read");
+	if (!member) return denied(c, forbidden);
+	const [{ results }, others] = await Promise.all([
+		c.env.DB.prepare(
+			`SELECT r.id, r.kind, r.body, r.reporter_id, r.created_at, r.status, r.resolution, r.closed_at,
+			        w.id AS work_id, w.title AS work_title
+			   FROM reports r LEFT JOIN works w ON w.id = r.work_id
+			  WHERE r.reporter_id = ? AND r.community_id = ? AND r.loan_id IS NULL
+			  ORDER BY r.created_at DESC, r.id DESC LIMIT 50`,
+		)
+			.bind(member.id, member.communityId)
+			.all<ReportRow & { work_id: string | null; work_title: string | null }>(),
+		otherModerators(c.env, member.communityId, member.id),
+	]);
+	const page: MyReports = {
+		reports: (await withReplies(c.env, results, member.id)).map(
+			({ row, ...report }) => ({
+				...report,
+				item: row.work_id
+					? { id: row.work_id, title: row.work_title ?? "" }
+					: null,
+			}),
+		),
+		otherModerators: others,
+	};
+	return c.json(page);
+});
+
 reports.get("/v1/admin/reports", async (c) => {
 	const who = await moderator(c);
 	if (!who) return json(c, problem(403, "Moderators only"));
@@ -156,13 +290,14 @@ reports.get("/v1/admin/reports", async (c) => {
 		`SELECT r.id, r.kind, r.body, r.status, r.resolution, r.created_at, r.closed_at,
 		        p.id AS reporter_id, p.display_name AS reporter_name,
 		        s.id AS subject_id, s.display_name AS subject_name,
-		        l.id AS loan_id, e.title
+		        l.id AS loan_id, e.title, w.id AS work_id, w.title AS work_title
 		   FROM reports r
 		   JOIN members p ON p.id = r.reporter_id
 		   LEFT JOIN members s ON s.id = r.subject_member
 		   LEFT JOIN loans l ON l.id = r.loan_id
 		   LEFT JOIN copies c ON c.id = l.copy_id
 		   LEFT JOIN editions e ON e.id = c.edition_id
+		   LEFT JOIN works w ON w.id = r.work_id
 		  WHERE r.community_id = ?
 		  ORDER BY (r.status = 'open') DESC, r.created_at DESC LIMIT 100`,
 	)
@@ -185,42 +320,64 @@ reports.get("/v1/admin/reports/:id/thread", async (c) => {
 		`SELECT r.id, r.kind, r.body, r.status, r.resolution, r.created_at, r.closed_at,
 		        p.id AS reporter_id, p.display_name AS reporter_name,
 		        s.id AS subject_id, s.display_name AS subject_name,
-		        l.id AS loan_id, e.title,
+		        l.id AS loan_id, e.title, w.id AS work_id, w.title AS work_title,
 		        b.id AS borrower_id, b.display_name AS borrower_name,
 		        o.id AS lender_id, o.display_name AS lender_name
 		   FROM reports r
 		   JOIN members p ON p.id = r.reporter_id
 		   LEFT JOIN members s ON s.id = r.subject_member
-		   JOIN loans l ON l.id = r.loan_id
-		   JOIN members b ON b.id = l.borrower_id
-		   JOIN members o ON o.id = l.lender_id
-		   JOIN copies c ON c.id = l.copy_id
-		   JOIN editions e ON e.id = c.edition_id
+		   LEFT JOIN loans l ON l.id = r.loan_id
+		   LEFT JOIN members b ON b.id = l.borrower_id
+		   LEFT JOIN members o ON o.id = l.lender_id
+		   LEFT JOIN copies c ON c.id = l.copy_id
+		   LEFT JOIN editions e ON e.id = c.edition_id
+		   LEFT JOIN works w ON w.id = r.work_id
 		  WHERE r.id = ? AND r.community_id = ?`,
 	)
 		.bind(c.req.param("id"), who.communityId)
 		.first<
 			Row & {
-				borrower_id: string;
-				borrower_name: string;
-				lender_id: string;
-				lender_name: string;
+				borrower_id: string | null;
+				borrower_name: string | null;
+				lender_id: string | null;
+				lender_name: string | null;
 			}
 		>();
-	// No loan on the report means there is no conversation to read.
 	if (!row) return json(c, problem(404, "No such report"));
 
+	// Written without a loan: there is no conversation, and none is opened.
+	// The report stands alone, with what was said between its writer and the
+	// moderators.
+	if (!row.loan_id || !row.borrower_id || !row.lender_id) {
+		const alone = await c.env.DB.prepare(
+			`SELECT id, kind, body, reporter_id, created_at, status, resolution, closed_at
+			   FROM reports WHERE id = ?`,
+		)
+			.bind(row.id)
+			.all<ReportRow>();
+		const lone: ReportThread = {
+			report: view(row),
+			reports: (await withReplies(c.env, alone.results)).map(
+				({ row: _, ...report }) => report,
+			),
+			loanId: null,
+			participants: {},
+			messages: [],
+		};
+		return c.json(lone);
+	}
+
 	const [messages, reports] = await Promise.all([
-		c.env.CONVO.thread(row.loan_id!),
-		loanReports(c.env, row.loan_id!),
+		c.env.CONVO.thread(row.loan_id),
+		loanReports(c.env, row.loan_id),
 	]);
 	const thread: ReportThread = {
 		report: view(row),
 		reports,
-		loanId: row.loan_id!,
+		loanId: row.loan_id,
 		participants: {
-			[row.borrower_id]: row.borrower_name,
-			[row.lender_id]: row.lender_name,
+			[row.borrower_id]: row.borrower_name ?? "",
+			[row.lender_id]: row.lender_name ?? "",
 		},
 		messages,
 	};
@@ -373,6 +530,7 @@ function view(row: Row): ReportView {
 			? { id: row.subject_id, displayName: row.subject_name ?? "" }
 			: null,
 		loan: row.loan_id ? { id: row.loan_id, bookTitle: row.title ?? "" } : null,
+		item: row.work_id ? { id: row.work_id, title: row.work_title ?? "" } : null,
 		createdAt: row.created_at,
 		closedAt: row.closed_at,
 	};
@@ -392,6 +550,8 @@ interface Row {
 	subject_name: string | null;
 	loan_id: string | null;
 	title: string | null;
+	work_id?: string | null;
+	work_title?: string | null;
 }
 
 interface FiledReport {
@@ -406,12 +566,13 @@ interface FiledReport {
 
 async function reportFor(env: Env, id: string): Promise<FiledReport | null> {
 	return env.DB.prepare(
-		`SELECT r.id, r.community_id, r.reporter_id, r.loan_id, e.title, m.email, m.locale
+		`SELECT r.id, r.community_id, r.reporter_id, r.loan_id, coalesce(e.title, w.title) AS title, m.email, m.locale
 		   FROM reports r
 		   JOIN members m ON m.id = r.reporter_id
 		   LEFT JOIN loans l ON l.id = r.loan_id
 		   LEFT JOIN copies c ON c.id = l.copy_id
 		   LEFT JOIN editions e ON e.id = c.edition_id
+		   LEFT JOIN works w ON w.id = r.work_id
 		  WHERE r.id = ?`,
 	)
 		.bind(id)
@@ -445,7 +606,7 @@ function tellReporter(
 		locale: report.locale,
 		url: report.loan_id
 			? `${env.APP_URL}/loans/${report.loan_id}`
-			: `${env.APP_URL}/loans`,
+			: `${env.APP_URL}/help`,
 		bookTitle: report.title,
 		event,
 		toModerators: false,

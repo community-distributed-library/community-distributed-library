@@ -57,6 +57,9 @@ export default async function AboutPage() {
 			<section className="about-late" id="late">
 				<h2>{copy.lateTitle}</h2>
 				<p>{copy.late.replace("{n}", String(info.loanDays))}</p>
+				<p>
+					{t.aboutHelp} <a href="/help">{t.helpMenu}</a>
+				</p>
 			</section>
 
 			<section className="about-ask">

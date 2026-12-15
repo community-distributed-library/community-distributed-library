@@ -326,6 +326,7 @@ export const pages = {
 					[
 						"Other members of your community: your display name, your rough area, the books you list, and the messages you write on a loan.",
 						"A moderator, if a loan is reported: the report opens that conversation to them, so they can settle what happened. Nothing else opens a thread, and they cannot write in it.",
+						"The moderators, when you write to them from the help page: what you wrote, your name, and the item it is about if you named one.",
 						"Cloudflare hosts the site, the database and the covers, and sends the email, on our behalf. So it also sees your email address and what each message says.",
 						"If you turn notifications on, your browser's push service (Google, Apple or Mozilla) carries them. The contents are encrypted as far as your device.",
 						"On pages with a map, the tiles come from OpenStreetMap, so their server sees your IP address and roughly which area you looked at.",

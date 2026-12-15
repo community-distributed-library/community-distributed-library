@@ -55,11 +55,13 @@ import {
 } from "./handoffs.ts";
 import { JoinWaitlist, WaitlistEntry } from "./waitlist.ts";
 import {
+	AskModerators,
 	CloseReport,
 	ContactMessagePage,
 	ContactRequest,
 	ExtendLoan,
 	FileReport,
+	MyReports,
 	ReportThread,
 	ReportView,
 } from "./reports.ts";
@@ -811,6 +813,26 @@ export const ROUTES: readonly Route[] = [
 		body: PostMessage,
 		response: ThreadMessage,
 		status: 201,
+	},
+	{
+		method: "post",
+		path: "/v1/reports",
+		tag: "Messages",
+		summary:
+			"Write to the moderators without a loan: a question, or something wrong with an item",
+		access: "messages:write",
+		body: AskModerators,
+		response: z.object({ id: Id }),
+		status: 201,
+	},
+	{
+		method: "get",
+		path: "/v1/me/reports",
+		tag: "Messages",
+		summary:
+			"What you wrote to the moderators without a loan, and their answers",
+		access: "messages:read",
+		response: MyReports,
 	},
 	{
 		method: "post",

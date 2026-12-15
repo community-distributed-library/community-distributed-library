@@ -336,16 +336,33 @@ export async function loanReports(
 		  ORDER BY created_at`,
 	)
 		.bind(loanId, reporterId ?? null)
-		.all<{
-			id: string;
-			kind: ThreadReport["kind"];
-			body: string | null;
-			reporter_id: string;
-			created_at: number;
-			status: ThreadReport["status"];
-			resolution: string | null;
-			closed_at: number | null;
-		}>();
+		.all<ReportRow>();
+	return (await withReplies(env, results, reporterId)).map(
+		({ row: _, ...report }) => report,
+	);
+}
+
+/** A report as its table holds it, before its replies are read. */
+export interface ReportRow {
+	id: string;
+	kind: ThreadReport["kind"];
+	body: string | null;
+	reporter_id: string;
+	created_at: number;
+	status: ThreadReport["status"];
+	resolution: string | null;
+	closed_at: number | null;
+}
+
+/**
+ * Reports with the replies between their writer and the moderators. Given a
+ * reporter, as that member sees them: a moderator's reply is unnamed.
+ */
+export async function withReplies<Row extends ReportRow>(
+	env: Env,
+	results: Row[],
+	reporterId?: string,
+): Promise<(ThreadReport & { row: Row })[]> {
 	if (results.length === 0) return [];
 	const replies = await env.DB.prepare(
 		`SELECT r.id, r.report_id, r.from_moderators, r.body, r.created_at, m.display_name
@@ -363,6 +380,7 @@ export async function loanReports(
 			display_name: string;
 		}>();
 	return results.map((row) => ({
+		row,
 		id: row.id,
 		kind: row.kind,
 		body: row.body,

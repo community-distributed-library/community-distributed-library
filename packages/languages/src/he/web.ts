@@ -5,6 +5,33 @@ const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 /** Every word of the web app, in Hebrew. */
 export const web: Web = {
 	appShort: "ספרייה",
+	helpReadAnswer: "קריאה ומענה",
+	helpMenu: "צריכים עזרה?",
+	helpLede:
+		"כתבו למודרטורים: שכנים שמטפלים בספרייה הזאת. הם קוראים את מה ששולחים ועונים כאן.",
+	helpLedeModerator: "ההודעה מגיעה לשאר המודרטורים.",
+	helpAbout: "על הפריט הזה:",
+	helpBody: "ההודעה שלכם",
+	helpSent: "נשלח. המודרטורים יענו כאן.",
+	helpTooMany:
+		"אפשר לשלוח חמש הודעות ביום. ההודעות ששלחתם נמצאות אצל המודרטורים.",
+	helpFailed: "ההודעה לא נשלחה. נסו שוב.",
+	helpMine: "ההודעות שלכם למודרטורים",
+	helpYouWrote: "כתבתם למודרטורים",
+	helpYouWroteAbout: "כתבתם למודרטורים על",
+	helpGeneral: "שאלה כללית",
+	helpComplaint: "תלונה על מודרטור, או עניין שנוגע למידע שלכם?",
+	helpWriteLibrary: "כתבו לספרייה",
+	helpAloneModerator: "אתם המודרטורים היחידים כאן, ולכן אין למי לשלוח את זה.",
+	helpAloneAdmin:
+		"אתם מנהלים את הספרייה ואין בה מודרטור נוסף, ולכן אין כאן את מי לשאול. המדריכים נמצאים באתר הפרויקט. מודרטור נוסף יחלוק איתכם את העבודה.",
+	helpProjectSite: "אתר הפרויקט",
+	helpAppoint: "מינוי מודרטור נוסף",
+	onlyModerator:
+		"אתם המודרטורים היחידים. כשאינכם זמינים, אף אחד לא קורא את הדיווחים של החברים.",
+	itemWrong: "משהו לא בסדר בפריט הזה?",
+	itemWrongTell: "ספרו למודרטורים",
+	aboutHelp: "שאלה, או משהו שלא בסדר? חברים יכולים לכתוב למודרטורים:",
 	setupDoneTitle: "הכול מוכן",
 	setupDoneLede: "עוד דבר אחד גורם לספרייה לעבוד: לשמוע כששכן מבקש או עונה.",
 	setupDoneWhy:

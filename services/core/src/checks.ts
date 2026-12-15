@@ -31,6 +31,8 @@ export interface Check {
 
 const MINUTE = 60;
 const DAY = 86_400;
+/** How long a member's report may wait for a moderator's first word. */
+export const UNANSWERED_REPORT_DAYS = 7;
 
 const count = async (
 	env: Env,
@@ -268,6 +270,24 @@ export const CHECKS: Check[] = [
 				         AND n.created_at BETWEEN m.created_at - 60 AND m.created_at + 900)`,
 				at - DAY,
 				at - 15 * 60,
+			),
+	},
+	{
+		name: "reports_unanswered",
+		severity: "warn",
+		means:
+			"A member wrote to the moderators a week ago and no moderator has answered.",
+		// A report is a request for a person. Closing it without a word takes
+		// it off this count too: the member is told it was closed. The writer's
+		// own replies are not an answer.
+		count: (env, at) =>
+			count(
+				env,
+				`SELECT count(*) AS n FROM reports r
+				  WHERE r.status = 'open' AND r.created_at < ?
+				    AND NOT EXISTS (SELECT 1 FROM report_replies rr
+				                     WHERE rr.report_id = r.id AND rr.from_moderators = 1)`,
+				at - UNANSWERED_REPORT_DAYS * DAY,
 			),
 	},
 	{

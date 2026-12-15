@@ -59,6 +59,7 @@ export const PAGES: Record<string, Exclude<Kind, "missing"> | null> = {
 	admin: "members",
 	asks: "members",
 	loans: "members",
+	help: "members",
 	settings: "members",
 	shelf: "members",
 	wishlist: "members",

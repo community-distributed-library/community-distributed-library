@@ -23,6 +23,7 @@ const LIMITS: {
 		allow: 20,
 		per: 3600,
 	},
+	{ pattern: /^\/v1\/reports$/, bucket: "message", allow: 20, per: 3600 },
 	{
 		pattern: /^\/v1\/reports\/[^/]+\/replies$/,
 		bucket: "message",

@@ -97,7 +97,8 @@ Member tools: `my_profile`, `whats_new`, `search_catalogue`, `browse_shelves`, `
 `nudge`, `list_my_loans`, `get_loan_messages`, `post_loan_message`, `join_waitlist`,
 `leave_waitlist`, `my_waitlist`, `ask_to_keep`, `answer_keep`, `withdraw_keep`, `set_give_away`,
 `extend_pause`, `report_missed_handoff`, `propose_tag`, `my_tag_proposals`, `report_problem`,
-`invite_neighbour`, `my_invites`, `set_lend_limit`, `set_loan_length`.
+`ask_moderators`, `my_moderator_messages`, `invite_neighbour`, `my_invites`, `set_lend_limit`,
+`set_loan_length`.
 
 Moderators also get `edit_item`, `set_item_cover`, `upload_item_cover`, `remove_item_cover`,
 `add_tag`, `edit_tag`, `remove_tag`, `rename_tag_group`. Admins also get `library_health`,

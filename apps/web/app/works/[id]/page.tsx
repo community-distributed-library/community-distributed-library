@@ -571,6 +571,18 @@ export default async function WorkPageView({
 				</div>
 			) : null}
 
+			{/* A wrong name, a wrong picture, the same thing listed twice: the
+			    moderators can put it right. They have their own section below,
+			    so the line is not for them. */}
+			{isModerator ? null : (
+				<p className="muted item-wrong">
+					{t.itemWrong}{" "}
+					<a href={`/help?about=${encodeURIComponent(work.id)}`}>
+						{t.itemWrongTell}
+					</a>
+				</p>
+			)}
+
 			{/* Housekeeping, after the reason anyone came to this page: only
 			    for an owner or a moderator, under a heading of its own. */}
 			{ownCopy || isModerator ? (

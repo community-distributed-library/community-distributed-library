@@ -8,6 +8,31 @@ export const FileReport = z.object({
 	body: z.string().trim().max(1000).optional(),
 });
 
+/**
+ * Writing to the moderators without a loan: a question, or something wrong
+ * with an item. Filed as a report of kind `other`, with nobody it is about.
+ */
+export const AskModerators = z.object({
+	body: z.string().trim().min(1).max(1000),
+	/** The item it is about, as a whole: never one neighbour's copy. */
+	workId: Id.optional(),
+});
+/** How many of these one member may send in a day. */
+export const ASK_MODERATORS_A_DAY = 5;
+
+/** The item a report without a loan is about, if it is about one. */
+const ReportItem = z.object({ id: Id, title: z.string() });
+
+/** What a member wrote to the moderators without a loan, and what came back. */
+export const MyReports = z.object({
+	reports: z.array(ThreadReport.extend({ item: ReportItem.nullable() })),
+	/**
+	 * Active moderators and admins other than the reader. A moderator with
+	 * none cannot write here: the message would reach only its writer.
+	 */
+	otherModerators: z.number().int().nonnegative(),
+});
+
 export const ReportView = z.object({
 	id: Id,
 	kind: ReportKind,
@@ -17,6 +42,8 @@ export const ReportView = z.object({
 	reporter: z.object({ id: Id, displayName: z.string() }),
 	subject: z.object({ id: Id, displayName: z.string() }).nullable(),
 	loan: z.object({ id: Id, bookTitle: z.string() }).nullable(),
+	/** Written without a loan, about an item as a whole. */
+	item: ReportItem.nullable().default(null),
 	createdAt: Timestamp,
 	closedAt: Timestamp.nullable(),
 });
@@ -27,7 +54,8 @@ export const ReportView = z.object({
  */
 export const ReportThread = z.object({
 	report: ReportView,
-	loanId: Id,
+	/** Null for a report written without a loan: no conversation to read. */
+	loanId: Id.nullable(),
 	participants: z.record(Id, z.string()),
 	messages: z.array(ThreadMessage),
 	/** Every report on this loan, this one among them, in the timeline. */
@@ -56,6 +84,8 @@ export const ExtendLoan = z.object({
 export const MAX_EXTENSIONS = 2;
 
 export type FileReport = z.input<typeof FileReport>;
+export type AskModerators = z.input<typeof AskModerators>;
+export type MyReports = z.infer<typeof MyReports>;
 export type ContactRequest = z.input<typeof ContactRequest>;
 export type ReportView = z.infer<typeof ReportView>;
 export type ReportThread = z.infer<typeof ReportThread>;

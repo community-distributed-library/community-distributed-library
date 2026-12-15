@@ -23,6 +23,7 @@ follows [restore.md](restore.md).
 | Data drift                    | Weekly digest (`copy_loan_mismatch`, `loan_no_handoff`, …)            | [data-drift.md](data-drift.md)                     |
 | A gift did not finish         | Issue `check.failed gift_unfinished`; weekly digest (`gift_not_back`) | [gift-unfinished.md](gift-unfinished.md)           |
 | Delivery degraded             | Weekly digest (`emails_given_up`, `webhooks_failing`, …)              | [delivery-degraded.md](delivery-degraded.md)       |
+| Members' messages unanswered  | Weekly digest (`reports_unanswered`)                                  | [reports-unanswered.md](reports-unanswered.md)     |
 | A certificate needs attention | Email from Cloudflare                                                 | [certificate.md](certificate.md)                   |
 | Data lost or damaged          | A person, after a mistake or a bad release                            | [restore.md](restore.md)                           |
 

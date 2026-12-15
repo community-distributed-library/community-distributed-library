@@ -30,7 +30,12 @@ export default async function ReportThreadPage({
 
 	const page = await core<ReportThread>(`/v1/admin/reports/${id}/thread`);
 	if (page.status !== 200) return <Empty title={t.noReportThread} />;
-	const { report, participants, messages, reports } = page.body;
+	const { report, messages, reports } = page.body;
+	// A report without a loan has no two parties: its writer is the one name.
+	const participants: Record<string, string> = {
+		[report.reporter.id]: report.reporter.displayName,
+		...page.body.participants,
+	};
 	// Every report on this loan goes where it happened, among the messages.
 	const timeline = [
 		...messages.map((message) => ({
@@ -60,9 +65,19 @@ export default async function ReportThreadPage({
 
 			<section className="card">
 				<div>
-					<bdi>
-						<strong>{report.loan?.bookTitle ?? ""}</strong>
-					</bdi>
+					{report.loan ? (
+						<bdi>
+							<strong>{report.loan.bookTitle}</strong>
+						</bdi>
+					) : report.item ? (
+						<a href={`/works/${encodeURIComponent(report.item.id)}`}>
+							<bdi>
+								<strong>{report.item.title}</strong>
+							</bdi>
+						</a>
+					) : (
+						<strong>{t.helpGeneral}</strong>
+					)}
 					<div className="muted">
 						{t.reportKindName(report.kind)} ·{" "}
 						<a
@@ -127,7 +142,8 @@ export default async function ReportThreadPage({
 				</div>
 			</section>
 
-			<Callout tone="warn">{t.moderationNote}</Callout>
+			{/* Written without a loan: no conversation was opened to anybody. */}
+			{report.loan ? <Callout tone="warn">{t.moderationNote}</Callout> : null}
 
 			<section className="chat-log">
 				{timeline.length === 0 ? (

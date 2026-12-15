@@ -44,6 +44,9 @@ export const ADD_A_LANGUAGE =
 export const INVITATION =
 	"Open source and in the public domain: no permission and no credit needed. Translations, ideas and fixes are welcome. Want something this project will not build? Take the code and build it.";
 
+/** The project's own website: what it is, and the guides for whoever runs one. */
+export const FRONT_DOOR = "https://community-distributed-library.com";
+
 export const REPOSITORY =
 	"https://github.com/community-distributed-library/community-distributed-library";
 

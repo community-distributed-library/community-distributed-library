@@ -616,6 +616,27 @@ export function memberTools(type: LibraryType): Tool[] {
 		),
 
 		tool(
+			"ask_moderators",
+			"Write to the library's moderators without a loan: a question, or something wrong with an item as a whole (its name, picture, tags, a duplicate). Pass workId for an item, from get_work or a search. A person reads it and answers; my_moderator_messages shows the answers. For a problem with a loan use report_problem; a complaint about a moderator goes to the admin through the site's contact page.",
+			{
+				body: z.string().min(1).max(1000),
+				workId: z.string().optional(),
+			},
+			({ body, workId }, { call }) =>
+				call("/v1/reports", {
+					method: "POST",
+					body: { body, ...(workId ? { workId } : {}) },
+				}),
+		),
+
+		tool(
+			"my_moderator_messages",
+			"What I wrote to the moderators without a loan, and what they answered.",
+			{},
+			(_, { call }) => call("/v1/me/reports"),
+		),
+
+		tool(
 			"nudge",
 			"Send the other party a gentle reminder about a loan (once a day).",
 			{ loanId: z.string() },

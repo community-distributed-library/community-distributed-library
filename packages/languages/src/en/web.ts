@@ -7,6 +7,35 @@ const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
  */
 export const web = {
 	appShort: "Library",
+	helpReadAnswer: "Read and answer",
+	helpMenu: "Need help?",
+	helpLede:
+		"Write to the moderators: neighbours who look after this library. They read what you send and answer here.",
+	helpLedeModerator: "This goes to the other moderators.",
+	helpAbout: "About this item:",
+	helpBody: "Your message",
+	helpSent: "Sent. The moderators will answer here.",
+	helpTooMany:
+		"Five messages in a day is the limit. The moderators have the ones you sent.",
+	helpFailed: "That did not send. Try again.",
+	helpMine: "Your messages to the moderators",
+	helpYouWrote: "You wrote to the moderators",
+	helpYouWroteAbout: "You wrote to the moderators about",
+	helpGeneral: "General question",
+	helpComplaint: "A complaint about a moderator, or about your data?",
+	helpWriteLibrary: "Write to the library",
+	helpAloneModerator:
+		"You are the only moderator here, so there is nobody else to send this to.",
+	helpAloneAdmin:
+		"You run this library and nobody else moderates it, so there is nobody here to ask. The project's site has the guides. A second moderator would share the work.",
+	helpProjectSite: "The project's site",
+	helpAppoint: "Appoint a second moderator",
+	onlyModerator:
+		"You are the only moderator. When you are away, nobody reads what members report.",
+	itemWrong: "Something wrong with this item?",
+	itemWrongTell: "Tell the moderators",
+	aboutHelp:
+		"A question, or something not right? Members can write to the moderators:",
 	setupDoneTitle: "You are set",
 	setupDoneLede:
 		"One more thing makes the library work: hearing when a neighbour asks or answers.",

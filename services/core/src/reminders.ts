@@ -286,7 +286,7 @@ export async function attention(
 				lender_name: string;
 			}>(),
 		env.DB.prepare(
-			`SELECT r.id, r.kind, r.body, r.created_at, r.loan_id, e.title,
+			`SELECT r.id, r.kind, r.body, r.created_at, r.loan_id, coalesce(e.title, w.title) AS title,
 		        p.display_name AS reporter_name, s.display_name AS subject_name
 		   FROM reports r
 		   JOIN members p ON p.id = r.reporter_id
@@ -294,6 +294,7 @@ export async function attention(
 		   LEFT JOIN loans l ON l.id = r.loan_id
 		   LEFT JOIN copies c ON c.id = l.copy_id
 		   LEFT JOIN editions e ON e.id = c.edition_id
+		   LEFT JOIN works w ON w.id = r.work_id
 		  WHERE r.community_id = ? AND r.status = 'open' ORDER BY r.created_at ASC LIMIT 50`,
 		)
 			.bind(communityId)

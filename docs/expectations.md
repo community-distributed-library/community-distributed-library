@@ -44,6 +44,7 @@ by email. Bounds and `can_wait` are proposals until the owner approves them (`ap
 | `languages_not_built`  | The library chose a language this release does not build.           | 0        | 15 min | weekly digest    | 1 week                     |
 | `invite_join_untold`   | A neighbour joined from a one-person invite; the inviter not told.  | 0        | 15 min | weekly digest    | 1 week                     |
 | `tag_label_missing`    | A tag or tag group has no readable label, or two that disagree.     | 0        | 15 min | weekly digest    | 1 week                     |
+| `reports_unanswered`   | A member wrote to the moderators a week ago; no moderator answered. | 0        | 15 min | weekly digest    | 1 week                     |
 | `push_gone`            | Browsers threw away push subscriptions in the last day.             | 0        | 15 min | weekly digest    | info only                  |
 
 The first four are the promises the product exists to keep: a member can sign in, a loan request
@@ -341,6 +342,30 @@ one-tap "they didn't come" files a report for missed handoffs.
 - **First run:** not yet. Before the release the numbers did not exist. They first appear after
   the 03:20 UTC snapshot on 2026-12-12, and in the email on Monday 2026-12-14. After the release
   every library answers, no job is late and no check changed.
+
+### 2026-12-15: a member can write to the moderators without a loan (contracts, core, web, tools)
+
+- **Change:** the moderators could be reached only by reporting a loan. Now the menu has "Need
+  help?", and an item's page has "Something wrong with this item? Tell the moderators" (not shown
+  to moderators). Both open `/help`: one box, sent to the moderators as a report of kind `other`
+  with no loan and nobody it is about; an item is named as a whole (`reports.work_id`, migration
+  0019), never as one neighbour's copy, and its owners are not told. The member reads the answers
+  on the same page. A moderator's message goes to the other moderators; with none it is refused
+  (409) and the page shows no form: a moderator is pointed to the library's admin, an admin alone
+  to the project's site and to appointing a second moderator, which admin settings also suggests.
+  Assistants get `ask_moderators` and `my_moderator_messages`.
+- **Expectation:** `reports_unanswered` (warn, 0): reports still open after 7 days with no reply
+  from a moderator, with or without a loan. Runbook:
+  [reports-unanswered.md](runbooks/reports-unanswered.md).
+- **Outcome events:** `reports.asked` (info: report id, `about` `item` or `none`). Ids only; never
+  the text, the writer or the item.
+- **Worst thing it could newly do wrong:** fill the moderators' inboxes. A member may send five a
+  day (assistants are also held to the message limit), and each is at most 1,000 characters.
+- **Switch:** none but the release. The migration adds a nullable column and an index, so the
+  release before runs on the migrated database; apply it before core is released.
+- **Release:** not released yet. Migration 0019 has been applied to no live database.
+- **First run:** not yet. Core's tests exercise sending, the limit, the refusal for a lone
+  moderator, the moderator's page without a loan and the check (`help.test.ts`).
 
 ## Open decisions
 

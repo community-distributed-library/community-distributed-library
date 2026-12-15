@@ -254,6 +254,7 @@ export default async function RootLayout({
 									terms: t.terms,
 									privacy: t.privacy,
 									contact: t.contactShort,
+									help: t.helpMenu,
 									connect: t.connect,
 									assistant: t.assistantMenu,
 									invite: t.inviteTitle,

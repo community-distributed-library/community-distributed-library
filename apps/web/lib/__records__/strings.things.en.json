@@ -1,5 +1,6 @@
 {
 	"about": "About",
+	"aboutHelp": "A question, or something not right? Members can write to the moderators:",
 	"aboutLibrary": "How it works",
 	"aboutYou": "About you",
 	"accentName": {
@@ -577,6 +578,25 @@
 	"heldFor": {
 		"[\"3 Jan\"]": "Held for someone on the waitlist until 3 Jan"
 	},
+	"helpAbout": "About this item:",
+	"helpAloneAdmin": "You run this library and nobody else moderates it, so there is nobody here to ask. The project's site has the guides. A second moderator would share the work.",
+	"helpAloneModerator": "You are the only moderator here, so there is nobody else to send this to.",
+	"helpAppoint": "Appoint a second moderator",
+	"helpBody": "Your message",
+	"helpComplaint": "A complaint about a moderator, or about your data?",
+	"helpFailed": "That did not send. Try again.",
+	"helpGeneral": "General question",
+	"helpLede": "Write to the moderators: neighbours who look after this library. They read what you send and answer here.",
+	"helpLedeModerator": "This goes to the other moderators.",
+	"helpMenu": "Need help?",
+	"helpMine": "Your messages to the moderators",
+	"helpProjectSite": "The project's site",
+	"helpReadAnswer": "Read and answer",
+	"helpSent": "Sent. The moderators will answer here.",
+	"helpTooMany": "Five messages in a day is the limit. The moderators have the ones you sent.",
+	"helpWriteLibrary": "Write to the library",
+	"helpYouWrote": "You wrote to the moderators",
+	"helpYouWroteAbout": "You wrote to the moderators about",
 	"hidePastLoans": "Hide returned and cancelled",
 	"hideQr": "Hide QR code",
 	"howManyAsk": {
@@ -680,6 +700,8 @@
 	"isbnFound": "Found",
 	"isbnNotFound": "No record for that ISBN. Fill in the title and author below and it will still be listed.",
 	"isbnPlaceholder": "13 digits, on the back cover",
+	"itemWrong": "Something wrong with this item?",
+	"itemWrongTell": "Tell the moderators",
 	"join": "Join the library",
 	"joinHint": "You were invited. Enter your email to get a sign-in link.",
 	"keepFailed": "Could not save that.",
@@ -1028,6 +1050,7 @@
 	"oneFree": "one of you is free",
 	"onlyAdmin": "You are the library's only admin. If you are away, nobody can do what only an admin can.",
 	"onlyAdminLink": "Make a second admin",
+	"onlyModerator": "You are the only moderator. When you are away, nobody reads what members report.",
 	"openInviteLine": {
 		"[\"1 Jan\",\"3 Jan\",0,1]": "Made 1 Jan, open until 3 Jan, used 0 of 1",
 		"[\"1 Jan\",\"3 Jan\",1,1]": "Made 1 Jan, open until 3 Jan, used 1 of 1",

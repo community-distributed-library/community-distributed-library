@@ -20,6 +20,7 @@ const signedIn = [
 	["settings", "/settings"],
 	["setup", "/start/setup?step=3"],
 	["setup, done", "/start/setup?step=done"],
+	["help", "/help"],
 	["about", "/about"],
 	["terms", "/terms"],
 	["privacy", "/privacy"],

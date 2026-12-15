@@ -141,6 +141,11 @@ export default async function AdminOverview({
 							    unless the loan happens to be their own. */}
 							{item.reportId && item.loanId ? (
 								<a href={`/admin/reports/${item.reportId}`}>{t.readThread}</a>
+							) : item.reportId ? (
+								// Written without a loan: nothing to read but the message.
+								<a href={`/admin/reports/${item.reportId}`}>
+									{t.helpReadAnswer}
+								</a>
 							) : item.loanId && item.mine ? (
 								<a href={`/loans/${item.loanId}`}>{t.messages}</a>
 							) : null}

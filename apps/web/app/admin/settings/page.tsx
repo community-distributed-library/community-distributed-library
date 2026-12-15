@@ -57,6 +57,14 @@ export default async function SettingsPage({
 					(member) => member.role === "admin" && member.status === "active",
 				).length
 			: 1;
+	// Whoever reads reports: with one of them, a member's message waits on
+	// one person, and that person has nobody to ask.
+	const moderators =
+		members.status === 200
+			? members.body.members.filter(
+					(member) => member.role !== "member" && member.status === "active",
+				).length
+			: 2;
 
 	return (
 		<main>
@@ -75,6 +83,11 @@ export default async function SettingsPage({
 			{admins < 2 ? (
 				<Callout tone="warn">
 					{t.onlyAdmin} <a href="/admin/members">{t.onlyAdminLink}</a>
+				</Callout>
+			) : null}
+			{moderators < 2 ? (
+				<Callout>
+					{t.onlyModerator} <a href="/admin/members">{t.helpAppoint}</a>
 				</Callout>
 			) : null}
 

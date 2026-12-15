@@ -10,8 +10,11 @@ export function insertReport(
 		id: string;
 		communityId: string;
 		reporterId: string;
-		subjectId: string;
-		loanId: string;
+		/** Who it is about; nobody, when it is written without a loan. */
+		subjectId: string | null;
+		loanId: string | null;
+		/** Without a loan: the item it is about, as a whole, if any. */
+		workId?: string | null;
 		kind: string;
 		body: string | null;
 		at: number;
@@ -20,8 +23,8 @@ export function insertReport(
 	afterChange = false,
 ) {
 	return env.DB.prepare(
-		`INSERT INTO reports (id, community_id, reporter_id, subject_member, loan_id, kind, body, status, created_at)
-		 SELECT ?, ?, ?, ?, ?, ?, ?, 'open', ?
+		`INSERT INTO reports (id, community_id, reporter_id, subject_member, loan_id, work_id, kind, body, status, created_at)
+		 SELECT ?, ?, ?, ?, ?, ?, ?, ?, 'open', ?
 		  WHERE ? OR changes() > 0`,
 	).bind(
 		report.id,
@@ -29,6 +32,7 @@ export function insertReport(
 		report.reporterId,
 		report.subjectId,
 		report.loanId,
+		report.workId ?? null,
 		report.kind,
 		report.body,
 		report.at,
@@ -43,10 +47,12 @@ export async function tellModerators(
 	report: {
 		communityId: string;
 		reporterId: string;
-		subjectId: string;
+		subjectId: string | null;
 		kind: string;
-		bookTitle: string;
+		bookTitle: string | null;
 		body: string | null;
+		/** Where the moderator reads it; the moderators' page when not given. */
+		url?: string;
 	},
 ) {
 	const names = await env.DB.prepare(
@@ -69,10 +75,10 @@ export async function tellModerators(
 					kind: "report",
 					to: row.email,
 					locale: row.locale,
-					url: `${env.APP_URL}/admin`,
+					url: report.url ?? `${env.APP_URL}/admin`,
 					reportKind: report.kind,
 					reporterName: name(report.reporterId),
-					subjectName: name(report.subjectId),
+					subjectName: report.subjectId ? name(report.subjectId) : null,
 					bookTitle: report.bookTitle,
 					body: report.body,
 				}),

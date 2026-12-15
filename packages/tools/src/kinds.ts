@@ -24,6 +24,7 @@ export const KINDS: Record<string, { kind: Kind; destructive?: boolean }> = {
 	list_my_loans: { kind: "read" },
 	my_waitlist: { kind: "read" },
 	get_loan_messages: { kind: "read" },
+	my_moderator_messages: { kind: "read" },
 
 	set_lend_limit: { kind: "own" },
 	set_loan_length: { kind: "own" },
@@ -46,6 +47,7 @@ export const KINDS: Record<string, { kind: Kind; destructive?: boolean }> = {
 	cancel_loan: { kind: "others", destructive: true },
 	extend_loan: { kind: "others" },
 	report_problem: { kind: "others" },
+	ask_moderators: { kind: "others" },
 	nudge: { kind: "others" },
 	post_loan_message: { kind: "others" },
 	ask_to_keep: { kind: "others" },
