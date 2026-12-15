@@ -844,13 +844,6 @@ main > section.run {
 	margin-block-end: 0;
 }
 
-/* Listing by voice: the drawing says it, under the line that promises it. */
-.look-add {
-	max-inline-size: 28rem;
-	margin-block: 3rem 0;
-	margin-inline: auto;
-}
-
 .look-home {
 	inline-size: 100%;
 	block-size: auto;
@@ -875,6 +868,21 @@ main > section.run {
    they leave empty. A phone's page is long enough without it. */
 .beside picture {
 	display: none;
+}
+
+/* The assistants' drawing shows listing by voice, which no line repeats: a
+   phone gets it too, under the words. */
+.agents .beside picture {
+	display: block;
+	max-inline-size: 26rem;
+	margin-block: 0 2.5rem;
+	margin-inline: auto;
+}
+
+.agents .beside img {
+	inline-size: 100%;
+	block-size: auto;
+	border-radius: var(--radius);
 }
 
 @media (min-width: 64rem) {

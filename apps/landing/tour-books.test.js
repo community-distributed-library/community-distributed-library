@@ -146,12 +146,12 @@ describe("the story of one book", () => {
 		);
 		const [own] =
 			front.match(/<section class="agents"[\s\S]*?<\/section>/) ?? [];
-		// Listing by voice is drawn, not said again: the line above the drawing
-		// ("List what you lend") already promises it.
+		// Listing by voice is drawn, not said again: the assistants' own drawing
+		// shows it, beside their words.
 		assert.doesNotMatch(inside, /fountain-drawn/);
 		assert.doesNotMatch(front, /List it in a sentence/);
 		assert.ok(
-			own.indexOf('class="features"') < own.indexOf("fountain-drawn"),
+			own.indexOf("fountain-drawn") < own.indexOf('class="features"'),
 			"listing by voice is with the assistants",
 		);
 		assert.ok(

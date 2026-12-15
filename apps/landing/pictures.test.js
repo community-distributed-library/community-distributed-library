@@ -114,7 +114,7 @@ describe("the site's pictures", () => {
 	// their words: a drawing fills it there, and stays away on a phone, where
 	// the page is long enough.
 	for (const [section, drawing] of [
-		["assistants", "ask-ai-drawn"],
+		["assistants", "fountain-drawn"],
 		["open", "hang-sign-drawn"],
 	]) {
 		it(`the front page's ${section} section has a drawing beside its words on a wide screen`, () => {
