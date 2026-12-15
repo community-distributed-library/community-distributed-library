@@ -153,8 +153,9 @@ describe("the page of stories", () => {
 			"look",
 		);
 		const [, cards, after] =
-			inside.match(/<div class="tour-cards">([\s\S]*)<\/div>\s*(<p[\s\S]*)$/) ??
-			[];
+			inside.match(
+				/<div class="tour-cards">([\s\S]*)<\/div>\s*(<p class="tour-more">[\s\S]*)$/,
+			) ?? [];
 		assert.equal(cards?.match(/<div class="tour-card">/g)?.length, 4);
 		assert.match(after ?? "", /<a[^>]*href="\/tour"/);
 	});
@@ -162,7 +163,9 @@ describe("the page of stories", () => {
 	it("is offered on /open-a-library under its questions, with the same cards", () => {
 		const read = (name) => readFileSync(`${here}dist/${name}`, "utf8");
 		const cards = (html, id) =>
-			section(html, id).match(/<div class="tour-cards">[\s\S]*<\/div>/)?.[0];
+			section(html, id).match(
+				/<div class="tour-cards">[\s\S]*<\/div>(?=\s*<p class="tour-more">)/,
+			)?.[0];
 		const fit = section(read("open-a-library.html"), "faq");
 		assert.ok(
 			fit.lastIndexOf("</details>") < fit.indexOf('class="tour-cards"'),

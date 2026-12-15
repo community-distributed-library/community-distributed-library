@@ -136,9 +136,12 @@ describe("the story of one book", () => {
 		const [card] = inside.match(/<div class="tour-card">[\s\S]*$/) ?? [];
 		assert.ok(card, "no card after the look inside");
 		assert.ok(
-			inside.lastIndexOf('class="look-intro') <
-				inside.indexOf('class="tour-cards"'),
-			"the cards close the section",
+			inside.indexOf("</ol>") < inside.indexOf('class="tour-cards"'),
+			"the cards follow the screens",
+		);
+		assert.ok(
+			inside.indexOf('class="tour-more"') < inside.indexOf("look-add"),
+			"and come before listing by voice",
 		);
 		assert.ok(
 			inside.indexOf('class="tour-cards"') <
