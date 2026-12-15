@@ -363,9 +363,14 @@ one-tap "they didn't come" files a report for missed handoffs.
   day (assistants are also held to the message limit), and each is at most 1,000 characters.
 - **Switch:** none but the release. The migration adds a nullable column and an index, so the
   release before runs on the migrated database; apply it before core is released.
-- **Release:** not released yet. Migration 0019 has been applied to no live database.
-- **First run:** not yet. Core's tests exercise sending, the limit, the refusal for a lone
-  moderator, the moderator's page without a loan and the check (`help.test.ts`).
+- **Release:** commit `b598b4e` on `main`, with the box above the shelves (migration 0020) and the
+  loan rules on About: staging at 11:48 UTC on 2026-12-15, the other two libraries by 11:51 UTC.
+  Migrations 0019 and 0020 were applied to each library's database before its core.
+- **First run:** before the release the check did not exist. After it, at 12:00 UTC on 2026-12-15:
+  `reports_unanswered` 0 on staging and on the other two libraries. No library had an open report,
+  so 0 shows only that the runner works. Core's tests exercise sending, the limit, the refusal for
+  a lone moderator, the moderator's page without a loan and the check (`help.test.ts`). Not done:
+  a message sent from `/help` on staging and answered, end to end.
 
 ## Open decisions
 
