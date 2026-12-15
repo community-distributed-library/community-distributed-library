@@ -75,7 +75,7 @@ describe("the page for asking a street first (/ask-your-street)", () => {
 			),
 		);
 		assert.match(html, /<meta name="robots" content="index, follow/);
-		assert.match(html, /<meta\s+name="description"\s+content="[^"]{80,160}"/);
+		assert.match(html, /<meta\s+name="description"\s+content="[^"]{100,130}"/);
 		assert.match(
 			readFileSync(`${here}dist/sitemap.xml`, "utf8"),
 			new RegExp(`<loc>${ORIGIN}/ask-your-street</loc>`),
