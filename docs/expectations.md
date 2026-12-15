@@ -405,6 +405,17 @@ one-tap "they didn't come" files a report for missed handoffs.
   page and the picker's line. Not done: an away period set by a member on staging, and a time
   chosen around it, end to end.
 
+### 2026-12-15: a listing says the day it was listed (contracts, core, tools)
+
+- **Change:** every copy on the shelves and in a search now carries `listedOn`, the day it was
+  listed (UTC). The hour is not told. The shelves already came newest first; with the day, a
+  moderator's assistant can be asked for "the books added today". No page shows it yet.
+- **Expectation:** none new: nothing to count. It is read from `copies.created_at`, which every
+  row has, and a core test holds it on the shelves and in a search.
+- **Worst thing it could newly do wrong:** a web Worker released before its core would refuse a
+  listing without the day. A deploy takes core before web, so the order holds.
+- **Switch:** the release; roll core back after web.
+
 ## Open decisions
 
 1. **On call.** Nobody is on call: alerts are email to the library's admins and the operator, read

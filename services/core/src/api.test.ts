@@ -333,6 +333,33 @@ describe("covers already on somebody else's server", () => {
 	});
 });
 
+describe("when a copy was listed", () => {
+	// An assistant asked to tidy "the books added today" needs the day; the
+	// hour is nobody's business, so only the day is told.
+	it("is told as a day, on the shelves and in a search", async () => {
+		const title = `Listed today ${Date.now()}`;
+		await as(SAM).post("/v1/copies", {
+			manual: { title, authors: ["A. Stub"] },
+		});
+		const today = new Date().toISOString().slice(0, 10);
+
+		const page = await as(DANA).get(`/v1/browse?owner=${SAM}`);
+		const copies = page.body.results.flatMap((listing: any) => listing.copies);
+		expect(copies.length).toBeGreaterThan(0);
+		for (const copy of copies)
+			expect(copy.listedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+		const found = page.body.results.find(
+			(listing: any) => listing.work.title === title,
+		);
+		expect(found.copies[0].listedOn).toBe(today);
+
+		const search = await as(DANA).get(
+			`/v1/search?q=${encodeURIComponent(title)}`,
+		);
+		expect(JSON.stringify(search.body)).toContain(`"listedOn":"${today}"`);
+	});
+});
+
 describe("one member's shelf, seen from a book page", () => {
 	it("browses only that member's copies", async () => {
 		const mine = await as(SAM).post("/v1/copies", {

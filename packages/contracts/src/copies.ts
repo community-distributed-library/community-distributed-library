@@ -34,6 +34,8 @@ export const CopyListing = z.object({
 	 */
 	ownerAwayFrom: z.number().int().nullable().default(null),
 	ownerBackOn: z.number().int().nullable().default(null),
+	/** The day it was listed (UTC, YYYY-MM-DD). The hour is not told. */
+	listedOn: z.iso.date(),
 	/** Free to a good home: whoever asks and is agreed keeps it. */
 	giveAway: z.boolean().default(false),
 	condition: Condition,
@@ -198,6 +200,7 @@ export const WorkListing = z.object({
 			ownerAway: z.boolean(),
 			ownerAwayFrom: z.number().int().nullable().default(null),
 			ownerBackOn: z.number().int().nullable(),
+			listedOn: z.iso.date(),
 			/** Free to a good home: whoever asks and is agreed keeps it. */
 			giveAway: z.boolean().default(false),
 			relayAllowed: z.boolean(),

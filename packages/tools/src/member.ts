@@ -96,8 +96,8 @@ export function memberTools(type: LibraryType): Tool[] {
 		tool(
 			"browse_shelves",
 			say(
-				"What is on the shelves near me right now, one entry per book with all of its copies and their owners. Filter by tags, page with offset (the reply carries nextOffset).",
-				"What is in the library near me right now, one entry per thing with its owner, how many of a set are free, and the owner's details. Filter by categories, page with offset (the reply carries nextOffset).",
+				"What is on the shelves near me right now, one entry per book with all of its copies and their owners, newest first; each copy says the day it was listed (listedOn, UTC). Filter by tags, page with offset (the reply carries nextOffset).",
+				"What is in the library near me right now, one entry per thing with its owner, how many of a set are free, and the owner's details, newest first; each says the day it was listed (listedOn, UTC). Filter by categories, page with offset (the reply carries nextOffset).",
 			),
 			{
 				offset: z.number().int().nonnegative().optional(),

@@ -163,7 +163,7 @@ export async function listPage(
 	const { where, binds } = matching(viewer, query);
 	const { results } = await env.DB.prepare(
 		`SELECT c.id, c.state, c.lending, c.condition, c.relay_allowed, c.give_away, c.note, c.owner_id,
-		        c.details, c.quantity, c.photos, ${CLAIMED} AS claimed,
+		        c.details, c.quantity, c.photos, c.created_at, ${CLAIMED} AS claimed,
 		        e.id AS edition_id, e.work_id, e.isbn13, e.title AS edition_title, e.publisher,
 		        e.published_year, e.language, e.page_count, e.cover_url,
 		        w.title AS work_title, w.authors, w.created_at AS work_created_at, w.note AS work_note,
@@ -248,6 +248,7 @@ export function listing(
 		ownerAway: away,
 		ownerAwayFrom: awayFrom,
 		ownerBackOn: awayUntil,
+		listedOn: new Date(row.created_at * 1000).toISOString().slice(0, 10),
 		condition: row.condition,
 		relayAllowed: row.relay_allowed === 1,
 		note: row.note,
@@ -297,6 +298,7 @@ export interface Row {
 	lending: CopyListing["lending"];
 	condition: CopyListing["condition"];
 	relay_allowed: number;
+	created_at: number;
 	give_away: number;
 	note: string | null;
 	details?: string | null;
@@ -442,6 +444,7 @@ export async function listWorks(
 				ownerAway: copy.ownerAway,
 				ownerAwayFrom: copy.ownerAwayFrom,
 				ownerBackOn: copy.ownerBackOn,
+				listedOn: copy.listedOn,
 				giveAway: copy.giveAway,
 				relayAllowed: copy.relayAllowed,
 				condition: copy.condition,
