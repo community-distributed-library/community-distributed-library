@@ -326,9 +326,7 @@ export default async function StorefrontPage({
 							))}
 						</div>
 					</fieldset>
-					<button type="submit" className="secondary">
-						{t.askSend}
-					</button>
+					<button type="submit">{t.askSend}</button>
 				</form>
 			</details>
 		) : null;

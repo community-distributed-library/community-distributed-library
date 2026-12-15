@@ -2785,8 +2785,19 @@ html[data-filters-settling] .filters-panel > * {
 	outline-offset: 2px;
 }
 
+/* A form of its own among the shelves: a box says where it starts and ends. */
+.ask-form {
+	background: var(--surface);
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	padding: 0.75rem;
+}
+
+/* The one thing the form is for: the full line, in the library's colour. */
 .ask-form form > button {
 	margin-block-start: 1rem;
+	inline-size: 100%;
+	justify-content: center;
 }
 
 /* An ask, an offer, a thing to decide: one bordered card each. */

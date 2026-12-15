@@ -492,7 +492,7 @@ export const web = {
 	haveIt: "Have it? Add your copy",
 	askTitle: "Can't find it? Ask the neighbours",
 	askHint:
-		"Neighbours who have one can offer it, even if it is not listed. You choose which to take.",
+		"Ask for anything, even if it is not listed. You choose which offer to take.",
 	askWhat: "What do you need?",
 	askNote: "Anything to add?",
 	askOptional: "optional",
