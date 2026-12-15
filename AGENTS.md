@@ -7,7 +7,8 @@ Rules for coding agents working in this repository. People start at [README.md](
 
 One codebase that runs any number of neighbourhood lending libraries. Each library is its own
 deployment on Cloudflare (five Workers: notify, convo, core, mcp, web), with its own members, data
-and address, plus a few Workers every library shares (metadata, reports, landing, ops). The
+and address, plus a few Workers every library shares (metadata, reports, ops). The project's own
+front page (landing) deploys only where the manifest gives it an address. The
 person who runs libraries is the **operator**; their list of libraries is the manifest,
 `libraries.json`, which is not in git. npm workspaces; Node version in `.nvmrc`. The repository is
 **public**.

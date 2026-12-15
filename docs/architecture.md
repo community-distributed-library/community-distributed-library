@@ -18,7 +18,9 @@ when the two disagree, the code is right and the picture needs changing.
 
 A library is five Workers of its own, named `<slug>-<service>`. Every library also uses a few
 shared ones, named `cdl-<service>`. Workers call each other over service bindings only: none but
-web, mcp, ops, reports and landing has a public address.
+web, mcp, ops, reports and landing has a public address. The landing Worker is this project's own
+front page: it is deployed only when the manifest gives it an address (`shared.landing.host`), so
+someone else's libraries run without it.
 
 ```mermaid
 flowchart LR
@@ -38,7 +40,7 @@ flowchart LR
     metadata[metadata<br/>book lookup]
     reports[reports<br/>browser reports]
     ops[ops<br/>operator tools, alerts]
-    landing[landing<br/>the front page]
+    landing[landing<br/>the project's front page, optional]
   end
 
   member --> web

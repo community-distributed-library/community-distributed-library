@@ -122,7 +122,7 @@ says **no changes waiting**, or lists each table as `ok`, `new` or `DIFF`.
 ## 6. The shared Workers first
 
 Every library's core calls the shared book lookup, and the other shared Workers (the reports
-inbox, the front page, the ops MCP) serve every library, so they go before any library. Say so and
+inbox, the ops MCP) serve every library, so they go before any library. Say so and
 get a yes:
 
 ```sh
