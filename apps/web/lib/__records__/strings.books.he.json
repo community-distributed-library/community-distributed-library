@@ -596,6 +596,11 @@
 	"helpProjectSite": "אתר הפרויקט",
 	"helpReadAnswer": "קריאה ומענה",
 	"helpSent": "נשלח. המודרטורים יענו כאן.",
+	"helpStatusNames": {
+		"open": "פתוח",
+		"resolved": "טופל",
+		"dismissed": "נסגר"
+	},
 	"helpTooMany": "אפשר לשלוח חמש הודעות ביום. ההודעות ששלחתם נמצאות אצל המודרטורים.",
 	"helpWriteLibrary": "כתבו לספרייה",
 	"helpYouWrote": "כתבתם למודרטורים",

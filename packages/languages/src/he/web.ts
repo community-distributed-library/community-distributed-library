@@ -5,6 +5,11 @@ const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 /** Every word of the web app, in Hebrew. */
 export const web: Web = {
 	appShort: "ספרייה",
+	helpStatusNames: {
+		open: "פתוח",
+		resolved: "טופל",
+		dismissed: "נסגר",
+	},
 	firstNotifications: "הפעלת התראות",
 	firstStepsTitle: "שהספרייה תהיה קרובה",
 	firstDismiss: "סגירה",

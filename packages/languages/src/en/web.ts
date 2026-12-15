@@ -7,6 +7,11 @@ const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
  */
 export const web = {
 	appShort: "Library",
+	helpStatusNames: {
+		open: "Open",
+		resolved: "Handled",
+		dismissed: "Closed",
+	},
 	firstNotifications: "Turn on notifications",
 	firstStepsTitle: "Keep the library close",
 	firstDismiss: "Dismiss",

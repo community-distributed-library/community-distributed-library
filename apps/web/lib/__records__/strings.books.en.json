@@ -596,6 +596,11 @@
 	"helpProjectSite": "The project's site",
 	"helpReadAnswer": "Read and answer",
 	"helpSent": "Sent. The moderators will answer here.",
+	"helpStatusNames": {
+		"open": "Open",
+		"resolved": "Handled",
+		"dismissed": "Closed"
+	},
 	"helpTooMany": "Five messages in a day is the limit. The moderators have the ones you sent.",
 	"helpWriteLibrary": "Write to the library",
 	"helpYouWrote": "You wrote to the moderators",

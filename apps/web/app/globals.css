@@ -4925,3 +4925,24 @@ html[data-library="things"] .book-cover img {
 	color: var(--ink);
 	font-size: 0.875rem;
 }
+
+/* A member's own messages to the moderators: letters, not warnings. Plain
+   cards the width of the page, where a report on a loan is tinted. */
+.help-mine .report-entry {
+	align-self: stretch;
+	max-inline-size: none;
+	padding: 0.75rem;
+	background: var(--surface);
+	color: var(--ink);
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	font-size: 1rem;
+}
+
+.help-mine .report-entry time {
+	color: var(--muted);
+}
+
+.help-mine h2 {
+	margin-block-end: 0;
+}

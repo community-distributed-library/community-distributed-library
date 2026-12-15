@@ -120,7 +120,9 @@ export default async function HelpPage({
 										: t.helpYouWrote
 								}
 								time={(at) => stamp.format(at * 1000)}
-								status={t.reportStatusName(report.status)}
+								// A question that was closed was not thrown out: to its
+								// writer it is closed, or handled.
+								status={t.helpStatusNames[report.status]}
 								moderatorsName={t.theModerators}
 								ownName={t.you}
 								reply={

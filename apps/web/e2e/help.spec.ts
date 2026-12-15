@@ -70,6 +70,14 @@ test.describe("writing to the moderators", () => {
 		const entry = page.locator(".help-mine .report-entry", { hasText: words });
 		await expect(entry).toContainText("You wrote to the moderators about");
 		await expect(entry.locator(".badge")).toHaveText("Open");
+		// A letter, not a warning: a plain card, where a loan's report is tinted.
+		expect(
+			await entry.evaluate((card) => getComputedStyle(card).backgroundColor),
+		).toBe(
+			await page
+				.locator('form[action="/api/help"] textarea')
+				.evaluate((box) => getComputedStyle(box).backgroundColor),
+		);
 
 		// The moderator answers; the member reads it unsigned, and may reply.
 		const mine = await asMember(page.request, BORROWER.id, "/v1/me/reports");
