@@ -1052,11 +1052,53 @@ main > section.welcome {
 	max-inline-size: 34rem;
 }
 
+/* What a moderator's own assistant does, in one sentence: a framed note
+   under the duties, its drawing above the words on a phone, beside them on a
+   wide screen. */
+.keepers-note {
+	display: grid;
+	gap: 1.5rem;
+	padding: 1.25rem;
+	background: var(--surface);
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+}
+
+.keepers-note img {
+	display: block;
+	inline-size: 100%;
+	block-size: auto;
+	border-radius: var(--radius-sm);
+}
+
+.keepers-note blockquote {
+	margin: 1rem 0;
+	padding-inline-start: 1rem;
+	border-inline-start: 3px solid var(--brand);
+	font-size: 1.25rem;
+	line-height: 1.4;
+	color: var(--accent);
+}
+
+.keepers-note p {
+	color: var(--muted);
+	max-inline-size: var(--measure);
+	margin-block-start: 0.75rem;
+}
+
 @media (min-width: 64rem) {
 	.keepers {
 		grid-template-columns: 5fr 7fr;
 		gap: 5rem;
 		align-items: start;
+	}
+
+	.keepers-note {
+		grid-column: 1 / -1;
+		grid-template-columns: 5fr 7fr;
+		gap: 3rem;
+		align-items: center;
+		padding: 2rem;
 	}
 }
 

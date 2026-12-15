@@ -87,6 +87,29 @@ describe("the site's pictures", () => {
 		assert.deepEqual(unused, []);
 	});
 
+	// A moderator brings their own assistant, and one sentence to it tidies a
+	// day's books. The front page says so where it says who moderators are,
+	// with a drawing that a phone shows too.
+	it("the front page tells moderators what one sentence to an assistant does", () => {
+		const html = readFileSync(`${here}dist/index.html`, "utf8");
+		const [part] =
+			html.match(
+				/<section class="keepers" id="moderators">[\s\S]*?<\/section>/,
+			) ?? [];
+		const [note] =
+			part.match(/<aside class="keepers-note">[\s\S]*?<\/aside>/) ?? [];
+		assert.ok(note, "no note");
+		assert.ok(part.indexOf(note) > part.indexOf("keepers-list"));
+		assert.match(note, /\/images\/moderator-assistant-drawn\.webp/);
+		assert.match(note, /src="\/images\/moderator-assistant-drawn\.jpg"/);
+		assert.match(note, /loading="lazy"/);
+		assert.match(note, /<blockquote>[^<]*added today[^<]*<\/blockquote>/);
+		assert.match(note, /pays for no AI/);
+		assert.match(note, /<a href="\/assistants">/);
+		const css = readFileSync(`${here}dist/styles.css`, "utf8");
+		assert.doesNotMatch(css, /\.keepers-note picture\s*\{[^}]*display:\s*none/);
+	});
+
 	// The front page's two invitations leave half a wide screen empty beside
 	// their words: a drawing fills it there, and stays away on a phone, where
 	// the page is long enough.
