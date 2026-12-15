@@ -81,19 +81,19 @@ export const story = [
 		text: "The reader who has it is Gwen, who is from here, and took up Hebrew at an evening class six years ago. This is Gwen's first whole novel, and it goes at four pages a night, with a dictionary.",
 	},
 	{
+		screen: "thread",
+		who: "tamar",
+		heading: "Then Gwen writes",
+		text: "In Hebrew, which takes an hour, and comes out like the 1962 phrasebook Gwen learnt it from: “Greetings and peace to you. Behold, I am at present upon page 212. I beg your forgiveness.” Tamar answers in English, to be polite.",
+		alt: "The loan on Tamar's phone, in Hebrew: a short conversation in which Gwen has written two formal lines in Hebrew and Tamar has answered in English, Please do not hurry. Which words are hard?",
+	},
+	{
 		scene: "envelope",
 		who: "tamar",
 		small: true,
 		size: [800, 800],
 		alt: "Tamar standing at the cooker in a puffy jacket and a long scarf, stirring a saucepan that is boiling over with one hand and doing a sum with a pencil on the back of an envelope with the other, with rain on the kitchen window",
 		text: "Gwen is on page 212. Tamar does the sum on the back of an envelope, and then again to be sure. It comes to ninety-seven more nights.",
-	},
-	{
-		screen: "thread",
-		who: "tamar",
-		heading: "Then Gwen writes",
-		text: "In Hebrew, which takes an hour, and comes out like the 1962 phrasebook Gwen learnt it from: “Greetings and peace to you. Behold, I am at present upon page 212. I beg your forgiveness.” Tamar answers in English, to be polite.",
-		alt: "The loan on Tamar's phone, in Hebrew: a short conversation in which Gwen has written two formal lines in Hebrew and Tamar has answered in English, Please do not hurry. Which words are hard?",
 	},
 	{
 		scene: "thursdays",
