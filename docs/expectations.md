@@ -415,6 +415,10 @@ one-tap "they didn't come" files a report for missed handoffs.
 - **Worst thing it could newly do wrong:** a web Worker released before its core would refuse a
   listing without the day. A deploy takes core before web, so the order holds.
 - **Switch:** the release; roll core back after web.
+- **Release:** commit `170a833` on `main`: staging at 19:38 UTC on 2026-12-15, the other two
+  libraries by 19:40 UTC, core before web in each. Afterwards every library's health answered,
+  and one library's shelves, read through its MCP, gave a day on each of the 24 copies of the
+  first page.
 
 ## Open decisions
 
