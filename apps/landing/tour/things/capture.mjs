@@ -45,7 +45,7 @@ const MEMBER = {
 };
 const ASK = {
 	what: "Chairs",
-	note: "Nine people for dinner at seven. I own four chairs.",
+	note: "Nine for dinner at seven. I own four chairs.",
 };
 /** What three neighbours have, in the order they answer. */
 const OFFERS = [
