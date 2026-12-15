@@ -22,7 +22,6 @@ export const PEOPLE = {
 	},
 	wilf: { name: "Wilf", line: "has a cupboard nobody has opened", side: "end" },
 	// Flat 6. In the strip, not in the cast above it.
-	kofi: { name: "Kofi", side: "end", extra: true },
 };
 
 export const story = [
@@ -65,7 +64,6 @@ export const story = [
 	{
 		notice: "asked",
 		who: "wilf",
-		text: "An ask for today goes to phones and never to an inbox. By midnight it is gone, like the dinner.",
 	},
 	{
 		scene: "wilf-cupboard",
@@ -74,13 +72,6 @@ export const story = [
 		size: [800, 800],
 		alt: "Wilf beaming at an open hall cupboard, lifting out one of six folded wooden chairs stacked beside an ironing board and a broom, a cobweb in the corner",
 		text: "Wilf owns six folding chairs, bought for a wedding in 1987 and waiting ever since for a second occasion.",
-	},
-	{
-		screen: "offer",
-		who: "wilf",
-		heading: "Wilf has some",
-		text: "What they are, and how long the door will be answered. Offering puts nothing on anybody's shelf. The note is a matter of conscience.",
-		alt: "The ask on Wilf's phone, with Wilf's answer filled in: six folding chairs, come by now until half past six, and a note that one of them squeaks",
 	},
 	{
 		scene: "noor-phone",
@@ -108,17 +99,12 @@ export const story = [
 		text: "Wilf goes to comb the moustache.",
 	},
 	{
-		notice: "sorted",
-		who: "kofi",
-		text: "In flat 6, Kofi reads this standing next to a piano stool that had already been dusted.",
-	},
-	{
 		scene: "handover-wilf",
 		who: "both",
 		wide: true,
 		size: [1200, 800],
 		alt: "In a ground-floor corridor, Wilf in the doorway hands a folded wooden chair to Noor with both hands, a phone in the pocket of Wilf's knitted vest, five more chairs leaning against the wall, a boot scraper by the doormat, and Noor holding a phone",
-		text: "Only now does the library say which door: flat 3, the one with the boot scraper. Wilf has the chairs out, counted, and in order of merit. A short code is read off one phone and typed into the other, and that is all the paperwork there is.",
+		text: "Flat 3, the one with the boot scraper. Wilf has the chairs out, counted, and in order of merit.",
 	},
 	{
 		scene: "stairs",
@@ -161,19 +147,12 @@ export const story = [
 		text: "The chairs go back down three flights, with a tub of soup on top. Wilf says the chairs have not had such an evening since 1987.",
 	},
 	{
-		screen: "keep",
-		who: "wilf",
-		heading: "The library asks one thing",
-		text: "The chairs were never on a shelf: Wilf only answered an ask. Now that they are home, would Wilf like them listed, for the next neighbour who cannot count?",
-		alt: "Wilf's loans page: it is back from Noor; keep your six folding chairs on your shelf for next time? with the buttons Keep it listed and No thanks",
-	},
-	{
 		scene: "wilf-photo",
 		who: "wilf",
 		small: true,
 		size: [800, 800],
 		alt: "Wilf in a hallway, crouching to photograph six wooden folding chairs set out in a row, the one at the end standing a little apart",
-		text: "Wilf says yes, and takes their picture. The squeaky one is asked to stand at the end.",
+		text: "Wilf puts the chairs in the library, and takes their picture. The squeaky one is asked to stand at the end.",
 	},
 	{
 		screen: "listed",

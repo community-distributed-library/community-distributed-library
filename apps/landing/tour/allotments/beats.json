@@ -8,14 +8,6 @@
     "borrow": {
       "width": 600,
       "height": 859
-    },
-    "offer": {
-      "width": 600,
-      "height": 794
-    },
-    "listed": {
-      "width": 600,
-      "height": 1106
     }
   },
   "notices": {
@@ -73,20 +65,6 @@
         "otherName": "Jamal",
         "stage": "agreed",
         "by": "lender"
-      }
-    },
-    "next": {
-      "to": "jamal",
-      "message": {
-        "to": "jamal@example.com",
-        "locale": "en",
-        "url": "https://our-street.example.org/loans",
-        "kind": "loan_request",
-        "libraryType": "things",
-        "bookTitle": "The good fork",
-        "borrowerName": "Ola",
-        "note": "Plot 12 at Cemetery Road. Brambles. I own a spoon.",
-        "relay": false
       }
     }
   }

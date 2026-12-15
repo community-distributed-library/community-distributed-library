@@ -103,17 +103,9 @@ await sam.getByPlaceholder("A note for the owner").fill(NOTE);
 await shot(sam, "ask");
 await sam.getByRole("button", { name: "Borrow" }).first().click();
 await sam.waitForURL(/requested=1/);
-await shot(sam, "asked");
 const loan = (await as("sam", "/v1/me/loans")).borrowing[0].id;
 
 // Five minutes on, Dana hears, and says yes.
-notice("request", "dana", {
-	kind: "loan_request",
-	borrowerName: "Sam",
-	bookTitle: title,
-	note: NOTE,
-	relay: false,
-});
 await dana.goto(loanPage(loan));
 await shot(dana, "request");
 await dana.getByRole("button", { name: "Accept", exact: true }).click();
@@ -133,59 +125,30 @@ await sam.goto(loanPage(loan));
 await sam
 	.locator(`label:has(input[name="slot"][value="${slot.day}|${slot.period}"])`)
 	.click();
-await shot(sam, "pick-time", sam.locator(".slot-grid"));
 await sam
 	.locator(
 		'form:has(input[name="action"][value="propose"]) button[type="submit"]',
 	)
 	.click();
 await sam.getByText("You proposed").waitFor();
-notice("proposed", "dana", {
-	kind: "handoff",
-	bookTitle: title,
-	otherName: "Sam",
-	stage: "proposed",
-	day: slot.day,
-	period: slot.period,
-	place: null,
-	code: null,
-});
 
 // Dana agrees.
 await dana.goto(loanPage(loan));
-await shot(dana, "confirm-time");
 await dana
 	.locator(
 		'form:has(input[name="action"][value="confirm"]) button[type="submit"]',
 	)
 	.click();
 await dana.getByText("Your handoff code").waitFor();
-notice("agreed", "sam", {
-	kind: "handoff",
-	bookTitle: title,
-	otherName: "Dana",
-	stage: "agreed",
-	day: slot.day,
-	period: slot.period,
-	place: PLACE,
-	code: null,
-});
 
 // They meet: Dana reads the code out, Sam types it in.
 const code = (await dana.locator("code.code").innerText()).trim();
-await shot(dana, "read-code", dana.locator("code.code"));
 await sam.goto(loanPage(loan));
 await sam.getByPlaceholder("Code from the lender").fill(code);
-await shot(
-	sam,
-	"type-code",
-	sam.getByRole("button", { name: "Confirm handoff" }),
-);
 await sam.getByRole("button", { name: "Confirm handoff" }).click();
 await sam.getByText("on loan").first().waitFor();
 // From here on no screen may show a date (see the top): the list shows none.
 await sam.goto("/loans");
-await shot(sam, "on-loan");
 
 // Nineteen days go by: the loan's past moves back instead (see the top).
 sql(`UPDATE loans
@@ -194,17 +157,7 @@ sql(`UPDATE loans
             started_at = started_at - ${DAYS_LATER} * 86400,
             due_at = due_at - ${DAYS_LATER} * 86400
       WHERE id = '${loan}';`);
-const { dueAt } = (await as("sam", "/v1/me/loans")).borrowing[0];
-notice("due-soon", "sam", {
-	kind: "loan_reminder",
-	otherName: "Dana",
-	bookTitle: title,
-	stage: "due_soon",
-	// As services/core/src/reminders.ts counts them.
-	days: Math.max(0, Math.ceil((dueAt - Date.now() / 1000) / 86400)),
-});
 await sam.goto("/loans");
-await shot(sam, "due-soon");
 
 // Sam brings it back, and it is on the shelf again.
 await as("dana", `/v1/loans/${loan}/returned`, {});

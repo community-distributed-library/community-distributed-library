@@ -36,7 +36,7 @@ export const story = [
 		wide: true,
 		size: [1200, 800],
 		alt: "A railway line with a small train running between two allotment sites: one on a slope under a churchyard wall and yew trees, the other on flat ground beside the frame of an old gasholder, both full of sheds and bean rows, and a footbridge between them",
-		text: "Cemetery Road allotments are on one side of the railway and Gasworks Lane allotments on the other. They share a town, a council and a footbridge, and since the show of 1989 they have shared nothing else. There was a marrow, a set of scales, and a recount.",
+		text: "Cemetery Road allotments are on one side of the railway and Gasworks Lane allotments on the other. Since the show of 1989 they have shared a footbridge and nothing else. There was a marrow, a set of scales, and a recount.",
 	},
 	{
 		scene: "plot-31",
@@ -51,13 +51,13 @@ export const story = [
 		small: true,
 		size: [800, 800],
 		alt: "Ken in a flat cap, leaning on a red rotavator with a mug of tea and shaking a finger, while Jamal holds up a very small trowel beside a tuft of grass with long white roots",
-		text: "Under the brambles is couch grass. Ken, two plots along, says what everybody says: put a rotavator through that and there will be ten thousand of it by June. It wants forking out by hand, with a good fork. Jamal owns a trowel.",
+		text: "Under the brambles is couch grass. It wants forking out by hand, says Ken two plots along, with a good fork. Jamal owns a trowel.",
 	},
 	{
 		screen: "shelves",
 		who: "jamal",
 		heading: "One library, two sheds",
-		text: "Only Gasworks Lane has anybody who can set up a library of things: Ken's grandson, who was paid in rhubarb. Cemetery Road would not go without one. So there is one library, and both committees voted to be in it, on the same evening, in different pubs. It holds a rotavator that starts for Ken, a scarecrow with experience, and two sets of scales, each of them the accurate ones.",
+		text: "One library of things for both sites: the committees voted to be in it on the same evening, in different pubs.",
 		alt: "The library's front page on Jamal's phone: a search box and photos of things the plot holders lend, among them two sets of scales with the same name and different owners",
 	},
 	{
@@ -85,7 +85,7 @@ export const story = [
 		wide: true,
 		size: [1200, 800],
 		alt: "At an iron gate in a stone wall, beside a little wooden honesty box with vegetables in it, Edie frowns and holds a garden fork out to Jamal without quite letting go, while Jamal, in very clean new boots, grips its handle in both hands",
-		text: "Saturday at ten, at the Cemetery Road gate, by the honesty box. A code goes from one phone to the other, and the library knows who has the fork. Edie hands it over and does not quite let go. It is to be cleaned, and oiled, and back in a week. Edie looks at Jamal's boots, which are new, and says nothing, which is worse.",
+		text: "Saturday at ten, at the Cemetery Road gate, by the honesty box. Edie hands it over and does not quite let go. It is to be cleaned, and oiled, and back in a week. Edie looks at Jamal's boots, which are new, and says nothing, which is worse.",
 	},
 	{
 		scene: "digging",
@@ -99,7 +99,7 @@ export const story = [
 	{
 		notice: "nudged",
 		who: "jamal",
-		text: "The week was up on Saturday, and this is Tuesday. The loan has a button for saying so, and Edie has found it.",
+		text: "The week was up on Saturday, and this is Tuesday.",
 	},
 	{
 		scene: "hole",
@@ -130,7 +130,7 @@ export const story = [
 		wide: true,
 		size: [1200, 800],
 		alt: "Edie sitting on an upturned bath with the cup of a flask, pointing with a bean cane, while Jamal kneels in the soil moving seed potatoes further apart, a notebook sticking out of a back pocket and a bucket of mint nearby",
-		text: "Edie stays the afternoon, on the upturned bath, with the flask. Jamal learns that beans go in after the last frost, that mint goes in a bucket or else everywhere, and that the committee at Cemetery Road is to hear nothing about any of this.",
+		text: "Edie stays the afternoon, on the upturned bath, with the flask. Jamal learns that mint goes in a bucket or else everywhere, and that the committee at Cemetery Road is to hear nothing about any of this.",
 	},
 	{
 		scene: "edie-shed",
@@ -138,14 +138,7 @@ export const story = [
 		small: true,
 		size: [800, 800],
 		alt: "Edie alone in a shed in the evening with a mug, looking at two bare nails on the wall where a fork used to hang, a kneeling pad and a walking stick by the door",
-		text: "Edie's knees gave up digging two winters ago. Since then the fork has hung on its nails, cleaned and oiled, with nothing to do. This week it had mud on it.",
-	},
-	{
-		screen: "offer",
-		who: "edie",
-		heading: "So Edie does not ask for it back",
-		text: "The loan has a button for this as well, and room for a line. Edie uses both.",
-		alt: "The loan on Edie's phone, with the button Let them keep it and Edie's note beside it: it likes the work, mind the third tine",
+		text: "Edie's knees gave up digging two winters ago. Since then the fork has hung on its nails, cleaned and oiled, with nothing to do. This week it had mud on it. So Edie does not ask for it back.",
 	},
 	{
 		notice: "offered",
@@ -157,21 +150,6 @@ export const story = [
 		who: "edie",
 		text: "Jamal says yes, thank you, on the phone, and then again out loud, across two rows of potatoes, to nobody.",
 	},
-	{
-		scene: "committee",
-		who: "both",
-		wide: true,
-		size: [1200, 800],
-		alt: "Inside a shed, three committee members at a trestle table in dismay, one with head in hands and one pointing at two bare nails on the wall, while Edie sits back with closed eyes and pours tea from a flask",
-		text: "The committee at Cemetery Road hears by Thursday. The best fork on either site now lives at Gasworks Lane. Edie points out that it is still in the library, and that anybody with couch grass has only to ask.",
-	},
-	{
-		screen: "listed",
-		who: "edie",
-		heading: "Still on the shelves",
-		text: "A thing that is given stays a thing the library lends. It has a month with its new owner first, and then goes back on the shelves under that name. Jamal did not wait the month.",
-		alt: "The library's front page on Edie's phone: the good fork first among the things the two sites lend, now Jamal's, on the other side of the railway",
-	},
 	{ time: "In August" },
 	{
 		scene: "bridge",
@@ -180,18 +158,6 @@ export const story = [
 		size: [1200, 800],
 		alt: "On the footbridge over the railway, Jamal and Edie meet in the middle, each carrying a crate heaped with courgettes, and each looking at what the other one has brought",
 		text: "In August Jamal carries the first thing plot 31 has ever grown over the footbridge to Edie: nine courgettes. Edie is coming the other way with eleven. Nobody on an allotment needs a courgette in August. They swap, to be polite.",
-	},
-	{ time: "The next March" },
-	{
-		notice: "next",
-		who: "jamal",
-	},
-	{
-		scene: "jamal-yes",
-		who: "jamal",
-		size: [800, 800],
-		alt: "A year on: Jamal in well-worn boots on a tidy plot of young rows, leaning on the fork and grinning at a phone, rhubarb growing in the old bath and a new door on the shed",
-		text: "A new plot holder at Cemetery Road, and brambles. Jamal says yes, mostly to see what turns up.",
 	},
 ];
 

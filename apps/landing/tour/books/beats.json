@@ -17,35 +17,7 @@
       "width": 600,
       "height": 1106
     },
-    "asked": {
-      "width": 600,
-      "height": 1106
-    },
     "request": {
-      "width": 600,
-      "height": 1106
-    },
-    "pick-time": {
-      "width": 600,
-      "height": 1106
-    },
-    "confirm-time": {
-      "width": 600,
-      "height": 1106
-    },
-    "read-code": {
-      "width": 600,
-      "height": 1106
-    },
-    "type-code": {
-      "width": 600,
-      "height": 1106
-    },
-    "on-loan": {
-      "width": 600,
-      "height": 1106
-    },
-    "due-soon": {
       "width": 600,
       "height": 1106
     },
@@ -55,19 +27,6 @@
     }
   },
   "notices": {
-    "request": {
-      "to": "dana",
-      "message": {
-        "to": "dana@example.com",
-        "locale": "en",
-        "url": "https://our-street.example.org/loans",
-        "kind": "loan_request",
-        "borrowerName": "Sam",
-        "bookTitle": "The Bin Day Murders",
-        "note": "Bin day is Thursday. I must know.",
-        "relay": false
-      }
-    },
     "accepted": {
       "to": "sam",
       "message": {
@@ -78,51 +37,6 @@
         "bookTitle": "The Bin Day Murders",
         "lenderName": "Dana",
         "accepted": true
-      }
-    },
-    "proposed": {
-      "to": "dana",
-      "message": {
-        "to": "dana@example.com",
-        "locale": "en",
-        "url": "https://our-street.example.org/loans",
-        "kind": "handoff",
-        "bookTitle": "The Bin Day Murders",
-        "otherName": "Sam",
-        "stage": "proposed",
-        "day": "2026-12-13",
-        "period": "morning",
-        "place": null,
-        "code": null
-      }
-    },
-    "agreed": {
-      "to": "sam",
-      "message": {
-        "to": "sam@example.com",
-        "locale": "en",
-        "url": "https://our-street.example.org/loans",
-        "kind": "handoff",
-        "bookTitle": "The Bin Day Murders",
-        "otherName": "Dana",
-        "stage": "agreed",
-        "day": "2026-12-13",
-        "period": "morning",
-        "place": "My front gate, the green door",
-        "code": null
-      }
-    },
-    "due-soon": {
-      "to": "sam",
-      "message": {
-        "to": "sam@example.com",
-        "locale": "en",
-        "url": "https://our-street.example.org/loans",
-        "kind": "loan_reminder",
-        "otherName": "Dana",
-        "bookTitle": "The Bin Day Murders",
-        "stage": "due_soon",
-        "days": 2
       }
     }
   }

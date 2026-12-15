@@ -203,7 +203,6 @@ const returning = edie.getByRole("button", { name: "Mark as returned" });
 await returning.evaluate((button) => {
 	button.style.scrollMarginTop = "4.5rem";
 });
-await shot(edie, "offer", returning, "start");
 await edie.setViewportSize(PHONE);
 await giving.locator('button[type="submit"]').click();
 await edie.waitForLoadState("networkidle");
@@ -239,17 +238,6 @@ const given = copies.find((copy) => copy.title === name);
 if (!given) throw new Error("The fork is not on Jamal's shelf");
 await as("jamal", `/v1/copies/${given.id}`, { lending: "lendable" }, "PATCH");
 await shelves(edie);
-await shot(edie, "listed");
-
-// The next March, somebody at the other site has brambles.
-notice("next", "jamal", {
-	kind: "loan_request",
-	libraryType: "things",
-	bookTitle: name,
-	borrowerName: MEMBER_NAME(NEXT.who),
-	note: NEXT.note,
-	relay: false,
-});
 
 writeFileSync(
 	join(here, "beats.json"),

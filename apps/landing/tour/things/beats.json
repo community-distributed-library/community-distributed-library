@@ -14,15 +14,7 @@
       "width": 600,
       "height": 1106
     },
-    "offer": {
-      "width": 600,
-      "height": 1106
-    },
     "offers": {
-      "width": 600,
-      "height": 1106
-    },
-    "keep": {
       "width": 600,
       "height": 1106
     },
@@ -99,20 +91,6 @@
         "what": "Chairs",
         "otherName": "Noor",
         "offered": "Six folding chairs",
-        "by": null
-      }
-    },
-    "sorted": {
-      "to": "kofi",
-      "message": {
-        "to": "kofi@example.com",
-        "locale": "en",
-        "url": "https://our-street.example.org/loans",
-        "kind": "ask",
-        "stage": "sorted",
-        "what": "Chairs",
-        "otherName": "Noor",
-        "offered": null,
         "by": null
       }
     },

@@ -200,11 +200,9 @@ await as("gwen", `/v1/loans/${loan}/handoff/confirm`, {});
 // On the bench: Gwen reads the code out, Tamar types it in.
 await gwen.goto(loanPage(loan));
 const code = (await gwen.locator("code.code").innerText()).trim();
-await shot(gwen, "read-code", gwen.locator("code.code"));
 await tamar.goto(loanPage(loan));
 const typed = tamar.locator('input[name="code"]');
 await typed.fill(code);
-await shot(tamar, "type-code", typed);
 await typed.press("Enter");
 await tamar.waitForLoadState("networkidle");
 const { borrowing } = await as("tamar", "/v1/me/loans");

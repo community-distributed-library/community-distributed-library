@@ -140,7 +140,6 @@ const [first, ...rest] = OFFERS;
 await wilf.locator("#offer-name").fill(first.name);
 await wilf.locator('input[name="until"]').fill(first.until);
 await wilf.locator("#offer-note").fill(first.note);
-await shot(wilf, "offer", wilf.locator(".offer-when"));
 await wilf.locator('.offer-form button[type="submit"]').click();
 await wilf.waitForURL(/offered=1/);
 // So do two more, upstairs.
@@ -180,14 +179,6 @@ notice("taken", TAKEN, {
 	by: null,
 });
 // The other two are told it is sorted.
-notice("sorted", "kofi", {
-	kind: "ask",
-	stage: "sorted",
-	what: ASK.what,
-	otherName: "Noor",
-	offered: null,
-	by: null,
-});
 
 // At Wilf's door: Wilf reads the code out, Noor types it in.
 await wilf.goto(`/loans/${loan}`);
@@ -207,7 +198,6 @@ sql(`UPDATE loans
 // The chairs come home, and the library asks Wilf one thing.
 await as(TAKEN, `/v1/loans/${loan}/returned`, {});
 await wilf.goto("/loans");
-await shot(wilf, "keep", wilf.locator(".ask-keep").first());
 await wilf.locator('.ask-keep button[name="keep"][value="1"]').first().click();
 await wilf.waitForURL(/kept=/);
 // Wilf takes their picture, as anyone does with a thing on a shelf.
