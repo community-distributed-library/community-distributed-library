@@ -1702,9 +1702,10 @@ button.toggle:hover {
 	max-inline-size: min(100%, 34rem);
 }
 
+/* Small type on a tinted ground: full strength, or it is too faint to read. */
 .report-entry time {
 	font-size: 0.6875rem;
-	opacity: 0.8;
+	opacity: 1;
 }
 
 .report-status {
