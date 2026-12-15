@@ -1,6 +1,7 @@
 import type { Locale } from "./library.ts";
 import { log } from "@cdl/contracts";
 import type { Env } from "./env.ts";
+import { awayNow } from "./away.ts";
 import { tell } from "./notify.ts";
 import { ulid, now } from "./ids.ts";
 import { linkWork } from "./community-catalogue.ts";
@@ -24,7 +25,7 @@ export async function onCopyAvailable(
 		        (SELECT community_id FROM copy_shares WHERE copy_id = c.id LIMIT 1) AS community_id
 		   FROM copies c JOIN editions e ON e.id = c.edition_id JOIN members m ON m.id = c.owner_id
 		  WHERE c.id = ? AND c.state = 'shelved' AND c.lending = 'lendable'
-		    AND (m.away_until IS NULL OR m.away_until <= unixepoch())
+		    AND NOT ${awayNow("m.id")}
 		    AND EXISTS (SELECT 1 FROM memberships om JOIN copy_shares ocs ON ocs.community_id = om.community_id
 		                 WHERE om.member_id = c.owner_id AND ocs.copy_id = c.id AND om.status = 'active')`,
 	)

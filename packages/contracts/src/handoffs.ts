@@ -33,6 +33,19 @@ export const SlotOptions = z.object({
 	theirGridEmpty: z.boolean(),
 	/** The host has no meeting place saved. */
 	placeMissing: z.boolean().default(false),
+	/**
+	 * Away periods of the two that fall in the days ahead: none of their days
+	 * is in `days`, which runs on past them. `mine` is the caller's own.
+	 */
+	away: z
+		.array(
+			z.object({
+				from: z.number().int(),
+				until: z.number().int(),
+				mine: z.boolean(),
+			}),
+		)
+		.default([]),
 });
 
 export const ProposeHandoff = z.object({ day: Day, period: Period });

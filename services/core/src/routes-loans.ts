@@ -10,6 +10,7 @@ import {
 } from "@cdl/contracts";
 import { BACK_WITH_OWNER, CLAIMED, OWNER_OUT } from "./sets.ts";
 import type { Env } from "./env.ts";
+import { awayEdge } from "./away.ts";
 import { dropStaleHandoffs } from "./stale-handoffs.ts";
 import { holdNotice, tell } from "./notify.ts";
 import { viewerWith } from "./auth.ts";
@@ -45,7 +46,8 @@ loans.post("/v1/loans", async (c) => {
 	const copy = await c.env.DB.prepare(
 		`SELECT c.owner_id, c.state, c.lending, c.relay_allowed, c.give_away, c.holder_id, e.title, e.work_id,
 		        c.quantity, ${CLAIMED} AS claimed,
-		        m.email, m.locale, m.lend_limit, m.away_until,
+		        m.email, m.locale, m.lend_limit,
+		        ${awayEdge("m.id", "from")} AS away_from, ${awayEdge("m.id", "until")} AS away_until,
 		        ${OWNER_OUT} AS owner_out,
 		        EXISTS (SELECT 1 FROM memberships om WHERE om.member_id = c.owner_id
 		                 AND om.community_id = cs.community_id AND om.status = 'active') AS owner_active,
@@ -71,6 +73,7 @@ loans.post("/v1/loans", async (c) => {
 			email: string;
 			locale: Locale;
 			lend_limit: number | null;
+			away_from: number | null;
 			away_until: number | null;
 			owner_out: number;
 			quantity: number;
@@ -98,17 +101,8 @@ loans.post("/v1/loans", async (c) => {
 			problem(409, "Not available", "This copy cannot be requested right now"),
 		);
 	}
-	// Away: the book is here, its owner is not, so there is nobody to meet.
-	if (copy.away_until !== null && copy.away_until > now()) {
-		return json(
-			c,
-			problem(
-				409,
-				"Away",
-				"This member is away; their books can be asked for when they are back",
-			),
-		);
-	}
+	// Away freezes nothing: the book can be asked for, and the days its owner
+	// is away are not offered when the two arrange to meet (routes-handoffs).
 	// The owner sets how many books they will have out at once.
 	if (copy.lend_limit !== null && copy.owner_out >= copy.lend_limit) {
 		return json(
@@ -197,6 +191,8 @@ loans.post("/v1/loans", async (c) => {
 		borrowerName: copy.borrower_name ?? "",
 		note: message ?? null,
 		relay,
+		// Away now: they are told the pick-up waits for them to be back.
+		away: copy.away_until !== null && (copy.away_from ?? 0) <= now(),
 	});
 	if (ofSet) {
 		// Asked and counted in one statement, so two neighbours asking at once

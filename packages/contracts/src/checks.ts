@@ -25,6 +25,7 @@ export const CHECK_RUNBOOKS = {
 	push_gone: "docs/runbooks/delivery-degraded.md",
 	threads_past_purge: "docs/runbooks/threads-past-purge.md",
 	reports_unanswered: "docs/runbooks/reports-unanswered.md",
+	handoff_while_away: "docs/runbooks/handoff-while-away.md",
 } as const;
 
 export type CheckName = keyof typeof CHECK_RUNBOOKS;

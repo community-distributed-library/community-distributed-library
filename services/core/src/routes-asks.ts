@@ -19,6 +19,7 @@ import {
 	log,
 } from "@cdl/contracts";
 import type { Env } from "./env.ts";
+import { awayNow } from "./away.ts";
 import { viewerWith, type Viewer } from "./auth.ts";
 import { ulid, now } from "./ids.ts";
 import { denied, json } from "./problem.ts";
@@ -255,9 +256,9 @@ async function announce(env: Env, asker: Viewer, askId: string, what: string) {
 			   JOIN members m ON m.id = ps.member_id
 			   JOIN memberships ms ON ms.member_id = m.id AND ms.community_id = ?1 AND ms.status = 'active'
 			  WHERE ps.failures < ?2 AND m.id != ?3
-			    AND (m.away_until IS NULL OR m.away_until <= ?4)`,
+			    AND NOT ${awayNow("m.id")}`,
 		)
-			.bind(asker.communityId, PUSH_REFUSALS, asker.id, now())
+			.bind(asker.communityId, PUSH_REFUSALS, asker.id)
 			.all<{
 				id: string;
 				endpoint: string;

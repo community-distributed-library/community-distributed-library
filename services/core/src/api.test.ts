@@ -676,14 +676,15 @@ describe("a member on holiday", () => {
 		const copies = page.body.results.flatMap((listing: any) => listing.copies);
 		const mine = copies.find((copy: any) => copy.id === added.body.id);
 		expect(mine, "the book should stay in the catalogue").toBeDefined();
-		expect(mine.available).toBe(false);
+		// Away takes nothing off the shelf: it can be asked for all the same.
+		expect(mine.available).toBe(true);
 		expect(mine.ownerAway).toBe(true);
 		expect(mine.ownerBackOn).toBeGreaterThan(Math.floor(Date.now() / 1000));
 
 		await away(null);
 	});
 
-	it("is left out when only what can be borrowed is asked for", async () => {
+	it("is still there when only what can be borrowed is asked for", async () => {
 		const added = await as(SAM).post("/v1/copies", {
 			manual: { title: `Holiday filter ${Date.now()}`, authors: ["A. Stub"] },
 		});
@@ -692,23 +693,18 @@ describe("a member on holiday", () => {
 		const ids = only.body.results.flatMap((listing: any) =>
 			listing.copies.map((copy: any) => copy.id),
 		);
-		expect(ids).not.toContain(added.body.id);
+		expect(ids).toContain(added.body.id);
 		await away(null);
 	});
 
-	it("cannot be asked for a book until they are back", async () => {
+	it("can be asked for a book while they are away", async () => {
 		const added = await as(SAM).post("/v1/copies", {
 			manual: { title: `Holiday ask ${Date.now()}`, authors: ["A. Stub"] },
 		});
 		await away(inAWeek());
-		const refused = await as(DANA).post("/v1/loans", { copyId: added.body.id });
-		expect(refused.status).toBe(409);
-		expect(refused.body.title).toBe("Away");
-
-		// Back early: the same request goes through.
-		await away(null);
 		const asked = await as(DANA).post("/v1/loans", { copyId: added.body.id });
 		expect(asked.status).toBe(201);
+		await away(null);
 	});
 
 	it("says on their profile whether they are away", async () => {
@@ -724,8 +720,12 @@ describe("a member on holiday", () => {
 		const added = await as(SAM).post("/v1/copies", {
 			manual: { title: `Holiday over ${Date.now()}`, authors: ["A. Stub"] },
 		});
-		await env.DB.prepare("UPDATE members SET away_until = ? WHERE id = ?")
-			.bind(Math.floor(Date.now() / 1000) - 86_400, SAM)
+		const then = Math.floor(Date.now() / 1000) - 86_400;
+		await env.DB.prepare(
+			`INSERT INTO away_periods (id, member_id, from_day, until_day, created_at)
+			 VALUES ('AWAYPAST000000000000000002', ?, ?, ?, ?)`,
+		)
+			.bind(SAM, then - 86_400, then, then - 86_400)
 			.run();
 
 		expect((await as(SAM).get("/v1/me")).body.awayUntil).toBeNull();

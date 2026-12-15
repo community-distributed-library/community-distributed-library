@@ -291,6 +291,26 @@ export const CHECKS: Check[] = [
 			),
 	},
 	{
+		name: "handoff_while_away",
+		severity: "warn",
+		means:
+			"A handover was put forward for a day one of the two had already said they are away.",
+		// Core refuses such a day and the picker does not offer it. A member who
+		// goes away after a time was set made their own choice: not counted.
+		count: (env, at) =>
+			count(
+				env,
+				`SELECT count(*) AS n FROM handoffs h JOIN loans l ON l.id = h.loan_id
+				  WHERE h.status IN ('proposed', 'agreed') AND h.day >= date(?, 'unixepoch')
+				    AND EXISTS (SELECT 1 FROM away_periods ap
+				                 WHERE ap.member_id IN (l.borrower_id, l.lender_id)
+				                   AND ap.created_at < h.created_at
+				                   AND ap.from_day < CAST(strftime('%s', h.day) AS INTEGER) + 86400
+				                   AND ap.until_day > CAST(strftime('%s', h.day) AS INTEGER))`,
+				at,
+			),
+	},
+	{
 		name: "push_gone",
 		severity: "info",
 		means: "Browsers threw away push subscriptions in the last day.",

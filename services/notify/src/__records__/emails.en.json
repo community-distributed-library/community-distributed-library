@@ -414,6 +414,11 @@
 		"text": "Sam is asking to borrow “The Hobbit”.\n\nhttps://our-street.example.org/loans/1\n\nAccept or decline on your loans page. No explanation needed.\n",
 		"html": "<!doctype html><html lang=\"en\" dir=\"ltr\"><body style=\"font-family:system-ui,sans-serif;line-height:1.5\">\n<p>Sam is asking to borrow “The Hobbit”.</p>\n<p><a href=\"https://our-street.example.org/loans/1\">https://our-street.example.org/loans/1</a></p>\n<p style=\"color:#555\">Accept or decline on your loans page. No explanation needed.</p>\n</body></html>"
 	},
+	"loan_request, owner away": {
+		"subject": "Sam would like to borrow “The Hobbit”",
+		"text": "Sam is asking to borrow “The Hobbit”.\n\nYou are away, so no pick-up is offered on your away days. If you accept, you meet after you are back.\n\nhttps://our-street.example.org/loans/1\n\nAccept or decline on your loans page. No explanation needed.\n",
+		"html": "<!doctype html><html lang=\"en\" dir=\"ltr\"><body style=\"font-family:system-ui,sans-serif;line-height:1.5\">\n<p>Sam is asking to borrow “The Hobbit”.<br><br>You are away, so no pick-up is offered on your away days. If you accept, you meet after you are back.</p>\n<p><a href=\"https://our-street.example.org/loans/1\">https://our-street.example.org/loans/1</a></p>\n<p style=\"color:#555\">Accept or decline on your loans page. No explanation needed.</p>\n</body></html>"
+	},
 	"loan_request, things": {
 		"subject": "Sam would like to borrow “Ladder”",
 		"text": "Sam is asking to borrow “Ladder”.\n\nhttps://our-street.example.org/loans/1\n\nAccept or decline on your loans page. No explanation needed.\n",

@@ -5,6 +5,15 @@ const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 /** Every word of the web app, in Hebrew. */
 export const web: Web = {
 	appShort: "ספרייה",
+	awayFrom: "בחופשה מ־",
+	awayPeriod: "חופשה",
+	slotAwayTheirs: (name: string) => `${name} בחופשה`,
+	slotAwayMine: "אתם בחופשה",
+	slotNoTimes: "אין מועדים",
+	slotGapDays: (from: string, until: string | null) =>
+		until ? `${from} עד ${until}` : from,
+	helpModeratorsAway: (until: string) =>
+		`המודרטורים בחופשה עד ${until}. הם יענו אחרי כן.`,
 	helpStatusNames: {
 		open: "פתוח",
 		resolved: "טופל",
@@ -192,12 +201,12 @@ export const web: Web = {
 		"כמה זמן נמשכת השאלה של ספר שלכם. כל ספר עדיין יכול לקבוע משך משלו, בדף שלו.",
 	loanDaysLibrary: "{n} (ברירת המחדל של הספרייה)",
 	loanDaysYours: "{n} (ברירת המחדל שלכם)",
-	awayUntil: "בחופשה עד",
+	awayUntil: "עד",
 	awayBadge: "הבעלים בחופשה",
 	awayHint:
-		"נוסעים? כתבו את היום שבו אתם חוזרים. הספרים נשארים בקטלוג, מסומנים כלא זמינים, ואי אפשר לבקש אותם עד אז.",
+		"נוסעים? כתבו את הימים. הספרים נשארים בקטלוג ואפשר לבקש אותם. בימי החופשה לא מוצעים מועדי מסירה או החזרה.",
 	awayNowHint:
-		"אתם בחופשה. אי אפשר לבקש את הספרים שלכם עד התאריך שלמעלה; מחקו את התאריך כדי לחזור מוקדם יותר.",
+		"אתם בחופשה. עדיין אפשר לבקש את הספרים שלכם; תיפגשו אחרי שתחזרו. מחקו את התאריכים כדי לחזור מוקדם יותר.",
 	search: "חיפוש",
 	searchPlaceholder: "כותרת או מחבר",
 	shelf: "המדף שלי",
@@ -963,7 +972,9 @@ export const web: Web = {
 		lost: "אבד",
 	},
 	availabilityAway: "בחופשה",
-	availabilityAwayBack: (back: string) => `בחופשה · חוזרים ב־${back}`,
+	availabilityAwayBack: (back: string) => `הבעלים בחופשה · חוזרים ב־${back}`,
+	availabilityAwayAhead: (from: string, back: string) =>
+		`הבעלים בחופשה ${from} עד ${back}`,
 	availabilityOwnerFull: "הבעלים בשיא ההשאלות",
 	availabilityAllOut: "כולם בחוץ",
 	availabilityFreeOf: (free: number, quantity: number) =>
@@ -996,7 +1007,7 @@ export const web: Web = {
 		`הספר הזה עבר אליכם מהקורא/ת הקודם/ת. דיווח על נזק יגיע גם ל${owner}, הבעלים, שלא היו במסירה.`,
 	contactAsYou: (email: string) => `נשיב לכתובת ${email}.`,
 	awayShelf: (date: string) =>
-		`אתם בחופשה עד ${date}. אי אפשר לבקש את הספרים שלכם עד אז.`,
+		`אתם בחופשה עד ${date}. עדיין אפשר לבקש את הספרים שלכם; תיפגשו אחרי שתחזרו.`,
 	remindersRanLine: (sent: string, escalated: string) =>
 		`נשלחו ${sent} תזכורות, ${escalated} הועברו למודרטורים.`,
 	coversTakenLine: (taken: string, failed: string) =>

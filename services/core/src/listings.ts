@@ -8,6 +8,7 @@ import type {
 import { CLAIMED, OWNER_OUT } from "./sets.ts";
 import { readDetails, readPhotos } from "./things.ts";
 import type { Env } from "./env.ts";
+import { awayEdge } from "./away.ts";
 import type { Viewer } from "./auth.ts";
 import { boundingBox, coarseDistanceM, distanceM } from "./geo.ts";
 import { containing, searchKey } from "./normalise.ts";
@@ -97,7 +98,6 @@ function matching(
 		conditions.push(
 			"c.state = 'shelved'",
 			"c.lending = 'lendable'",
-			"(m.away_until IS NULL OR m.away_until <= unixepoch())",
 			`(m.lend_limit IS NULL OR m.lend_limit > ${OWNER_OUT})`,
 			// A set is available while some of it is free.
 			`(c.quantity = 1 OR c.quantity > ${CLAIMED})`,
@@ -167,7 +167,8 @@ export async function listPage(
 		        e.id AS edition_id, e.work_id, e.isbn13, e.title AS edition_title, e.publisher,
 		        e.published_year, e.language, e.page_count, e.cover_url,
 		        w.title AS work_title, w.authors, w.created_at AS work_created_at, w.note AS work_note,
-		        m.display_name, m.area_label, m.area_lat, m.area_lng, m.lend_limit, m.away_until,
+		        m.display_name, m.area_label, m.area_lat, m.area_lng, m.lend_limit,
+		        ${awayEdge("m.id", "from")} AS away_from, ${awayEdge("m.id", "until")} AS away_until,
 		        ${OWNER_OUT} AS owner_out
 		   ${FROM}
 		  WHERE ${where}
@@ -223,8 +224,13 @@ export function listing(
 	// At their limit, an owner keeps their books listed but cannot take another on.
 	const atLimit =
 		row.lend_limit != null && (row.owner_out ?? 0) >= row.lend_limit;
-	// Away is the same shape: the book is on the shelf, its owner is not here.
-	const away = row.away_until != null && row.away_until > now();
+	// Away takes nothing off the shelf: the book can be asked for, and the
+	// page says which days its owner cannot meet. A period still ahead is
+	// told too, so nobody plans on a day that will not be offered.
+	const awayUntil =
+		row.away_until != null && row.away_until > now() ? row.away_until : null;
+	const awayFrom = awayUntil ? (row.away_from ?? null) : null;
+	const away = awayUntil !== null && (awayFrom ?? 0) <= now();
 	// A set: how many are not asked for or out.
 	const quantity = row.quantity ?? 1;
 	const free = quantity > 1 ? Math.max(0, quantity - (row.claimed ?? 0)) : null;
@@ -237,11 +243,11 @@ export function listing(
 			row.state === "shelved" &&
 			row.lending === "lendable" &&
 			!atLimit &&
-			!away &&
 			free !== 0,
 		ownerAtLimit: atLimit,
 		ownerAway: away,
-		ownerBackOn: away ? (row.away_until ?? null) : null,
+		ownerAwayFrom: awayFrom,
+		ownerBackOn: awayUntil,
 		condition: row.condition,
 		relayAllowed: row.relay_allowed === 1,
 		note: row.note,
@@ -316,6 +322,7 @@ export interface Row {
 	area_lat: number | null;
 	area_lng: number | null;
 	lend_limit?: number | null;
+	away_from?: number | null;
 	away_until?: number | null;
 	owner_out?: number | null;
 }
@@ -351,7 +358,6 @@ export async function listWorks(
 	const available =
 		query.sort === "distance"
 			? `(c.state = 'shelved' AND c.lending = 'lendable'
-			    AND (m.away_until IS NULL OR m.away_until <= unixepoch())
 			    AND (m.lend_limit IS NULL OR m.lend_limit > ${OWNER_OUT})
 			    AND (c.quantity = 1 OR c.quantity > ${CLAIMED}))`
 			: "0";
@@ -434,6 +440,7 @@ export async function listWorks(
 				available: copy.available,
 				ownerAtLimit: copy.ownerAtLimit,
 				ownerAway: copy.ownerAway,
+				ownerAwayFrom: copy.ownerAwayFrom,
 				ownerBackOn: copy.ownerBackOn,
 				giveAway: copy.giveAway,
 				relayAllowed: copy.relayAllowed,

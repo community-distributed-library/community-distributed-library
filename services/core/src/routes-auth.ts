@@ -11,6 +11,7 @@ import {
 	log,
 } from "@cdl/contracts";
 import type { Env } from "./env.ts";
+import { awayEdge, setAway } from "./away.ts";
 import { moderator, viewer, viewerWith } from "./auth.ts";
 import { ulid, now } from "./ids.ts";
 import { offerWaitedFor } from "./waitlist.ts";
@@ -388,7 +389,8 @@ auth.get("/v1/me", async (c) => {
 	const [row, unread] = await Promise.all([
 		c.env.DB.prepare(
 			`SELECT m.email, m.display_name, m.locale, m.area_label, m.area_lat, m.area_lng, m.browse_prefs,
-		        m.lend_limit, m.loan_days, m.away_until, m.suggest_shelf, ms.role,
+		        m.lend_limit, m.loan_days, m.suggest_shelf, ms.role,
+		        ${awayEdge("m.id", "from")} AS away_from, ${awayEdge("m.id", "until")} AS away_until,
 		        co.name AS community_name, co.loan_days AS community_loan_days, co.centre_lat, co.centre_lng, co.radius_m, co.compact,
 		        (SELECT count(*) FROM loans l WHERE l.lender_id = m.id AND l.status = 'requested')
 		        + (SELECT count(*) FROM handoffs h JOIN loans l2 ON l2.id = h.loan_id
@@ -447,6 +449,7 @@ auth.get("/v1/me", async (c) => {
 				lend_limit: number | null;
 				suggest_shelf: number;
 				loan_days: number | null;
+				away_from: number | null;
 				away_until: number | null;
 				browse_prefs: string | null;
 				attention: number;
@@ -486,8 +489,9 @@ auth.get("/v1/me", async (c) => {
 		lendLimit: row.lend_limit,
 		suggestShelf: row.suggest_shelf === 1,
 		loanDays: row.loan_days,
-		// Yesterday's holiday is over; only a date still ahead counts.
-		awayUntil: row.away_until && row.away_until > now() ? row.away_until : null,
+		// Yesterday's holiday is over; only a period still running or ahead.
+		awayFrom: row.away_until ? row.away_from : null,
+		awayUntil: row.away_until,
 		moderation: row.moderation,
 		browsePrefs: row.browse_prefs,
 		assistantConnected: row.assistant_connected === 1,
@@ -517,6 +521,7 @@ auth.patch("/v1/me", async (c) => {
 		lendLimit,
 		loanDays,
 		awayUntil,
+		awayFrom,
 		browsePrefs,
 		suggestShelf,
 		firstStepsClosed,
@@ -535,6 +540,17 @@ auth.patch("/v1/me", async (c) => {
 			return json(c, problem(403, "Sessions only"));
 		if (!member.scopes.includes("shelf:write")) return denied(c, true);
 	}
+
+	// Away from now unless a day is given; a period ends after it starts.
+	const period =
+		awayUntil == null
+			? null
+			: { from: Math.max(awayFrom ?? now(), 0), until: awayUntil };
+	if (period && period.until <= Math.max(period.from, now()))
+		return json(
+			c,
+			problem(422, "Invalid away period", "It ends before it starts"),
+		);
 
 	// A name without a point: place it near the library, or at its centre.
 	const point =
@@ -572,8 +588,6 @@ auth.patch("/v1/me", async (c) => {
 		   lend_limit = CASE WHEN ? THEN ? ELSE lend_limit END,
 		   -- And null goes back to the library's loan length.
 		   loan_days = CASE WHEN ? THEN ? ELSE loan_days END,
-		   -- Same for coming back early.
-		   away_until = CASE WHEN ? THEN ? ELSE away_until END,
 		   browse_prefs = CASE WHEN ? THEN ? ELSE browse_prefs END,
 		   suggest_shelf = COALESCE(?, suggest_shelf),
 		   -- Closed once and it stays closed: the first time is the one kept.
@@ -592,8 +606,6 @@ auth.patch("/v1/me", async (c) => {
 			lendLimit ?? null,
 			loanDays === undefined ? 0 : 1,
 			loanDays ?? null,
-			awayUntil === undefined ? 0 : 1,
-			awayUntil ?? null,
 			browsePrefs === undefined ? 0 : 1,
 			browsePrefs || null,
 			suggestShelf === undefined ? null : suggestShelf ? 1 : 0,
@@ -601,10 +613,15 @@ auth.patch("/v1/me", async (c) => {
 			member.id,
 		)
 		.run();
-	// Away: nobody can meet them, so holds on their copies are lifted. Back
+	// Away now: nobody can meet them, so holds on their copies are lifted. Back
 	// early: their free copies are offered to whoever waits for them.
 	if (awayUntil !== undefined) {
-		if (awayUntil !== null && awayUntil > now()) {
+		await c.env.DB.batch(setAway(c.env, member.id, period, ulid(), now()));
+		log.info("away.set", {
+			set: period ? 1 : 0,
+			ahead: period && period.from > now() ? 1 : 0,
+		});
+		if (period && period.from <= now()) {
 			await c.env.DB.prepare(
 				`UPDATE waitlist SET offered_copy_id = NULL, offer_expires_at = NULL
 				  WHERE offered_copy_id IN (SELECT id FROM copies WHERE owner_id = ?)`,

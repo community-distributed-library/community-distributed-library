@@ -78,6 +78,7 @@ export const emails = {
 		bookTitle,
 		note,
 		relay,
+		away,
 		things,
 	}: {
 		borrowerName: string;
@@ -86,8 +87,13 @@ export const emails = {
 		note: string | null;
 		/** It is out on loan, and would pass straight from that borrower. */
 		relay: boolean;
+		/** The reader is away today. */
+		away?: boolean | undefined;
 		things: boolean;
 	}): Words => {
+		const later = away
+			? "\n\nYou are away, so no pick-up is offered on your away days. If you accept, you meet after you are back."
+			: "";
 		const said = note ? `\n\n“${note}”` : "";
 		const passing = relay
 			? things
@@ -96,7 +102,7 @@ export const emails = {
 			: "";
 		return {
 			subject: `${borrowerName} would like to borrow ${quoted(bookTitle)}`,
-			lead: `${borrowerName} is asking to borrow ${quoted(bookTitle)}.${said}${passing}`,
+			lead: `${borrowerName} is asking to borrow ${quoted(bookTitle)}.${said}${passing}${later}`,
 			tail: "Accept or decline on your loans page. No explanation needed.",
 		};
 	},

@@ -80,6 +80,13 @@ export default async function HelpPage({
 				<>
 					<p className="muted">
 						{me.role === "member" ? t.helpLede : t.helpLedeModerator}
+						{mine.status === 200 && mine.body.moderatorsBackOn
+							? ` ${t.helpModeratorsAway(
+									dateFormat(locale, { dateStyle: "medium" }).format(
+										mine.body.moderatorsBackOn * 1000,
+									),
+								)}`
+							: null}
 					</p>
 					<form action="/api/help" method="post">
 						{item ? (

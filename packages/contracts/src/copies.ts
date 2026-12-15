@@ -26,9 +26,13 @@ export const CopyListing = z.object({
 	available: z.boolean(),
 	/** The owner has as many books out as they are willing to lend at once. */
 	ownerAtLimit: z.boolean().default(false),
-	/** The owner is away; the book is here, they are not. */
+	/** The owner is away today. The book can be asked for all the same. */
 	ownerAway: z.boolean().default(false),
-	/** The day they are back, when they said one. */
+	/**
+	 * The owner's away period, running or still ahead: from when, and when
+	 * they are back. No handover is offered on its days. Null: none.
+	 */
+	ownerAwayFrom: z.number().int().nullable().default(null),
 	ownerBackOn: z.number().int().nullable().default(null),
 	/** Free to a good home: whoever asks and is agreed keeps it. */
 	giveAway: z.boolean().default(false),
@@ -192,6 +196,7 @@ export const WorkListing = z.object({
 			available: z.boolean(),
 			ownerAtLimit: z.boolean(),
 			ownerAway: z.boolean(),
+			ownerAwayFrom: z.number().int().nullable().default(null),
 			ownerBackOn: z.number().int().nullable(),
 			/** Free to a good home: whoever asks and is agreed keeps it. */
 			giveAway: z.boolean().default(false),

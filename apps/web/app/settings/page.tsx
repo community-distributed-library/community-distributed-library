@@ -167,19 +167,43 @@ export default async function SettingsPage({
 					<h2>{t.profilePrefs}</h2>
 					{/* A holiday, a house move, a bad week: everything stays listed
 					    and nobody can ask for it until the day given. */}
-					<label htmlFor="awayUntil">{t.awayUntil}</label>
-					<input
-						id="awayUntil"
-						name="awayUntil"
-						type="date"
-						dir="ltr"
-						defaultValue={
-							body.awayUntil
-								? new Date(body.awayUntil * 1000).toISOString().slice(0, 10)
-								: ""
-						}
-					/>
-					<p className="muted">{body.awayUntil ? t.awayNowHint : t.awayHint}</p>
+					<fieldset className="away-period">
+						<legend>{t.awayPeriod}</legend>
+						<div>
+							<label htmlFor="awayFrom">{t.awayFrom}</label>
+							{/* Empty means from today: most people set it as they leave. */}
+							<input
+								id="awayFrom"
+								name="awayFrom"
+								type="date"
+								dir="ltr"
+								defaultValue={
+									body.awayFrom && body.awayFrom * 1000 > Date.now()
+										? new Date(body.awayFrom * 1000).toISOString().slice(0, 10)
+										: ""
+								}
+							/>
+						</div>
+						<div>
+							<label htmlFor="awayUntil">{t.awayUntil}</label>
+							<input
+								id="awayUntil"
+								name="awayUntil"
+								type="date"
+								dir="ltr"
+								defaultValue={
+									body.awayUntil
+										? new Date(body.awayUntil * 1000).toISOString().slice(0, 10)
+										: ""
+								}
+							/>
+						</div>
+					</fieldset>
+					<p className="muted">
+						{body.awayUntil && (body.awayFrom ?? 0) * 1000 <= Date.now()
+							? t.awayNowHint
+							: t.awayHint}
+					</p>
 					<label htmlFor="lendLimit">{t.lendLimit}</label>
 					<input
 						id="lendLimit"

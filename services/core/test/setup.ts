@@ -126,6 +126,7 @@ beforeEach(async () => {
 			"DELETE FROM consent_codes",
 			"DELETE FROM access_tokens",
 			"DELETE FROM availability",
+			"DELETE FROM away_periods",
 			"DELETE FROM sessions",
 			"DELETE FROM magic_links",
 			// A member who joined during a test points at the invite they came on.

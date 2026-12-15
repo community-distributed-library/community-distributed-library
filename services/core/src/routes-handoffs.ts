@@ -13,6 +13,7 @@ import {
 import { dropStaleHandoffs } from "./stale-handoffs.ts";
 import { BACK_WITH_OWNER } from "./sets.ts";
 import type { Env } from "./env.ts";
+import { awayOn, awayPeriods } from "./away.ts";
 import { tell } from "./notify.ts";
 import { viewer, viewerWith } from "./auth.ts";
 import { ulid, now } from "./ids.ts";
@@ -27,6 +28,8 @@ export const handoffs = new Hono<{ Bindings: Env }>();
 
 const PERIODS: Period[] = ["morning", "afternoon", "evening"];
 const HORIZON_DAYS = 14;
+/** How far the picker looks for days when the nearest ones are away days. */
+const AWAY_REACH_DAYS = 120;
 /** Hours into the day (UTC, as slots are drawn) at which each period ends. */
 const PERIOD_ENDS: Record<Period, number> = {
 	morning: 12,
@@ -123,14 +126,26 @@ handoffs.get("/v1/loans/:id/slots", async (c) => {
 			.map((r) => `${r.weekday}:${r.period}`),
 	);
 
+	// A day either of them is away is no day to meet: it is left out, and the
+	// two weeks run on past it, to the next days the two can choose from.
+	const periods = await awayPeriods(c.env, [member.id, other]);
+	const both = [
+		...(periods.get(member.id) ?? []),
+		...(periods.get(other) ?? []),
+	];
 	const options: SlotOption[] = [];
 	// Every day of the window, free or not: the picker draws them all.
 	const days: string[] = [];
 	const start = new Date();
-	for (let offset = 1; offset <= HORIZON_DAYS; offset += 1) {
+	for (
+		let offset = 1;
+		days.length < HORIZON_DAYS && offset <= AWAY_REACH_DAYS;
+		offset += 1
+	) {
 		const date = new Date(start.getTime() + offset * 86_400_000);
 		const day = date.toISOString().slice(0, 10);
 		const weekday = date.getUTCDay();
+		if (awayOn(both, day)) continue;
 		days.push(day);
 		for (const period of PERIODS) {
 			const key = `${weekday}:${period}`;
@@ -153,6 +168,16 @@ handoffs.get("/v1/loans/:id/slots", async (c) => {
 		myGridEmpty: mine.size === 0,
 		theirGridEmpty: theirs.size === 0,
 		placeMissing: (await meetingPlace(c.env, hostId)).place === null,
+		// Only what the picker skipped: a period past the last day is no news.
+		away: [member.id, other].flatMap((id) =>
+			(periods.get(id) ?? [])
+				.filter(
+					(period) =>
+						period.from <
+						Date.parse(`${days.at(-1) ?? "1970-01-01"}T00:00:00Z`) / 1000,
+				)
+				.map((period) => ({ ...period, mine: id === member.id })),
+		),
 	});
 });
 
@@ -179,6 +204,19 @@ handoffs.post("/v1/loans/:id/handoff/propose", async (c) => {
 	const parsed = ProposeHandoff.safeParse(await c.req.json().catch(() => null));
 	if (!parsed.success) return json(c, problem(422, "Invalid slot"));
 	const { day, period } = parsed.data;
+
+	// Not on a day either of them is away, whoever asks and however: the
+	// picker does not offer it, and an assistant may not book it.
+	const partner =
+		member.id === loan.borrowerId
+			? (direction === "out" ? loan.giver : loan.lender).id
+			: loan.borrowerId;
+	const absences = await awayPeriods(c.env, [member.id, partner]);
+	if ([member.id, partner].some((id) => awayOn(absences.get(id) ?? [], day)))
+		return json(
+			c,
+			problem(409, "Away", "One of you is away that day; choose a later one"),
+		);
 
 	const existing = await c.env.DB.prepare(
 		"SELECT status FROM handoffs WHERE loan_id = ? AND direction = ? AND status IN ('proposed', 'agreed')",

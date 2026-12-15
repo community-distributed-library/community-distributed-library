@@ -20,6 +20,12 @@ export async function POST(request: Request): Promise<Response> {
 	const awayUntil = /^\d{4}-\d{2}-\d{2}$/.test(awayRaw)
 		? Math.floor(Date.parse(`${awayRaw}T00:00:00Z`) / 1000)
 		: null;
+	// From a day given, or from now: an empty field, or a day already here.
+	const fromRaw = String(form.get("awayFrom") ?? "").trim();
+	const fromDay = /^\d{4}-\d{2}-\d{2}$/.test(fromRaw)
+		? Math.floor(Date.parse(`${fromRaw}T00:00:00Z`) / 1000)
+		: null;
+	const awayFrom = fromDay && fromDay > Date.now() / 1000 ? fromDay : null;
 
 	// The area is required: distance is what makes the storefront useful. A
 	// point if the map or the device gave one; a name alone, core places.
@@ -45,6 +51,8 @@ export async function POST(request: Request): Promise<Response> {
 			loanDays: Number.isFinite(loanDays) && loanDays ? loanDays : null,
 			// An empty field is a member who is back.
 			awayUntil: awayUntil && awayUntil > Date.now() / 1000 ? awayUntil : null,
+			// A period that ends before it starts is no period: from now, then.
+			...(awayFrom && awayUntil && awayFrom < awayUntil ? { awayFrom } : {}),
 			...(label ? { area: { label, ...point } } : {}),
 			// A box left unticked sends nothing: the marker says it was there.
 			...(form.has("suggestShelfShown")

@@ -4946,3 +4946,48 @@ html[data-library="things"] .book-cover img {
 .help-mine h2 {
 	margin-block-end: 0;
 }
+
+/* Away from a day until a day: one line, the two dates side by side. */
+.away-period {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 0.5rem;
+	border: 0;
+	padding: 0;
+	margin: 0;
+	min-inline-size: 0;
+}
+
+.away-period legend {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+}
+
+.away-period > div {
+	min-inline-size: 0;
+}
+
+.away-period input {
+	inline-size: 100%;
+	min-inline-size: 0;
+}
+
+/* Days with nothing to pick: one dashed line, a small word in the middle. */
+.slot-gap {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	margin: 0.15rem 0;
+	font-size: 0.75rem;
+	color: var(--muted);
+}
+
+.slot-gap::before,
+.slot-gap::after {
+	content: "";
+	flex: 1;
+	border-block-start: 1px dashed var(--line-strong);
+}

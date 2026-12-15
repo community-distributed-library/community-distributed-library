@@ -87,6 +87,7 @@ export default async function LoanThreadPage({
 					myGridEmpty: false,
 					theirGridEmpty: true,
 					placeMissing: false,
+					away: [],
 				};
 	if (thread.status === 401) signedOut(thread.status);
 	if (thread.status !== 200) return <Empty title={t.noSuchLoan} />;
@@ -453,6 +454,11 @@ export default async function LoanThreadPage({
 					myGridEmpty={slots.myGridEmpty}
 					placeMissing={slots.placeMissing}
 					theirGridEmpty={slots.theirGridEmpty}
+					away={slots.away.map((period) => ({
+						from: period.from,
+						until: period.until,
+						label: period.mine ? t.slotAwayMine : t.slotAwayTheirs(other),
+					}))}
 					t={t}
 					locale={locale}
 					flash={error === "code" ? "code" : undefined}

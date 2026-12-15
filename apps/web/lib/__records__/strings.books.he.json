@@ -181,7 +181,7 @@
 	"authorsPlaceholder": "למשל: עמוס עוז (כמה מחברים? הפרידו בפסיק)",
 	"availability": {
 		"[{\"state\":\"shelved\",\"lending\":\"lendable\",\"relayAllowed\":false,\"ownerAway\":true}]": "בחופשה",
-		"[{\"state\":\"shelved\",\"lending\":\"lendable\",\"relayAllowed\":false,\"ownerAway\":true,\"ownerBackOn\":1767268800}]": "בחופשה · חוזרים ב־1 בינו׳",
+		"[{\"state\":\"shelved\",\"lending\":\"lendable\",\"relayAllowed\":false,\"ownerAway\":true,\"ownerBackOn\":1767268800}]": "הבעלים בחופשה · חוזרים ב־1 בינו׳",
 		"[{\"state\":\"shelved\",\"lending\":\"lendable\",\"relayAllowed\":false,\"ownerAtLimit\":true}]": "הבעלים בשיא ההשאלות",
 		"[{\"state\":\"shelved\",\"lending\":\"lendable\",\"relayAllowed\":false,\"quantity\":3,\"free\":0}]": "כולם בחוץ",
 		"[{\"state\":\"shelved\",\"lending\":\"lendable\",\"relayAllowed\":false,\"quantity\":3,\"free\":2}]": "2 מתוך 3 פנויים",
@@ -194,12 +194,16 @@
 		"[{\"state\":\"on_loan\",\"lending\":\"lendable\",\"relayAllowed\":false}]": "מושאל",
 		"[{\"state\":\"in_transit\",\"lending\":\"lendable\",\"relayAllowed\":false}]": "בדרך",
 		"[{\"state\":\"nonsense\",\"lending\":\"lendable\",\"relayAllowed\":false}]": "nonsense",
-		"[{\"state\":\"on_loan\",\"lending\":\"lendable\",\"relayAllowed\":false,\"ownerAway\":true,\"ownerAtLimit\":true}]": "מושאל"
+		"[{\"state\":\"on_loan\",\"lending\":\"lendable\",\"relayAllowed\":false,\"ownerAway\":true,\"ownerAtLimit\":true}]": "מושאל",
+		"[{\"state\":\"shelved\",\"lending\":\"lendable\",\"relayAllowed\":false,\"ownerAwayFrom\":1800000000,\"ownerBackOn\":1801000000}]": "הבעלים בחופשה 15 בינו׳ עד 26 בינו׳"
 	},
 	"availabilityAllOut": "כולם בחוץ",
 	"availabilityAway": "בחופשה",
+	"availabilityAwayAhead": {
+		"[\"20 Dec\",\"3 Jan\"]": "הבעלים בחופשה 20 Dec עד 3 Jan"
+	},
 	"availabilityAwayBack": {
-		"[\"3 Jan\"]": "בחופשה · חוזרים ב־3 Jan"
+		"[\"3 Jan\"]": "הבעלים בחופשה · חוזרים ב־3 Jan"
 	},
 	"availabilityFree": "זמין",
 	"availabilityFreeOf": {
@@ -219,12 +223,14 @@
 	"availabilitySet": "זמנים",
 	"availabilityTitle": "מתי אפשר להיפגש",
 	"awayBadge": "הבעלים בחופשה",
-	"awayHint": "נוסעים? כתבו את היום שבו אתם חוזרים. הספרים נשארים בקטלוג, מסומנים כלא זמינים, ואי אפשר לבקש אותם עד אז.",
-	"awayNowHint": "אתם בחופשה. אי אפשר לבקש את הספרים שלכם עד התאריך שלמעלה; מחקו את התאריך כדי לחזור מוקדם יותר.",
+	"awayFrom": "בחופשה מ־",
+	"awayHint": "נוסעים? כתבו את הימים. הספרים נשארים בקטלוג ואפשר לבקש אותם. בימי החופשה לא מוצעים מועדי מסירה או החזרה.",
+	"awayNowHint": "אתם בחופשה. עדיין אפשר לבקש את הספרים שלכם; תיפגשו אחרי שתחזרו. מחקו את התאריכים כדי לחזור מוקדם יותר.",
+	"awayPeriod": "חופשה",
 	"awayShelf": {
-		"[\"3 Jan\"]": "אתם בחופשה עד 3 Jan. אי אפשר לבקש את הספרים שלכם עד אז."
+		"[\"3 Jan\"]": "אתם בחופשה עד 3 Jan. עדיין אפשר לבקש את הספרים שלכם; תיפגשו אחרי שתחזרו."
 	},
-	"awayUntil": "בחופשה עד",
+	"awayUntil": "עד",
 	"backOnShelfOn": {
 		"[\"3 Jan\"]": "חוזר למדף הספרייה ב־3 Jan"
 	},
@@ -593,6 +599,9 @@
 	"helpLedeModerator": "ההודעה מגיעה לשאר המודרטורים.",
 	"helpMenu": "צריכים עזרה?",
 	"helpMine": "ההודעות שלכם למודרטורים",
+	"helpModeratorsAway": {
+		"[\"3 Jan\"]": "המודרטורים בחופשה עד 3 Jan. הם יענו אחרי כן."
+	},
 	"helpProjectSite": "אתר הפרויקט",
 	"helpReadAnswer": "קריאה ומענה",
 	"helpSent": "נשלח. המודרטורים יענו כאן.",
@@ -1428,6 +1437,15 @@
 		"[\"3 Jan\"]": "היום בלבד · 3 Jan"
 	},
 	"skipToContent": "דלגו לתוכן",
+	"slotAwayMine": "אתם בחופשה",
+	"slotAwayTheirs": {
+		"[\"Dana\"]": "Dana בחופשה"
+	},
+	"slotGapDays": {
+		"[\"Fri 18\",null]": "Fri 18",
+		"[\"Fri 18\",\"Sun 20\"]": "Fri 18 עד Sun 20"
+	},
+	"slotNoTimes": "אין מועדים",
 	"slotPending": "הוצע, ממתין לתשובה",
 	"sortBy": "סדר",
 	"sortDistance": "הקרובים",

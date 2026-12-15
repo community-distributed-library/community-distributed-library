@@ -46,7 +46,7 @@ export function memberTools(type: LibraryType): Tool[] {
 	return [
 		tool(
 			"my_profile",
-			"Who I am in the library: name, area, community, role.",
+			"Who I am in the library: name, area, community, role, and my away period if I set one (awayFrom, awayUntil, in unix seconds).",
 			{},
 			(_, { call }) => call("/v1/me"),
 		),
@@ -188,6 +188,46 @@ export function memberTools(type: LibraryType): Tool[] {
 			"Invites I have out, who has joined on them, and when they expire.",
 			{},
 			(_, { call }) => call("/v1/me/invites"),
+		),
+
+		tool(
+			"set_away",
+			say(
+				"Say I am away, from a day until a day. My books stay listed and can be asked for; no pick-up or return is offered on my away days, so a borrower meets me after I am back. Leave out `from` to be away from today. One period at a time: a new one replaces the old.",
+				"Say I am away, from a day until a day. My things stay listed and can be asked for; no pick-up or return is offered on my away days, so a borrower meets me after I am back. Leave out `from` to be away from today. One period at a time: a new one replaces the old.",
+			),
+			{
+				from: z
+					.string()
+					.regex(/^\d{4}-\d{2}-\d{2}$/)
+					.optional()
+					.describe("First day away, YYYY-MM-DD. Omit for today."),
+				until: z
+					.string()
+					.regex(/^\d{4}-\d{2}-\d{2}$/)
+					.describe("The day I am back, YYYY-MM-DD."),
+			},
+			({ from, until }, { call }) => {
+				const at = (day: string) =>
+					Math.floor(Date.parse(`${day}T00:00:00Z`) / 1000);
+				const start = from ? at(from) : null;
+				return call("/v1/me", {
+					method: "PATCH",
+					body: {
+						awayUntil: at(until),
+						// A day already here is today: away from now.
+						...(start && start > Date.now() / 1000 ? { awayFrom: start } : {}),
+					},
+				});
+			},
+		),
+
+		tool(
+			"clear_away",
+			"I am back, or not going after all: remove my away period.",
+			{},
+			(_, { call }) =>
+				call("/v1/me", { method: "PATCH", body: { awayUntil: null } }),
 		),
 
 		tool(

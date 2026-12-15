@@ -77,9 +77,11 @@ export const Me = z.object({
 	 */
 	loanDays: z.number().int().positive().nullable().default(null),
 	/**
-	 * Away until this day, in unix seconds; null means here. Books stay listed
-	 * and stay unrequestable until then.
+	 * The away period that is running or comes next, in unix seconds; both
+	 * null means none. Their things stay listed and can be asked for; the
+	 * period's days are not offered for a handover.
 	 */
+	awayFrom: z.number().int().nullable().default(null),
 	awayUntil: z.number().int().nullable().default(null),
 	/**
 	 * Whether a borrower meeting them is shown what else is on their shelf.
@@ -123,10 +125,15 @@ export const UpdateMe = z.object({
 	/** Days a loan of their books lasts. Null goes back to the library's. */
 	loanDays: z.number().int().positive().max(90).nullable().optional(),
 	/**
-	 * Go away until this day, or come back early with null. A day far enough
-	 * ahead to be a holiday and near enough to be one: a year at most.
+	 * Go away until this moment (unix seconds), or come back early with null.
+	 * Their things stay listed and can be asked for; the days of the period
+	 * are not offered for a handover.
 	 */
 	awayUntil: z.number().int().positive().nullable().optional(),
+	/**
+	 * Away from this moment, sent with awayUntil. Left out, or null: from now.
+	 */
+	awayFrom: z.number().int().positive().nullable().optional(),
 	/** The shelves' filters and order to keep; null forgets them. Site only. */
 	browsePrefs: z.string().max(500).nullable().optional(),
 	/**

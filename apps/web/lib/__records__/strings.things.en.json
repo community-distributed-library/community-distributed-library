@@ -181,7 +181,7 @@
 	"authorsPlaceholder": "e.g. Amos Oz (several? separate with commas)",
 	"availability": {
 		"[{\"state\":\"shelved\",\"lending\":\"lendable\",\"relayAllowed\":false,\"ownerAway\":true}]": "away",
-		"[{\"state\":\"shelved\",\"lending\":\"lendable\",\"relayAllowed\":false,\"ownerAway\":true,\"ownerBackOn\":1767268800}]": "away · back Jan 1",
+		"[{\"state\":\"shelved\",\"lending\":\"lendable\",\"relayAllowed\":false,\"ownerAway\":true,\"ownerBackOn\":1767268800}]": "owner away · back Jan 1",
 		"[{\"state\":\"shelved\",\"lending\":\"lendable\",\"relayAllowed\":false,\"ownerAtLimit\":true}]": "owner is fully lent out",
 		"[{\"state\":\"shelved\",\"lending\":\"lendable\",\"relayAllowed\":false,\"quantity\":3,\"free\":0}]": "all out",
 		"[{\"state\":\"shelved\",\"lending\":\"lendable\",\"relayAllowed\":false,\"quantity\":3,\"free\":2}]": "2 of 3 free",
@@ -194,12 +194,16 @@
 		"[{\"state\":\"on_loan\",\"lending\":\"lendable\",\"relayAllowed\":false}]": "on loan",
 		"[{\"state\":\"in_transit\",\"lending\":\"lendable\",\"relayAllowed\":false}]": "in transit",
 		"[{\"state\":\"nonsense\",\"lending\":\"lendable\",\"relayAllowed\":false}]": "nonsense",
-		"[{\"state\":\"on_loan\",\"lending\":\"lendable\",\"relayAllowed\":false,\"ownerAway\":true,\"ownerAtLimit\":true}]": "on loan"
+		"[{\"state\":\"on_loan\",\"lending\":\"lendable\",\"relayAllowed\":false,\"ownerAway\":true,\"ownerAtLimit\":true}]": "on loan",
+		"[{\"state\":\"shelved\",\"lending\":\"lendable\",\"relayAllowed\":false,\"ownerAwayFrom\":1800000000,\"ownerBackOn\":1801000000}]": "owner away Jan 15 to Jan 26"
 	},
 	"availabilityAllOut": "all out",
 	"availabilityAway": "away",
+	"availabilityAwayAhead": {
+		"[\"20 Dec\",\"3 Jan\"]": "owner away 20 Dec to 3 Jan"
+	},
 	"availabilityAwayBack": {
-		"[\"3 Jan\"]": "away · back 3 Jan"
+		"[\"3 Jan\"]": "owner away · back 3 Jan"
 	},
 	"availabilityFree": "available",
 	"availabilityFreeOf": {
@@ -219,12 +223,14 @@
 	"availabilitySet": "Times",
 	"availabilityTitle": "When you can meet",
 	"awayBadge": "owner away",
-	"awayHint": "Going away? Give the day you are back. Your things stay listed, marked as away, and nobody can ask for them until then.",
-	"awayNowHint": "You are away. Your things cannot be asked for until the day above; clear the date to come back sooner.",
+	"awayFrom": "Away from",
+	"awayHint": "Going away? Give the days. Your things stay listed and can be asked for. No pick-up or return is offered on your away days.",
+	"awayNowHint": "You are away. Your things can still be asked for; you meet after you are back. Clear the dates to come back sooner.",
+	"awayPeriod": "Away",
 	"awayShelf": {
-		"[\"3 Jan\"]": "You are away until 3 Jan. Nobody can ask for your things until then."
+		"[\"3 Jan\"]": "You are away until 3 Jan. Your things can still be asked for; you meet after you are back."
 	},
-	"awayUntil": "Away until",
+	"awayUntil": "until",
 	"backOnShelfOn": {
 		"[\"3 Jan\"]": "Back on the library shelf on 3 Jan"
 	},
@@ -593,6 +599,9 @@
 	"helpLedeModerator": "This goes to the other moderators.",
 	"helpMenu": "Need help?",
 	"helpMine": "Your messages to the moderators",
+	"helpModeratorsAway": {
+		"[\"3 Jan\"]": "The moderators are away until 3 Jan. They will answer after that."
+	},
 	"helpProjectSite": "The project's site",
 	"helpReadAnswer": "Read and answer",
 	"helpSent": "Sent. The moderators will answer here.",
@@ -1428,6 +1437,15 @@
 		"[\"3 Jan\"]": "Today only · 3 Jan"
 	},
 	"skipToContent": "Skip to the page",
+	"slotAwayMine": "you are away",
+	"slotAwayTheirs": {
+		"[\"Dana\"]": "Dana away"
+	},
+	"slotGapDays": {
+		"[\"Fri 18\",null]": "Fri 18",
+		"[\"Fri 18\",\"Sun 20\"]": "Fri 18 to Sun 20"
+	},
+	"slotNoTimes": "no times",
 	"slotPending": "proposed, awaiting an answer",
 	"sortBy": "Sort",
 	"sortDistance": "Nearest",

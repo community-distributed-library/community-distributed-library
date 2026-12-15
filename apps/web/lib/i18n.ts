@@ -115,6 +115,7 @@ function helpers(locale: Locale, w: Web) {
 		relayAllowed: boolean;
 		ownerAtLimit?: boolean;
 		ownerAway?: boolean;
+		ownerAwayFrom?: number | null;
 		ownerBackOn?: number | null;
 		quantity?: number;
 		free?: number | null;
@@ -127,6 +128,24 @@ function helpers(locale: Locale, w: Web) {
 				month: "short",
 			}).format(copy.ownerBackOn * 1000);
 			return w.availabilityAwayBack(back);
+		}
+		// Away later: said now, so nobody plans a pick-up on a day not offered.
+		if (
+			copy.ownerBackOn &&
+			copy.ownerAwayFrom &&
+			copy.state === "shelved" &&
+			copy.lending === "lendable" &&
+			!copy.ownerAtLimit &&
+			copy.free !== 0
+		) {
+			const day = dateFormat(w.dateTags.awayBack, {
+				day: "numeric",
+				month: "short",
+			});
+			return w.availabilityAwayAhead(
+				day.format(copy.ownerAwayFrom * 1000),
+				day.format(copy.ownerBackOn * 1000),
+			);
 		}
 		// The owner has as many out as they lend at once: listed, not lendable today.
 		if (copy.ownerAtLimit && copy.state === "shelved") {

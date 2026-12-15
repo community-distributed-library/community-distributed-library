@@ -63,6 +63,8 @@ export const LoanRequestMessage = z.object({
 	note: z.string().nullable(),
 	/** The copy is out; this would be a relay from the current holder. */
 	relay: z.boolean().default(false),
+	/** The owner is away today: the pick-up waits for them to be back. */
+	away: z.boolean().optional(),
 });
 
 /** The lender answered. */

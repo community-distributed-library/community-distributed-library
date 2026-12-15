@@ -25,7 +25,7 @@ privacy.post("/v1/admin/members/:id/export", async (c) => {
 	const member = await db
 		.prepare(
 			`SELECT m.id, m.email, m.display_name, m.locale, m.area_label, m.area_lat, m.area_lng,
-			        m.meeting_place, m.meeting_note, m.lend_limit, m.loan_days, m.away_until, m.browse_prefs, m.created_at,
+			        m.meeting_place, m.meeting_note, m.lend_limit, m.loan_days, m.browse_prefs, m.created_at,
 			        m.invited_by, m.invited_via, m.last_seen_at,
 			        ms.role, ms.status, ms.joined_at
 			   FROM members m JOIN memberships ms ON ms.member_id = m.id AND ms.community_id = ?
@@ -65,6 +65,7 @@ privacy.post("/v1/admin/members/:id/export", async (c) => {
 		invitedAt,
 		waiting,
 		notices,
+		awayPeriods,
 	] = await Promise.all([
 		all(
 			`SELECT c.id, e.title, c.condition, c.lending, c.state, c.note, c.created_at
@@ -153,6 +154,10 @@ privacy.post("/v1/admin/members/:id/export", async (c) => {
 			"SELECT kind, detail, title, url, created_at FROM notices WHERE member_id = ? ORDER BY seq",
 			id,
 		),
+		all(
+			"SELECT from_day, until_day, created_at FROM away_periods WHERE member_id = ? ORDER BY from_day",
+			id,
+		),
 	]);
 
 	return c.json({
@@ -180,6 +185,7 @@ privacy.post("/v1/admin/members/:id/export", async (c) => {
 		invitationsReceived: invitedAt,
 		emailsWaiting: waiting,
 		notices,
+		awayPeriods,
 	});
 });
 
@@ -281,6 +287,7 @@ privacy.post("/v1/admin/members/:id/erase", async (c) => {
 			.bind(id),
 		db.prepare("DELETE FROM pending_emails WHERE member_id = ?").bind(id),
 		db.prepare("DELETE FROM notices WHERE member_id = ?").bind(id),
+		db.prepare("DELETE FROM away_periods WHERE member_id = ?").bind(id),
 		db.prepare("DELETE FROM loan_reads WHERE member_id = ?").bind(id),
 		db
 			.prepare(

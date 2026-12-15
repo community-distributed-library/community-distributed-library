@@ -56,7 +56,7 @@ export default async function ShelfPage({
 			{removed ? <Callout>{t.removed}</Callout> : null}
 			{added ? <Callout>{t.addedCopy(added)}</Callout> : null}
 			{/* Away, so none of this can be asked for; say so where the books are. */}
-			{me.awayUntil ? (
+			{me.awayUntil && (me.awayFrom ?? 0) * 1000 <= Date.now() ? (
 				<Callout tone="warn">
 					{t.awayShelf(
 						dateFormat(locale, { dateStyle: "medium" }).format(

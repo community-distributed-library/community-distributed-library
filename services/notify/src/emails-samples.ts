@@ -420,6 +420,13 @@ Object.assign(samples, {
 		borrowerName: "Sam",
 		note: null,
 	},
+	"loan_request, owner away": {
+		...base,
+		kind: "loan_request",
+		borrowerName: "Sam",
+		note: null,
+		away: true,
+	},
 	"waitlist_offer, no type": {
 		...base,
 		kind: "waitlist_offer",

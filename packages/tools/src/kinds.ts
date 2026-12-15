@@ -27,6 +27,8 @@ export const KINDS: Record<string, { kind: Kind; destructive?: boolean }> = {
 	my_moderator_messages: { kind: "read" },
 
 	set_lend_limit: { kind: "own" },
+	set_away: { kind: "own" },
+	clear_away: { kind: "own" },
 	set_loan_length: { kind: "own" },
 	add_copy: { kind: "own" },
 	set_cover: { kind: "own" },

@@ -45,6 +45,7 @@ by email. Bounds and `can_wait` are proposals until the owner approves them (`ap
 | `invite_join_untold`   | A neighbour joined from a one-person invite; the inviter not told.  | 0        | 15 min | weekly digest    | 1 week                     |
 | `tag_label_missing`    | A tag or tag group has no readable label, or two that disagree.     | 0        | 15 min | weekly digest    | 1 week                     |
 | `reports_unanswered`   | A member wrote to the moderators a week ago; no moderator answered. | 0        | 15 min | weekly digest    | 1 week                     |
+| `handoff_while_away`   | A handover was set for a day one of the two had said they are away. | 0        | 15 min | weekly digest    | 1 week                     |
 | `push_gone`            | Browsers threw away push subscriptions in the last day.             | 0        | 15 min | weekly digest    | info only                  |
 
 The first four are the promises the product exists to keep: a member can sign in, a loan request
@@ -371,6 +372,32 @@ one-tap "they didn't come" files a report for missed handoffs.
   so 0 shows only that the runner works. Core's tests exercise sending, the limit, the refusal for
   a lone moderator, the moderator's page without a loan and the check (`help.test.ts`). Not done:
   a message sent from `/help` on staging and answered, end to end.
+
+### 2026-12-15: away is a period, and it no longer stops a request (contracts, core, web, tools, notify)
+
+- **Change:** a member was away until one day, from the moment they said so, and nobody could ask
+  for their things until then. Now away is a period, from a day (today unless given) until a day,
+  kept in its own table (`away_periods`, migration 0021; one period a member for now, the table
+  takes more). It hides nothing and refuses no request. Its days are left out of the times to
+  meet, for either person of a loan, and the two weeks offered run on past them; core refuses a
+  handover put forward for such a day. An item's page says when its owner is away, also ahead of
+  time. A request to an owner who is away tells them the pick-up waits for their return. Whoever
+  is away today is still not offered a waiting copy, nor sent a neighbour's ask. On the help page,
+  when every moderator is away the member is told when the first is back; an admin never counts
+  as away there. Assistants get `set_away` and `clear_away`.
+- **Expectation:** `handoff_while_away` (warn, 0): handovers put forward or agreed for a day one
+  of the two had already said they are away. Runbook:
+  [handoff-while-away.md](runbooks/handoff-while-away.md).
+- **Outcome events:** `away.set` (info: `set` 0 or 1, `ahead` 0 or 1). No dates, nobody named.
+- **Worst thing it could newly do wrong:** offer no day at all, so a loan cannot be handed over.
+  The picker looks up to 120 days ahead for its fourteen; `loan_no_handoff` already counts an
+  accepted loan with no time set.
+- **Switch:** none but the release. The migration adds a table and copies running periods into
+  it; `members.away_until` stays, unread, so the release before runs on the migrated database
+  (it then sees nobody new as away, which only lets a request through). Apply it before core.
+- **Release:** not released yet. Migration 0021 has been applied to no live database.
+- **First run:** not yet. Core's tests exercise the period, the picker, the refusal and the check
+  (`away.test.ts`).
 
 ## Open decisions
 

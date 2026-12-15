@@ -31,6 +31,13 @@ export const MyReports = z.object({
 	 * Active moderators and admins other than the reader. A moderator with
 	 * none cannot write here: the message would reach only its writer.
 	 */
+	/**
+	 * When every moderator who could answer is away today: the moment the
+	 * first of them is back. Null while one is here, and always while there
+	 * is an admin: an admin's away is about their loans only. The message is
+	 * taken all the same.
+	 */
+	moderatorsBackOn: z.number().int().nullable().default(null),
 	otherModerators: z.number().int().nonnegative(),
 });
 

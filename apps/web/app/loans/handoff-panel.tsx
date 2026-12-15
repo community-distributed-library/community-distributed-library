@@ -20,10 +20,13 @@ export function HandoffPanel({
 	myGridEmpty,
 	placeMissing,
 	theirGridEmpty,
+	away = [],
 	t,
 	locale,
 	flash,
 }: {
+	/** Days left out because somebody is away: from when, and in words. */
+	away?: { from: number; until: number; label: string }[];
 	loan: LoanView;
 	side: "lender" | "borrower";
 	handoff: HandoffView | null;
@@ -181,6 +184,14 @@ export function HandoffPanel({
 				<form action={action} method="post">
 					<input type="hidden" name="action" value="propose" />
 					{myGridEmpty ? <AvailabilityNudge t={t} /> : null}
+					{/* Nothing to pick at all: still say who is away. */}
+					{options.length === 0
+						? away.map((period) => (
+								<p key={period.from} className="slot-gap">
+									<span>{period.label}</span>
+								</p>
+							))
+						: null}
 					<p className="muted">
 						{options.length === 0
 							? t.noSlots
@@ -191,6 +202,7 @@ export function HandoffPanel({
 					{options.length ? (
 						<SlotGrid
 							days={days}
+							away={away}
 							options={options}
 							proposed={handoff?.status === "proposed" ? handoff : null}
 							locale={locale}

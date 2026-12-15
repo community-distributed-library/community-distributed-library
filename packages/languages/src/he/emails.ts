@@ -39,7 +39,10 @@ export const emails: Emails = {
 		tail: `הקישור תקף ל־${expiresInDays} ימים ולשימוש אחד, והוא גם מכניס אתכם. אם ההודעה הגיעה לספאם, סמנו אותה כ"לא ספאם" והוסיפו אותנו לאנשי הקשר. אם לא ציפיתם לה, אפשר להתעלם.`,
 	}),
 
-	loan_request: ({ borrowerName, bookTitle, note, relay, things }) => {
+	loan_request: ({ borrowerName, bookTitle, note, relay, away, things }) => {
+		const later = away
+			? "\n\nאתם בחופשה, ולכן לא מוצעים מועדי מסירה בימי החופשה. אם תאשרו, תיפגשו אחרי שתחזרו."
+			: "";
 		const said = note ? `\n\n“${note}”` : "";
 		const passing = relay
 			? things
@@ -48,7 +51,7 @@ export const emails: Emails = {
 			: "";
 		return {
 			subject: `${borrowerName} רוצה לשאול את ${quoted(bookTitle)}`,
-			lead: `${borrowerName} מבקש/ת לשאול את ${quoted(bookTitle)}.${said}${passing}`,
+			lead: `${borrowerName} מבקש/ת לשאול את ${quoted(bookTitle)}.${said}${passing}${later}`,
 			tail: "אשרו או דחו בעמוד ההשאלות. אין חובה להסביר.",
 		};
 	},

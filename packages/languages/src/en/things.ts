@@ -40,9 +40,9 @@ export const things = {
 	loanDaysMineHint:
 		"How long a loan of one of your things lasts. A thing can still set its own, on its page.",
 	awayHint:
-		"Going away? Give the day you are back. Your things stay listed, marked as away, and nobody can ask for them until then.",
+		"Going away? Give the days. Your things stay listed and can be asked for. No pick-up or return is offered on your away days.",
 	awayNowHint:
-		"You are away. Your things cannot be asked for until the day above; clear the date to come back sooner.",
+		"You are away. Your things can still be asked for; you meet after you are back. Clear the dates to come back sooner.",
 	searchPlaceholder: "What are you looking for?",
 	shelf: "My things",
 	addCopy: "Add a thing",
@@ -154,7 +154,7 @@ export const things = {
 	reportRelayHint: (owner: string) =>
 		`This was passed to you by the previous borrower. A damage report also reaches ${owner}, who owns it and was not at the handover.`,
 	awayShelf: (date: string) =>
-		`You are away until ${date}. Nobody can ask for your things until then.`,
+		`You are away until ${date}. Your things can still be asked for; you meet after you are back.`,
 	offerHeld: (until: string) => `One is held for you until ${until}.`,
 	addedCopy: (title: string) => `“${title}” is listed.`,
 	teaserCounts: (copies: number, waiting: number) =>

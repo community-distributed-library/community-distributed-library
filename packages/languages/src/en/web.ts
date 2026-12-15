@@ -7,6 +7,15 @@ const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
  */
 export const web = {
 	appShort: "Library",
+	awayFrom: "Away from",
+	awayPeriod: "Away",
+	slotAwayTheirs: (name: string) => `${name} away`,
+	slotAwayMine: "you are away",
+	slotNoTimes: "no times",
+	slotGapDays: (from: string, until: string | null) =>
+		until ? `${from} to ${until}` : from,
+	helpModeratorsAway: (until: string) =>
+		`The moderators are away until ${until}. They will answer after that.`,
 	helpStatusNames: {
 		open: "Open",
 		resolved: "Handled",
@@ -206,12 +215,12 @@ export const web = {
 		"How long a loan of one of your books lasts. A book can still set its own, on its page.",
 	loanDaysLibrary: "{n} (the library's default)",
 	loanDaysYours: "{n} (your default)",
-	awayUntil: "Away until",
+	awayUntil: "until",
 	awayBadge: "owner away",
 	awayHint:
-		"Going away? Give the day you are back. Your books stay in the catalogue, marked as away, and nobody can ask for them until then.",
+		"Going away? Give the days. Your books stay in the catalogue and can be asked for. No pick-up or return is offered on your away days.",
 	awayNowHint:
-		"You are away. Your books cannot be asked for until the day above; clear the date to come back sooner.",
+		"You are away. Your books can still be asked for; you meet after you are back. Clear the dates to come back sooner.",
 	search: "Search",
 	searchPlaceholder: "Title or author",
 	shelf: "My shelf",
@@ -1016,7 +1025,9 @@ export const web = {
 		lost: "lost",
 	},
 	availabilityAway: "away",
-	availabilityAwayBack: (back: string) => `away · back ${back}`,
+	availabilityAwayBack: (back: string) => `owner away · back ${back}`,
+	availabilityAwayAhead: (from: string, back: string) =>
+		`owner away ${from} to ${back}`,
 	availabilityOwnerFull: "owner is fully lent out",
 	availabilityAllOut: "all out",
 	availabilityFreeOf: (free: number, quantity: number) =>
@@ -1050,7 +1061,7 @@ export const web = {
 		`This book was passed to you by the previous reader. A damage report also reaches ${owner}, who owns it and was not at the handover.`,
 	contactAsYou: (email: string) => `We will answer at ${email}.`,
 	awayShelf: (date: string) =>
-		`You are away until ${date}. Nobody can ask for your books until then.`,
+		`You are away until ${date}. Your books can still be asked for; you meet after you are back.`,
 	remindersRanLine: (sent: string, escalated: string) =>
 		`Sent ${sent} reminders, escalated ${escalated}.`,
 	coversTakenLine: (taken: string, failed: string) =>

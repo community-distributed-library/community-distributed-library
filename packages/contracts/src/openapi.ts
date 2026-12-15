@@ -869,7 +869,11 @@ export const ROUTES: readonly Route[] = [
 		response: z.object({
 			options: z.array(SlotOption),
 			theirGridEmpty: z.boolean(),
+			away: z.array(
+				z.object({ from: z.number(), until: z.number(), mine: z.boolean() }),
+			),
 		}),
+		note: "A day either of the two is away is left out, and the days run on past it. `away` says whose period was skipped.",
 	},
 	{
 		method: "get",

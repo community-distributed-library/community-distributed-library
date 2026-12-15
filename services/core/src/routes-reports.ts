@@ -20,6 +20,7 @@ import {
 	waitingRelays,
 } from "./sets.ts";
 import type { Env } from "./env.ts";
+import { awayEdge, awayNow } from "./away.ts";
 import { dropStaleHandoffs } from "./stale-handoffs.ts";
 import { tell } from "./notify.ts";
 import { moderator, viewerWith } from "./auth.ts";
@@ -269,6 +270,19 @@ reports.get("/v1/me/reports", async (c) => {
 			.all<ReportRow & { work_id: string | null; work_title: string | null }>(),
 		otherModerators(c.env, member.communityId, member.id),
 	]);
+	// Every moderator who could answer away today: the page says when the
+	// first is back. The message is taken all the same. An admin is never
+	// away for this: away is about their loans, and they read what comes.
+	const here = await c.env.DB.prepare(
+		`SELECT count(*) AS n,
+		        sum(CASE WHEN ms.role = 'moderator' AND ${awayNow("ms.member_id")} THEN 1 ELSE 0 END) AS away,
+		        min(${awayEdge("ms.member_id", "until")}) AS back
+		   FROM memberships ms
+		  WHERE ms.community_id = ? AND ms.role IN ('moderator', 'admin')
+		    AND ms.status = 'active' AND ms.member_id != ?`,
+	)
+		.bind(member.communityId, member.id)
+		.first<{ n: number; away: number | null; back: number | null }>();
 	const page: MyReports = {
 		reports: (await withReplies(c.env, results, member.id)).map(
 			({ row, ...report }) => ({
@@ -278,6 +292,8 @@ reports.get("/v1/me/reports", async (c) => {
 					: null,
 			}),
 		),
+		moderatorsBackOn:
+			here && here.n > 0 && here.away === here.n ? here.back : null,
 		otherModerators: others,
 	};
 	return c.json(page);

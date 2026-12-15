@@ -414,6 +414,11 @@
 		"text": "Sam מבקש/ת לשאול את «The Hobbit».\n\nhttps://our-street.example.org/loans/1\n\nאשרו או דחו בעמוד ההשאלות. אין חובה להסביר.\n",
 		"html": "<!doctype html><html lang=\"he\" dir=\"rtl\"><body style=\"font-family:system-ui,sans-serif;line-height:1.5\">\n<p>Sam מבקש/ת לשאול את «The Hobbit».</p>\n<p><a href=\"https://our-street.example.org/loans/1\">https://our-street.example.org/loans/1</a></p>\n<p style=\"color:#555\">אשרו או דחו בעמוד ההשאלות. אין חובה להסביר.</p>\n</body></html>"
 	},
+	"loan_request, owner away": {
+		"subject": "Sam רוצה לשאול את «The Hobbit»",
+		"text": "Sam מבקש/ת לשאול את «The Hobbit».\n\nאתם בחופשה, ולכן לא מוצעים מועדי מסירה בימי החופשה. אם תאשרו, תיפגשו אחרי שתחזרו.\n\nhttps://our-street.example.org/loans/1\n\nאשרו או דחו בעמוד ההשאלות. אין חובה להסביר.\n",
+		"html": "<!doctype html><html lang=\"he\" dir=\"rtl\"><body style=\"font-family:system-ui,sans-serif;line-height:1.5\">\n<p>Sam מבקש/ת לשאול את «The Hobbit».<br><br>אתם בחופשה, ולכן לא מוצעים מועדי מסירה בימי החופשה. אם תאשרו, תיפגשו אחרי שתחזרו.</p>\n<p><a href=\"https://our-street.example.org/loans/1\">https://our-street.example.org/loans/1</a></p>\n<p style=\"color:#555\">אשרו או דחו בעמוד ההשאלות. אין חובה להסביר.</p>\n</body></html>"
+	},
 	"loan_request, things": {
 		"subject": "Sam רוצה לשאול את «Ladder»",
 		"text": "Sam מבקש/ת לשאול את «Ladder».\n\nhttps://our-street.example.org/loans/1\n\nאשרו או דחו בעמוד ההשאלות. אין חובה להסביר.\n",
