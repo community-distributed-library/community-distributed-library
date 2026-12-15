@@ -152,11 +152,11 @@ describe("the tour of a library that reads in another language", () => {
 
 	it("has a card on the front page, beside the other stories", () => {
 		const front = readFileSync(`${here}dist/index.html`, "utf8");
-		const [how] =
-			front.match(/<section class="how" id="how">[\s\S]*?<\/section>/) ?? [];
-		const cards = how.match(/<div class="tour-card">/g) ?? [];
+		const [inside] =
+			front.match(/<section class="look" id="look">[\s\S]*?<\/section>/) ?? [];
+		const cards = inside.match(/<div class="tour-card">/g) ?? [];
 		assert.equal(cards.length, STORIES.length, "a card for each story");
-		assert.match(how, /<a class="button[^"]*" href="\/tour\/languages"/);
+		assert.match(inside, /<a class="button[^"]*" href="\/tour\/languages"/);
 	});
 
 	it("has a picture to share that exists", () => {

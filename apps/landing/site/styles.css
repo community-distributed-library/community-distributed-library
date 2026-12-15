@@ -1837,7 +1837,7 @@ main > section.tour {
 	justify-content: center;
 }
 
-/* The front page's way into the stories, after the steps of a loan: four
+/* The front page's way into the stories, after its look inside: four
    small cards, two to a row, each a panel from its story and one line of it. */
 .tour-cards {
 	display: grid;

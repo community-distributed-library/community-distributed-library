@@ -148,9 +148,12 @@ describe("the page of stories", () => {
 	});
 
 	it("is offered by the front page under its four story cards", () => {
-		const how = section(readFileSync(`${here}dist/index.html`, "utf8"), "how");
+		const inside = section(
+			readFileSync(`${here}dist/index.html`, "utf8"),
+			"look",
+		);
 		const [, cards, after] =
-			how.match(/<div class="tour-cards">([\s\S]*)<\/div>\s*(<p[\s\S]*)$/) ??
+			inside.match(/<div class="tour-cards">([\s\S]*)<\/div>\s*(<p[\s\S]*)$/) ??
 			[];
 		assert.equal(cards?.match(/<div class="tour-card">/g)?.length, 4);
 		assert.match(after ?? "", /<a[^>]*href="\/tour"/);
@@ -166,7 +169,7 @@ describe("the page of stories", () => {
 		);
 		assert.equal(
 			cards(read("open-a-library.html"), "faq"),
-			cards(read("index.html"), "how"),
+			cards(read("index.html"), "look"),
 		);
 		assert.match(fit, /<p class="tour-more">\s*<a href="\/tour">/);
 	});

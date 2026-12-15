@@ -124,14 +124,11 @@ describe("the tour of a library of things", () => {
 
 	it("is where the front page sends a visitor who wants to see things lent", () => {
 		const front = readFileSync(`${here}dist/index.html`, "utf8");
-		const [look] =
+		const [inside] =
 			front.match(/<section class="look" id="look">[\s\S]*?<\/section>/) ?? [];
-		assert.match(look, /<a[^>]*href="\/tour\/things"/);
-		const [how] =
-			front.match(/<section class="how" id="how">[\s\S]*?<\/section>/) ?? [];
-		const cards = how.match(/<div class="tour-card">/g) ?? [];
+		const cards = inside.match(/<div class="tour-card">/g) ?? [];
 		assert.equal(cards.length, 4, "a card for each story");
-		assert.match(how, /<a class="button[^"]*" href="\/tour\/things"/);
+		assert.match(inside, /<a class="button[^"]*" href="\/tour\/things"/);
 	});
 
 	it("has a picture to share that exists", () => {

@@ -126,16 +126,29 @@ describe("the story of one book", () => {
 		assert.match(actions, /<a class="button quiet" href="\/tour\/books"/);
 	});
 
-	it("follows the front page's steps of a loan, with a drawing from the story", () => {
+	it("follows the front page's look inside, with a drawing from the story", () => {
 		const front = readFileSync(`${here}dist/index.html`, "utf8");
+		const [inside] =
+			front.match(/<section class="look" id="look">[\s\S]*?<\/section>/) ?? [];
 		const [how] =
 			front.match(/<section class="how" id="how">[\s\S]*?<\/section>/) ?? [];
-		const [card] = how.match(/<div class="tour-card">[\s\S]*$/) ?? [];
-		assert.ok(card, "no card after the steps");
-		assert.ok(how.indexOf("</ol>") < how.indexOf('class="tour-cards"'));
+		assert.doesNotMatch(how, /class="tour-card/, "the steps stand alone");
+		const [card] = inside.match(/<div class="tour-card">[\s\S]*$/) ?? [];
+		assert.ok(card, "no card after the look inside");
 		assert.ok(
-			how.indexOf('class="tour-cards"') < how.indexOf('class="tour-card"'),
+			inside.lastIndexOf('class="look-intro') <
+				inside.indexOf('class="tour-cards"'),
+			"the cards close the section",
+		);
+		assert.ok(
+			inside.indexOf('class="tour-cards"') <
+				inside.indexOf('class="tour-card"'),
 			"the cards are side by side, in one group",
+		);
+		assert.equal(
+			inside.match(/href="\/tour\/books"/g)?.length,
+			1,
+			"each story is offered once, by its card",
 		);
 		assert.match(card, /src="\/images\/tour-handover-drawn\.jpg"/);
 		assert.match(card, /loading="lazy"/);
