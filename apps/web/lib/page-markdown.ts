@@ -82,8 +82,10 @@ export function aboutMarkdown({
 			`### ${index + 1}. ${title}`,
 			body,
 		]),
-		`## ${copy.lateTitle}`,
-		copy.late.replace("{n}", String(loanDays)),
+		`## ${copy.borrowTitle}`,
+		copy.borrow
+			.map((line) => `- ${line.replace("{n}", String(loanDays))}`)
+			.join("\n"),
 		`## ${copy.askTitle}`,
 		copy.ask,
 		`[${t.connect}](${site}/connect)`,

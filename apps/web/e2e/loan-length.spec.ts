@@ -4,10 +4,10 @@ import { BORROWER, asMember } from "./library.ts";
 const BOOK = "/works/01J0SEEDWORK00000000000001";
 
 /**
- * Before asking, a borrower sees how long the book is theirs, and that being
- * late brings a reminder and nothing worse; the rest is one link away.
+ * Before asking, a borrower sees how long the book is theirs; how borrowing
+ * works is one quiet link away, and the card says nothing of fines.
  */
-test("a book's page says how long each copy is lent for, and what late means", async ({
+test("a book's page says how long each copy is lent for, and links to how borrowing works", async ({
 	page,
 }) => {
 	const { body } = await asMember(
@@ -26,7 +26,7 @@ test("a book's page says how long each copy is lent for, and what late means", a
 	);
 	const note = page.locator(".late-note").first();
 	if (await note.count()) {
-		await expect(note).toContainText("never a fine");
+		await expect(note).toHaveText("How borrowing works");
 		await note.getByRole("link").click();
 		await expect(page).toHaveURL(/\/about#late$/);
 	}

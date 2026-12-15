@@ -895,6 +895,15 @@ button.tile:active {
 	}
 }
 
+/* How borrowing works: one short line for each thing that happens. */
+.about-late ul {
+	margin: 0.75rem 0 1rem;
+	padding-inline-start: 1.25rem;
+	display: grid;
+	gap: 0.5rem;
+	max-inline-size: 58ch;
+}
+
 .about-ask {
 	display: grid;
 	gap: 1.5rem;

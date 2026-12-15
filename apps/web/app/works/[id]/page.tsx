@@ -477,7 +477,7 @@ export default async function WorkPageView({
 							</form>
 							{copy.giveAway ? null : (
 								<p className="muted late-note">
-									{t.lateNote} <a href="/about#late">{t.lateMore}</a>
+									<a href="/about#late">{t.howBorrowingWorks}</a>
 								</p>
 							)}
 						</li>

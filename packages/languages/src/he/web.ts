@@ -57,8 +57,7 @@ export const web: Web = {
 	setupDoneBrowse: "מה השכנים משאילים",
 	setupDoneHow: "איך שואלים",
 	lentFor: (days: number) => `מושאל ל־${days} ${plural(days, "יום", "ימים")}`,
-	lateNote: "איחור? תזכורת, אף פעם לא קנס.",
-	lateMore: "לכמה זמן, ומה קורה באיחור",
+	howBorrowingWorks: "איך שואלים",
 	yourData: "המידע שלכם",
 	yourDataHint:
 		"אפשר לבקש עותק של כל מה שהספרייה שומרת עליכם, או למחוק את החשבון. מנהל/ת הספרייה עונה בתוך חודש.",

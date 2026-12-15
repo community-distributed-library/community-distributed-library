@@ -27,16 +27,19 @@ test("the about page names the project's home, says the software is open and lin
 	);
 });
 
-test("the about page says how long a loan lasts here, and that late is never a fine", async ({
+test("the about page says how borrowing works, from the ask to the return, and that nobody ever pays", async ({
 	page,
 }) => {
 	await page.goto("/about?lang=en");
 	const late = page.locator("#late");
-	await expect(late.getByRole("heading")).toHaveText(
-		"How long, and if it is late",
-	);
+	await expect(late.getByRole("heading")).toHaveText("How borrowing works");
+	const lines = late.getByRole("listitem");
+	await expect(lines.first()).toContainText("Press Borrow");
+	await expect(late).toContainText("The owner answers");
+	await expect(late).toContainText("short code");
 	// The library's own number, not a placeholder.
-	await expect(late).toContainText(/A loan lasts \d+ days/);
+	await expect(late).toContainText(/The loan lasts \d+ days/);
 	await expect(late).not.toContainText("{n}");
-	await expect(late).toContainText("There are no fines");
+	await expect(late).toContainText("A late book gets a reminder only");
+	await expect(lines.last()).toContainText("There is never any payment");
 });

@@ -52,11 +52,15 @@ export default async function AboutPage() {
 				</ol>
 			</section>
 
-			{/* Before anybody asks: how long it is theirs, and that late is not
-			    a fine. The number is this library's own. */}
+			{/* Before anybody asks: the whole of a loan in a few short lines,
+			    from the ask to the return. The number is this library's own. */}
 			<section className="about-late" id="late">
-				<h2>{copy.lateTitle}</h2>
-				<p>{copy.late.replace("{n}", String(info.loanDays))}</p>
+				<h2>{copy.borrowTitle}</h2>
+				<ul>
+					{copy.borrow.map((line) => (
+						<li key={line}>{line.replace("{n}", String(info.loanDays))}</li>
+					))}
+				</ul>
 				<p>
 					{t.aboutHelp} <a href="/help">{t.helpMenu}</a>
 				</p>

@@ -8,8 +8,15 @@ Borrow a book
 Search or browse, then ask. The owner agrees, you settle a time and place, and you meet. At the door the owner reads out a short code and you type it in, which confirms the handover. If a book is already out you can ask to be next, and sometimes it passes straight from the previous reader to you.
 Lend a book
 A request reaches your phone, or your email if you miss it. Accept or decline, agree a time, hand it over. Your profile sets how many books you are willing to have out at once; at that limit your books stay in the catalogue but cannot be requested.
-How long, and if it is late
-A loan lasts 0 days, unless the owner has set another length for their books or for that one book; its page says how long before you ask. Need more time? You can push the date back by a week, twice, as long as nobody is waiting for the book; the owner always can. You get a reminder three days before it is due and one more the day after. After two weeks late the moderators hear of it, and help the two of you sort it out. There are no fines, and nothing gets blocked.
+How borrowing works
+Ask. Press Borrow on the book's page, and add a note for the owner if you like.
+The owner answers. They say yes or no, and the two of you agree a time and place.
+You meet. The owner reads out a short code and you type it in. That confirms the handover.
+The loan lasts 0 days, unless the owner has set another length; the book's page says how long before you ask.
+Need more time? Push the date back by a week, twice, as long as nobody is waiting for the book; the owner always can.
+When you give it back, either of you marks it returned.
+A late book gets a reminder only: one three days before it is due and one the day after. After two weeks the moderators hear of it, and help the two of you sort it out. Nothing gets blocked.
+There is never any payment: nothing to borrow, nothing to join and nothing if it is late.
 A question, or something not right? Members can write to the moderators: Need help?
 Or just ask
 You can connect the library to an AI assistant such as Claude or ChatGPT, and then say what you want in your own words, with no forms. It searches the catalogue, lists books, asks for them and answers requests on your behalf.

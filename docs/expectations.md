@@ -420,6 +420,20 @@ one-tap "they didn't come" files a report for missed handoffs.
   and one library's shelves, read through its MCP, gave a day on each of the 24 copies of the
   first page.
 
+### 2026-12-15: the copy card links to how borrowing works, and says nothing of fines (web)
+
+- **Change:** under the note field of a copy, the line "Late? A reminder, never a fine." is gone;
+  one quiet link, "How borrowing works", is left, to the same place (`/about#late`). That part of
+  the about page now has that title and tells a loan in short lines: the ask, the owner's answer,
+  the handover code, the length, more time, the return, the reminders, and that there is never
+  any payment. The about page as Markdown says the same.
+- **Expectation:** none new: words only, nothing to count. The records of every string and long
+  page hold the words, and browser tests hold the link and the lines.
+- **Worst thing it could newly do wrong:** a line that says what the library does not do. Each was
+  read against core: reminders three days before and one day after, moderators after 14 days, two
+  extensions, either side marks the return.
+- **Switch:** the release; roll web back.
+
 ## Open decisions
 
 1. **On call.** Nobody is on call: alerts are email to the library's admins and the operator, read

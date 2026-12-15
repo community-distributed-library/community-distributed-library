@@ -616,6 +616,7 @@
 	"helpYouWroteAbout": "You wrote to the moderators about",
 	"hidePastLoans": "Hide returned and cancelled",
 	"hideQr": "Hide QR code",
+	"howBorrowingWorks": "How borrowing works",
 	"howManyAsk": {
 		"[0]": "How many (up to 0)",
 		"[1]": "How many (up to 1)",
@@ -748,8 +749,6 @@
 	"lastUsed": {
 		"[\"3 Jan\"]": "last used 3 Jan"
 	},
-	"lateMore": "How long, and if it is late",
-	"lateNote": "Late? A reminder, never a fine.",
 	"lendItNow": "Lend it now",
 	"lendLimit": "Things out at once, at most",
 	"lendLimitAny": "no limit",

@@ -62,8 +62,7 @@ export const web = {
 	setupDoneBrowse: "See what neighbours lend",
 	setupDoneHow: "How borrowing works",
 	lentFor: (days: number) => `Lent for ${days} ${plural(days, "day", "days")}`,
-	lateNote: "Late? A reminder, never a fine.",
-	lateMore: "How long, and if it is late",
+	howBorrowingWorks: "How borrowing works",
 	yourData: "Your data",
 	yourDataHint:
 		"Ask for a copy of everything the library holds about you, or for your account to be deleted. The library's admin answers within a month.",
