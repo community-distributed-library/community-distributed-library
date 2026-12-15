@@ -395,9 +395,15 @@ one-tap "they didn't come" files a report for missed handoffs.
 - **Switch:** none but the release. The migration adds a table and copies running periods into
   it; `members.away_until` stays, unread, so the release before runs on the migrated database
   (it then sees nobody new as away, which only lets a request through). Apply it before core.
-- **Release:** not released yet. Migration 0021 has been applied to no live database.
-- **First run:** not yet. Core's tests exercise the period, the picker, the refusal and the check
-  (`away.test.ts`).
+- **Release:** commit `68d87e1` on `main`: staging at 14:03 UTC on 2026-12-15, the other two
+  libraries by 14:06 UTC. Migration 0021 was applied to each library's database before its core.
+  No member was away at the time, so no period was carried over.
+- **First run:** before the release the check did not exist. After it, at 14:15 UTC on 2026-12-15:
+  `handoff_while_away` 0 on staging and on the other two libraries. No library had an away
+  period, so 0 shows only that the runner works. Core's tests exercise the period, the picker,
+  the refusal and the check (`away.test.ts`); the browser tests the settings line, the item's
+  page and the picker's line. Not done: an away period set by a member on staging, and a time
+  chosen around it, end to end.
 
 ## Open decisions
 
