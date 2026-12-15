@@ -6,6 +6,7 @@ import type {
 	AskView,
 	AsksList,
 	BrowseResponse,
+	FirstStep,
 	SearchResponse,
 	WantedWork,
 } from "@cdl/contracts";
@@ -48,6 +49,13 @@ const MOST = 240;
  * be requested right now, newest first. Signed out: a short front door, and
  * under it the shelves without anybody's details on them.
  */
+/** Where each of a new member's first steps is done. */
+const FIRST_STEPS: Record<FirstStep, string> = {
+	add: "/shelf/add",
+	invite: "/settings#invite",
+	notifications: "/settings#notifications",
+};
+
 /** The front door's own words, in the language it opens in. */
 export async function generateMetadata() {
 	const locale = await readerLocale();
@@ -180,6 +188,7 @@ export default async function StorefrontPage({
 	) {
 		redirect(`/?${me.browsePrefs}`);
 	}
+	const firstSteps = bare && !offset ? me.firstSteps : [];
 	// Every value of a group is no filter at all; show it that way.
 	const narrowed = collapseFull(vocab, selected);
 	const results = listing.status === 200 ? listing.body.results : [];
@@ -402,6 +411,35 @@ export default async function StorefrontPage({
 					locale={locale}
 				/>
 			</FilterBar>
+
+			{/* A new member's first things to do, each until it is done, or
+			    until they say not now. Never over a search or a filter: then
+			    they came for something. */}
+			{firstSteps.length ? (
+				<section className="card first-steps" aria-labelledby="first-steps">
+					<div>
+						<h2 id="first-steps">{t.firstStepsTitle}</h2>
+						<ul className="plain-links">
+							{firstSteps.map((step) => (
+								<li key={step}>
+									<a href={FIRST_STEPS[step]}>
+										{step === "add"
+											? t.firstAdd
+											: step === "invite"
+												? t.inviteTitle
+												: t.firstNotifications}
+									</a>
+								</li>
+							))}
+						</ul>
+						<form action="/api/me/first-steps" method="post">
+							<button type="submit" className="link">
+								{t.firstNotNow}
+							</button>
+						</form>
+					</div>
+				</section>
+			) : null}
 
 			{asks.length ? (
 				<section className="asks">

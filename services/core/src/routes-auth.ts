@@ -4,6 +4,7 @@ import {
 	CodeRequest,
 	CreateInvite,
 	ExchangeRequest,
+	type FirstStep,
 	MagicLinkRequest,
 	UpdateMe,
 	problem,
@@ -425,7 +426,13 @@ auth.get("/v1/me", async (c) => {
 		                   AND (t.expires_at IS NULL OR t.expires_at > unixepoch())
 		                   AND NOT EXISTS (SELECT 1 FROM consent_codes cc
 		                                    WHERE cc.token_id = t.id AND cc.used_at IS NULL))
-		        AS assistant_connected
+		        AS assistant_connected,
+		        -- The first-steps card: closed, or what is still to do.
+		        m.first_steps_closed_at IS NOT NULL AS steps_closed,
+		        EXISTS (SELECT 1 FROM copies fc WHERE fc.owner_id = m.id) AS has_item,
+		        EXISTS (SELECT 1 FROM invites fi WHERE fi.created_by = m.id) AS has_invited,
+		        EXISTS (SELECT 1 FROM push_subscriptions fp WHERE fp.member_id = m.id) AS has_push,
+		        co.member_invites_open > 0 AS members_invite
 		   FROM members m
 		   JOIN memberships ms ON ms.member_id = m.id AND ms.community_id = ?
 		   JOIN communities co ON co.id = ms.community_id
@@ -448,6 +455,11 @@ auth.get("/v1/me", async (c) => {
 				attention: number;
 				moderation: number;
 				assistant_connected: number;
+				steps_closed: number;
+				has_item: number;
+				has_invited: number;
+				has_push: number;
+				members_invite: number;
 				community_name: string;
 				centre_lat: number;
 				centre_lng: number;
@@ -485,6 +497,14 @@ auth.get("/v1/me", async (c) => {
 		moderation: row.moderation,
 		browsePrefs: row.browse_prefs,
 		assistantConnected: row.assistant_connected === 1,
+		firstSteps: row.steps_closed
+			? []
+			: ([
+					row.has_item ? null : "add",
+					// Where inviting is left to the moderators, it is not suggested.
+					row.has_invited || !row.members_invite ? null : "invite",
+					row.has_push ? null : "notifications",
+				].filter(Boolean) as FirstStep[]),
 		// Unread messages and replies are something to look at too.
 		attention:
 			row.attention + Object.values(unread).reduce((sum, n) => sum + n, 0),
@@ -506,6 +526,7 @@ auth.patch("/v1/me", async (c) => {
 		awayUntil,
 		browsePrefs,
 		suggestShelf,
+		firstStepsClosed,
 	} = parsed.data;
 	// An assistant may set the lending limit, the loan length and the time
 	// away; a name, a language, an area and how the shelves look are the
@@ -515,7 +536,8 @@ auth.patch("/v1/me", async (c) => {
 			displayName !== undefined ||
 			locale !== undefined ||
 			area !== undefined ||
-			browsePrefs !== undefined
+			browsePrefs !== undefined ||
+			firstStepsClosed !== undefined
 		)
 			return json(c, problem(403, "Sessions only"));
 		if (!member.scopes.includes("shelf:write")) return denied(c, true);
@@ -560,7 +582,11 @@ auth.patch("/v1/me", async (c) => {
 		   -- Same for coming back early.
 		   away_until = CASE WHEN ? THEN ? ELSE away_until END,
 		   browse_prefs = CASE WHEN ? THEN ? ELSE browse_prefs END,
-		   suggest_shelf = COALESCE(?, suggest_shelf)
+		   suggest_shelf = COALESCE(?, suggest_shelf),
+		   -- Closed once and it stays closed: the first time is the one kept.
+		   first_steps_closed_at = CASE ? WHEN 1 THEN COALESCE(first_steps_closed_at, unixepoch())
+		                                  WHEN 0 THEN NULL
+		                                  ELSE first_steps_closed_at END
 		 WHERE id = ?`,
 	)
 		.bind(
@@ -578,6 +604,7 @@ auth.patch("/v1/me", async (c) => {
 			browsePrefs === undefined ? 0 : 1,
 			browsePrefs || null,
 			suggestShelf === undefined ? null : suggestShelf ? 1 : 0,
+			firstStepsClosed === undefined ? null : firstStepsClosed ? 1 : 0,
 			member.id,
 		)
 		.run();

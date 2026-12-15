@@ -4882,3 +4882,13 @@ html[data-library="things"] .book-cover img {
 .connect-dev-links code {
 	overflow-wrap: anywhere;
 }
+
+/* A new member's first steps, above the shelves: quiet, and easy to close. */
+.first-steps h2 {
+	margin-block: 0 0.5rem;
+	font-size: 1rem;
+}
+
+.first-steps form {
+	margin-block-start: 0.75rem;
+}

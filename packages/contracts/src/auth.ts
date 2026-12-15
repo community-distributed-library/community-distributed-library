@@ -46,6 +46,10 @@ export const Session = z.object({
 	isNew: z.boolean(),
 });
 
+/** One of the first things a new member might do. */
+export const FirstStep = z.enum(["add", "invite", "notifications"]);
+export type FirstStep = z.infer<typeof FirstStep>;
+
 export const Me = z.object({
 	id: Id,
 	email: Email,
@@ -94,9 +98,20 @@ export const Me = z.object({
 	 * stops suggesting one once there is.
 	 */
 	assistantConnected: z.boolean().default(false),
+	/**
+	 * What the card above the shelves still suggests to a member who is new:
+	 * list a first item, invite a neighbour, turn notifications on. Each goes
+	 * when it is done; all go once the member closes the card.
+	 */
+	firstSteps: z.array(FirstStep).default([]),
 });
 
 export const UpdateMe = z.object({
+	/**
+	 * "Not now" on the first-steps card: closed on every device. The site
+	 * only ever sends true; false opens it again. Site only.
+	 */
+	firstStepsClosed: z.boolean().optional(),
 	displayName: z.string().trim().min(1).max(60).optional(),
 	locale: Locale.optional(),
 	/** Books out at once, at most. Null lifts the limit. */
