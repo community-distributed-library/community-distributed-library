@@ -252,6 +252,19 @@ export const emails: Emails = {
 				conduct: "התנהגות",
 				other: "אחר",
 			}[reportKind] ?? reportKind;
+		if (!subjectName && reportKind === "other") {
+			const said = [
+				bookTitle ? `על: ${quoted(bookTitle)}` : null,
+				body ? `“${body}”` : null,
+			]
+				.filter(Boolean)
+				.join("\n");
+			return {
+				subject: `${reporterName} כתב/ה למודרטורים`,
+				lead: `${reporterName} כתב/ה למודרטורים.\n\n${said}`,
+				tail: "זה דורש אדם, לא מערכת. אפשר לקרוא ולענות בעמוד הניהול.",
+			};
+		}
 		const about = [
 			bookTitle ? `ספר: ${quoted(bookTitle)}` : null,
 			subjectName ? `לגבי: ${subjectName}` : null,

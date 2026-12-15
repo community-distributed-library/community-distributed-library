@@ -438,6 +438,21 @@ export const emails = {
 				conduct: "conduct",
 				other: "other",
 			}[reportKind] ?? reportKind;
+		// Written from the help page: no loan, and nobody it is about. It is a
+		// message to answer, not a report on a neighbour.
+		if (!subjectName && reportKind === "other") {
+			const said = [
+				bookTitle ? `About: ${quoted(bookTitle)}` : null,
+				body ? `“${body}”` : null,
+			]
+				.filter(Boolean)
+				.join("\n");
+			return {
+				subject: `${reporterName} wrote to the moderators`,
+				lead: `${reporterName} wrote to the moderators.\n\n${said}`,
+				tail: "This needs a person, not a system. Read it and answer from the moderator page.",
+			};
+		}
 		const about = [
 			bookTitle ? `Book: ${quoted(bookTitle)}` : null,
 			subjectName ? `About: ${subjectName}` : null,

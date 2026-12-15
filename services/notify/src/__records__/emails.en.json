@@ -454,6 +454,11 @@
 		"text": "Sam filed a noise report.\n\n\n\nhttps://our-street.example.org/loans/1\n\nThis needs a person, not a system. The list is on the moderator page.\n",
 		"html": "<!doctype html><html lang=\"en\" dir=\"ltr\"><body style=\"font-family:system-ui,sans-serif;line-height:1.5\">\n<p>Sam filed a noise report.<br><br></p>\n<p><a href=\"https://our-street.example.org/loans/1\">https://our-street.example.org/loans/1</a></p>\n<p style=\"color:#555\">This needs a person, not a system. The list is on the moderator page.</p>\n</body></html>"
 	},
+	"report, a question from the help page": {
+		"subject": "Sam wrote to the moderators",
+		"text": "Sam wrote to the moderators.\n\n“How do I leave the library?”\n\nhttps://our-street.example.org/loans/1\n\nThis needs a person, not a system. Read it and answer from the moderator page.\n",
+		"html": "<!doctype html><html lang=\"en\" dir=\"ltr\"><body style=\"font-family:system-ui,sans-serif;line-height:1.5\">\n<p>Sam wrote to the moderators.<br><br>“How do I leave the library?”</p>\n<p><a href=\"https://our-street.example.org/loans/1\">https://our-street.example.org/loans/1</a></p>\n<p style=\"color:#555\">This needs a person, not a system. Read it and answer from the moderator page.</p>\n</body></html>"
+	},
 	"report, about someone only": {
 		"subject": "New report (conduct) from Sam",
 		"text": "Sam filed a conduct report.\n\nAbout: Dana\n\nhttps://our-street.example.org/loans/1\n\nThis needs a person, not a system. The list is on the moderator page.\n",
@@ -480,14 +485,19 @@
 		"html": "<!doctype html><html lang=\"en\" dir=\"ltr\"><body style=\"font-family:system-ui,sans-serif;line-height:1.5\">\n<p>Sam filed a no-show report.<br><br>Book: “The Hobbit”</p>\n<p><a href=\"https://our-street.example.org/loans/1\">https://our-street.example.org/loans/1</a></p>\n<p style=\"color:#555\">This needs a person, not a system. The list is on the moderator page.</p>\n</body></html>"
 	},
 	"report, other": {
-		"subject": "New report (other) from Sam",
-		"text": "Sam filed a other report.\n\nBook: “The Hobbit”\n\nhttps://our-street.example.org/loans/1\n\nThis needs a person, not a system. The list is on the moderator page.\n",
-		"html": "<!doctype html><html lang=\"en\" dir=\"ltr\"><body style=\"font-family:system-ui,sans-serif;line-height:1.5\">\n<p>Sam filed a other report.<br><br>Book: “The Hobbit”</p>\n<p><a href=\"https://our-street.example.org/loans/1\">https://our-street.example.org/loans/1</a></p>\n<p style=\"color:#555\">This needs a person, not a system. The list is on the moderator page.</p>\n</body></html>"
+		"subject": "Sam wrote to the moderators",
+		"text": "Sam wrote to the moderators.\n\nAbout: “The Hobbit”\n\nhttps://our-street.example.org/loans/1\n\nThis needs a person, not a system. Read it and answer from the moderator page.\n",
+		"html": "<!doctype html><html lang=\"en\" dir=\"ltr\"><body style=\"font-family:system-ui,sans-serif;line-height:1.5\">\n<p>Sam wrote to the moderators.<br><br>About: “The Hobbit”</p>\n<p><a href=\"https://our-street.example.org/loans/1\">https://our-street.example.org/loans/1</a></p>\n<p style=\"color:#555\">This needs a person, not a system. Read it and answer from the moderator page.</p>\n</body></html>"
 	},
 	"report, words only": {
-		"subject": "New report (other) from Sam",
-		"text": "Sam filed a other report.\n\n“Something to look at.”\n\nhttps://our-street.example.org/loans/1\n\nThis needs a person, not a system. The list is on the moderator page.\n",
-		"html": "<!doctype html><html lang=\"en\" dir=\"ltr\"><body style=\"font-family:system-ui,sans-serif;line-height:1.5\">\n<p>Sam filed a other report.<br><br>“Something to look at.”</p>\n<p><a href=\"https://our-street.example.org/loans/1\">https://our-street.example.org/loans/1</a></p>\n<p style=\"color:#555\">This needs a person, not a system. The list is on the moderator page.</p>\n</body></html>"
+		"subject": "Sam wrote to the moderators",
+		"text": "Sam wrote to the moderators.\n\n“Something to look at.”\n\nhttps://our-street.example.org/loans/1\n\nThis needs a person, not a system. Read it and answer from the moderator page.\n",
+		"html": "<!doctype html><html lang=\"en\" dir=\"ltr\"><body style=\"font-family:system-ui,sans-serif;line-height:1.5\">\n<p>Sam wrote to the moderators.<br><br>“Something to look at.”</p>\n<p><a href=\"https://our-street.example.org/loans/1\">https://our-street.example.org/loans/1</a></p>\n<p style=\"color:#555\">This needs a person, not a system. Read it and answer from the moderator page.</p>\n</body></html>"
+	},
+	"report, written from the help page about an item": {
+		"subject": "Sam wrote to the moderators",
+		"text": "Sam wrote to the moderators.\n\nAbout: “The Hobbit”\n“The picture is of another book.”\n\nhttps://our-street.example.org/loans/1\n\nThis needs a person, not a system. Read it and answer from the moderator page.\n",
+		"html": "<!doctype html><html lang=\"en\" dir=\"ltr\"><body style=\"font-family:system-ui,sans-serif;line-height:1.5\">\n<p>Sam wrote to the moderators.<br><br>About: “The Hobbit”<br>“The picture is of another book.”</p>\n<p><a href=\"https://our-street.example.org/loans/1\">https://our-street.example.org/loans/1</a></p>\n<p style=\"color:#555\">This needs a person, not a system. Read it and answer from the moderator page.</p>\n</body></html>"
 	},
 	"report_update, dismissed, to moderators, bare": {
 		"subject": "Your report was closed",
