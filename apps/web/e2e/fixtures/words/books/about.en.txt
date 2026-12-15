@@ -5,9 +5,12 @@ How it works
 List a book
 Type a title and author, or an ISBN if the book has one. With an ISBN, the cover and details come from public book databases, with no typing; you can photograph your own cover instead. It shows up for your neighbours straight away, with your rough area and the distance, never your address.
 Borrow a book
-Search or browse, then ask. The owner agrees, you settle a time and place, and you meet. Each side gets a short code that confirms the handover. If a book is already out you can ask to be next, and sometimes it passes straight from the previous reader to you.
+Search or browse, then ask. The owner agrees, you settle a time and place, and you meet. At the door the owner reads out a short code and you type it in, which confirms the handover. If a book is already out you can ask to be next, and sometimes it passes straight from the previous reader to you.
 Lend a book
-A request arrives by email. Accept or decline, agree a time, hand it over. Your profile sets how many books you are willing to have out at once; at that limit your books stay in the catalogue but cannot be requested.
+A request reaches your phone, or your email if you miss it. Accept or decline, agree a time, hand it over. Your profile sets how many books you are willing to have out at once; at that limit your books stay in the catalogue but cannot be requested.
+How long, and if it is late
+A loan lasts 0 days, unless the owner has set another length for their books or for that one book; its page says how long before you ask. Need more time? You can push the date back by a week, twice, as long as nobody is waiting for the book; the owner always can. You get a reminder three days before it is due and one more the day after. After two weeks late the moderators hear of it, and help the two of you sort it out. There are no fines, and nothing gets blocked.
+A question, or something not right? Members can write to the moderators: Need help?
 Or just ask
 You can connect the library to an AI assistant such as Claude or ChatGPT, and then say what you want in your own words, with no forms. It searches the catalogue, lists books, asks for them and answers requests on your behalf.
 Connect an assistant

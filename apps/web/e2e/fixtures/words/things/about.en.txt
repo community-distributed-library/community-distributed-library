@@ -5,9 +5,12 @@ How it works
 List a thing
 Say what it is, how many there are (twelve folding chairs are one item, and neighbours can borrow some of them), its category, and what is worth knowing: the brand, what comes with it, what the borrower brings. Add a photo if you like. It shows up for your neighbours straight away, with your rough area and the distance, never your address.
 Borrow
-Search or browse, then ask, and for a set ask for as many as you need. The owner agrees, you settle a time and place, and you meet. Each side gets a short code that confirms the handover. If it is already out you can ask to be next.
+Search or browse, then ask, and for a set ask for as many as you need. The owner agrees, you settle a time and place, and you meet. At the door the owner reads out a short code and you type it in, which confirms the handover. If it is already out you can ask to be next.
 Lend
-A request arrives by email. Accept or decline, agree a time, hand it over. Your profile sets how many things you are willing to have out at once; at that limit your things stay listed but cannot be asked for.
+A request reaches your phone, or your email if you miss it. Accept or decline, agree a time, hand it over. Your profile sets how many things you are willing to have out at once; at that limit your things stay listed but cannot be asked for.
+How long, and if it is late
+A loan lasts 0 days, unless the owner has set another length for their things or for that one thing; its page says how long before you ask. Need more time? You can push the date back by a week, twice, as long as nobody is waiting for it; the owner always can. You get a reminder three days before it is due and one more the day after. After two weeks late the moderators hear of it, and help the two of you sort it out. There are no fines, and nothing gets blocked.
+A question, or something not right? Members can write to the moderators: Need help?
 Or just ask
 You can connect the library to an AI assistant such as Claude or ChatGPT, and then say what you want in your own words, with no forms. It searches, lists what you own, asks for things and answers requests on your behalf.
 Connect an assistant
