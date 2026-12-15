@@ -47,7 +47,7 @@ export const Session = z.object({
 });
 
 /** One of the first things a new member might do. */
-export const FirstStep = z.enum(["add", "invite", "notifications"]);
+export const FirstStep = z.enum(["notifications", "install"]);
 export type FirstStep = z.infer<typeof FirstStep>;
 
 export const Me = z.object({
@@ -100,8 +100,10 @@ export const Me = z.object({
 	assistantConnected: z.boolean().default(false),
 	/**
 	 * What the card above the shelves still suggests to a member who is new:
-	 * list a first item, invite a neighbour, turn notifications on. Each goes
-	 * when it is done; all go once the member closes the card.
+	 * turn notifications on, and put the library on the home screen.
+	 * Notifications go once any device of theirs has them; whether the
+	 * library is installed only the device knows, so that one stays until the
+	 * member dismisses the card, which empties the list.
 	 */
 	firstSteps: z.array(FirstStep).default([]),
 });

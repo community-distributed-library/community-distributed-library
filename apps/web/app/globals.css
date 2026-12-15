@@ -4895,12 +4895,33 @@ html[data-library="things"] .book-cover img {
 	overflow-wrap: anywhere;
 }
 
-/* A new member's first steps, above the shelves: quiet, and easy to close. */
-.first-steps h2 {
-	margin-block: 0 0.5rem;
-	font-size: 1rem;
+/* For a member who is new, above the shelves: two buttons that keep the
+   library within reach, and a way to be rid of them. Small and soft. */
+.first-steps {
+	display: grid;
+	gap: 0.5rem;
+	background: var(--accent-soft);
+	border-radius: var(--radius);
+	padding: 0.75rem;
+	margin-block-end: 1.25rem;
+}
+
+.first-steps > button {
+	margin: 0;
+	inline-size: 100%;
+	justify-content: center;
+}
+
+.first-steps p {
+	margin: 0;
 }
 
 .first-steps form {
-	margin-block-start: 0.75rem;
+	display: flex;
+	justify-content: end;
+}
+
+.first-steps form button {
+	color: var(--ink);
+	font-size: 0.875rem;
 }

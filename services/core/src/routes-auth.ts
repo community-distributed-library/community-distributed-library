@@ -429,10 +429,7 @@ auth.get("/v1/me", async (c) => {
 		        AS assistant_connected,
 		        -- The first-steps card: closed, or what is still to do.
 		        m.first_steps_closed_at IS NOT NULL AS steps_closed,
-		        EXISTS (SELECT 1 FROM copies fc WHERE fc.owner_id = m.id) AS has_item,
-		        EXISTS (SELECT 1 FROM invites fi WHERE fi.created_by = m.id) AS has_invited,
-		        EXISTS (SELECT 1 FROM push_subscriptions fp WHERE fp.member_id = m.id) AS has_push,
-		        co.member_invites_open > 0 AS members_invite
+		        EXISTS (SELECT 1 FROM push_subscriptions fp WHERE fp.member_id = m.id) AS has_push
 		   FROM members m
 		   JOIN memberships ms ON ms.member_id = m.id AND ms.community_id = ?
 		   JOIN communities co ON co.id = ms.community_id
@@ -456,10 +453,7 @@ auth.get("/v1/me", async (c) => {
 				moderation: number;
 				assistant_connected: number;
 				steps_closed: number;
-				has_item: number;
-				has_invited: number;
 				has_push: number;
-				members_invite: number;
 				community_name: string;
 				centre_lat: number;
 				centre_lng: number;
@@ -500,10 +494,9 @@ auth.get("/v1/me", async (c) => {
 		firstSteps: row.steps_closed
 			? []
 			: ([
-					row.has_item ? null : "add",
-					// Where inviting is left to the moderators, it is not suggested.
-					row.has_invited || !row.members_invite ? null : "invite",
 					row.has_push ? null : "notifications",
+					// Whether it is on a home screen only the device can say.
+					"install",
 				].filter(Boolean) as FirstStep[]),
 		// Unread messages and replies are something to look at too.
 		attention:

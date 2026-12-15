@@ -20,7 +20,6 @@ export const things = {
 		"Roughly where you live, so neighbours see how far a thing is. Not your address.",
 	setupPlaceHint: "Usually your home address.",
 	setupBookTitle: "Your first thing",
-	firstAdd: "Add your first thing",
 	editBook: "Correct this item's details",
 	editBookHint: "Moderators only. This changes the item's name and photo.",
 	statReaders: "Different borrowers",

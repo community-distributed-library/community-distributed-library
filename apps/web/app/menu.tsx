@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { List } from "@phosphor-icons/react/dist/csr/List";
 import { usePathname } from "next/navigation";
+import { useInstall } from "./use-install.ts";
 
 interface Labels {
 	install: string;
@@ -52,44 +53,8 @@ export function Menu({
 		setBack(`${window.location.pathname}${window.location.search}`);
 	}, [pathname]);
 
-	// "Add to home screen", but only where it means something: the browser
-	// offers the prompt, or it is an iPhone, where the only way is by hand.
-	const [installer, setInstaller] = useState<InstallPrompt | null>(null);
-	const [installed, setInstalled] = useState(true);
+	const { canInstall, install } = useInstall();
 	const [showIosSteps, setShowIosSteps] = useState(false);
-
-	useEffect(() => {
-		const standalone =
-			window.matchMedia("(display-mode: standalone)").matches ||
-			(navigator as { standalone?: boolean }).standalone === true;
-		setInstalled(standalone);
-
-		// The inline script in the layout may already have caught it.
-		const caught = (window as { __installPrompt?: InstallPrompt })
-			.__installPrompt;
-		if (caught) setInstaller(caught);
-
-		const offered = (event: Event) => {
-			event.preventDefault();
-			setInstaller(event as InstallPrompt);
-		};
-		const done = () => {
-			setInstalled(true);
-			setInstaller(null);
-			delete (window as { __installPrompt?: InstallPrompt }).__installPrompt;
-		};
-		window.addEventListener("beforeinstallprompt", offered);
-		window.addEventListener("appinstalled", done);
-		return () => {
-			window.removeEventListener("beforeinstallprompt", offered);
-			window.removeEventListener("appinstalled", done);
-		};
-	}, []);
-
-	const isIphone =
-		typeof navigator !== "undefined" &&
-		/iphone|ipad|ipod/i.test(navigator.userAgent);
-	const canInstall = !installed && (installer !== null || isIphone);
 
 	// Close when the page changes, when Escape is pressed, or on a click outside.
 	// Not on the first run: that fires when hydration finishes, which can be
@@ -194,14 +159,7 @@ export function Menu({
 					<button
 						type="button"
 						onClick={() => {
-							if (installer) {
-								void installer.prompt();
-								setInstaller(null);
-								delete (window as { __installPrompt?: InstallPrompt })
-									.__installPrompt;
-							} else {
-								setShowIosSteps((shown) => !shown);
-							}
+							if (!install()) setShowIosSteps((shown) => !shown);
 						}}
 					>
 						{labels.install}
@@ -224,9 +182,4 @@ export function Menu({
 			</nav>
 		</details>
 	);
-}
-
-/** The event Chrome fires when it would offer to install the app. */
-interface InstallPrompt extends Event {
-	prompt(): Promise<void>;
 }

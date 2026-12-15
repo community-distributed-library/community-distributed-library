@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { decode } from "../lib/push-key.ts";
 
 interface Labels {
@@ -27,6 +27,7 @@ type State = "loading" | "unsupported" | "blocked" | "on" | "off" | "working";
 export function PushToggle({
 	labels,
 	nudge,
+	quick,
 }: {
 	labels: Labels;
 	/**
@@ -34,6 +35,11 @@ export function PushToggle({
 	 * this device (not blocked, not unsupported), as this line and one button.
 	 */
 	nudge?: string;
+	/**
+	 * One button and nothing else, shown only while this device could turn
+	 * notifications on. `offered` hears whether there is anything to show.
+	 */
+	quick?: { label: string; icon: ReactNode; offered?(shown: boolean): void };
 }) {
 	const [state, setState] = useState<State>("loading");
 	// Turned on from the nudge: say so once, rather than vanish.
@@ -137,7 +143,33 @@ export function PushToggle({
 		setState("off");
 	}
 
+	const offered = quick?.offered;
+	const showing = state === "off" || state === "working" || justOn;
+	useEffect(() => {
+		if (state !== "loading") offered?.(showing);
+	}, [offered, state, showing]);
+
 	if (state === "loading") return null;
+	if (quick) {
+		if (state === "off" || state === "working")
+			return (
+				<button
+					type="button"
+					disabled={state === "working"}
+					onClick={() => void enable()}
+				>
+					{quick.icon}
+					{quick.label}
+				</button>
+			);
+		// Turned on here a moment ago: say so once. Otherwise nothing: where
+		// the browser cannot or will not, there is no button to offer.
+		return justOn ? (
+			<p className="muted" role="status">
+				{labels.on}
+			</p>
+		) : null;
+	}
 	if (nudge !== undefined) {
 		if (state === "on")
 			return justOn ? (

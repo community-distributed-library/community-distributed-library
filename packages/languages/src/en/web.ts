@@ -7,10 +7,9 @@ const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
  */
 export const web = {
 	appShort: "Library",
-	firstStepsTitle: "To get started",
-	firstAdd: "Add your first book",
 	firstNotifications: "Turn on notifications",
-	firstNotNow: "Not now",
+	firstStepsTitle: "Keep the library close",
+	firstDismiss: "Dismiss",
 	helpReadAnswer: "Read and answer",
 	helpMenu: "Need help?",
 	helpLede:

@@ -6,7 +6,6 @@ import type {
 	AskView,
 	AsksList,
 	BrowseResponse,
-	FirstStep,
 	SearchResponse,
 	WantedWork,
 } from "@cdl/contracts";
@@ -20,6 +19,8 @@ import { vocabulary } from "../lib/vocabulary.ts";
 import { WorkCard } from "./copy-card.tsx";
 import { AskTags } from "./asks/ask-parts.tsx";
 import { Callout, Empty, PageHead } from "./ui.tsx";
+import { FirstSteps } from "./first-steps.tsx";
+import { pushLabels } from "../lib/push-labels.ts";
 import {
 	FilterBar,
 	SelectedTags,
@@ -49,13 +50,6 @@ const MOST = 240;
  * be requested right now, newest first. Signed out: a short front door, and
  * under it the shelves without anybody's details on them.
  */
-/** Where each of a new member's first steps is done. */
-const FIRST_STEPS: Record<FirstStep, string> = {
-	add: "/shelf/add",
-	invite: "/settings#invite",
-	notifications: "/settings#notifications",
-};
-
 /** The front door's own words, in the language it opens in. */
 export async function generateMetadata() {
 	const locale = await readerLocale();
@@ -410,33 +404,21 @@ export default async function StorefrontPage({
 				/>
 			</FilterBar>
 
-			{/* A new member's first things to do, each until it is done, or
-			    until they say not now. Never over a search or a filter: then
-			    they came for something. */}
+			{/* For a member who is new: notifications and the home screen, until
+			    they dismiss it. Never over a search or a filter: then they came
+			    for something. */}
 			{firstSteps.length ? (
-				<section className="card first-steps" aria-labelledby="first-steps">
-					<div>
-						<h2 id="first-steps">{t.firstStepsTitle}</h2>
-						<ul className="plain-links">
-							{firstSteps.map((step) => (
-								<li key={step}>
-									<a href={FIRST_STEPS[step]}>
-										{step === "add"
-											? t.firstAdd
-											: step === "invite"
-												? t.inviteTitle
-												: t.firstNotifications}
-									</a>
-								</li>
-							))}
-						</ul>
-						<form action="/api/me/first-steps" method="post">
-							<button type="submit" className="link">
-								{t.firstNotNow}
-							</button>
-						</form>
-					</div>
-				</section>
+				<FirstSteps
+					notifications={firstSteps.includes("notifications")}
+					push={pushLabels(t)}
+					labels={{
+						title: t.firstStepsTitle,
+						notifications: t.firstNotifications,
+						install: t.installApp,
+						installIos: t.installIos,
+						dismiss: t.firstDismiss,
+					}}
+				/>
 			) : null}
 
 			{asks.length ? (
