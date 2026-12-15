@@ -4,8 +4,7 @@
   "owner": { "name": "Dana", "email": "dana@example.org" },
   "shared": {
     "metadata": { "databaseId": "00000000-0000-4000-8000-000000000003" },
-    "reports": { "host": "reports.example.org", "zone": "example.org" },
-    "landing": { "host": "example.org" }
+    "reports": { "host": "reports.example.org", "zone": "example.org" }
   },
   "sampling": { "web": { "logs": 0.25, "traces": 0.05 } },
   "libraries": [

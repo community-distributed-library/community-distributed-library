@@ -25,6 +25,7 @@ import { parseArgs } from "node:util";
 import {
 	SERVICES,
 	SHARED_SERVICES,
+	sharedReady,
 	configFor,
 	manifest,
 	manifestPath,
@@ -58,7 +59,7 @@ export function workers(data) {
 	const shared = SHARED_SERVICES.filter(
 		(service) =>
 			(service.name !== "reports" || data.shared?.reports?.host) &&
-			(!service.optional || data.shared?.[service.name]?.databaseId),
+			sharedReady(data, service),
 	).map((service) => ({ worker: `cdl-${service.name}`, slug: null }));
 	return [
 		...data.libraries.flatMap((lib) =>

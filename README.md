@@ -120,24 +120,24 @@ npm workspaces. Each service is its own Cloudflare Worker with its own storage; 
 service bindings. How they fit, in pictures (the Workers, who keeps what, a loan from start to
 finish, how a member is told, alerts, sign-in): **[docs/architecture.md](docs/architecture.md)**.
 
-| Path                 | What it is                                                                           |
-| -------------------- | ------------------------------------------------------------------------------------ |
-| `apps/web/`          | The library web app: Next.js App Router on vinext, a PWA, one Worker per library     |
-| `apps/landing/`      | The front page at the bare domain (static), shared                                   |
-| `services/core/`     | System of record and the public `/v1` API (Hono, D1)                                 |
-| `services/mcp/`      | OAuth 2.1 server and MCP tools for AI assistants, calling core's `/v1`               |
-| `services/notify/`   | Email through Cloudflare Email Sending, Web Push (RFC 8291/8292); no storage         |
-| `services/convo/`    | Loan message threads, own D1, deleted 90 days after a loan closes                    |
-| `services/metadata/` | ISBN lookup (Open Library, then Google Books) and its cache; shared                  |
-| `services/reports/`  | Where browsers report CSP violations and network errors; shared                      |
-| `services/ops/`      | The operator's MCP server, alert relay and weekly digest; shared, optional           |
-| `packages/contracts` | Zod schemas, the OpenAPI document, library types                                     |
-| `packages/tools`     | What an assistant can do: one list of tools, for MCP and the pages (WebMCP)          |
-| `packages/languages` | Every word a page or an email says, one folder per language; English is the fallback |
-| `packages/design`    | Design tokens, logo, principles, frontend conventions                                |
-| `scripts/`           | The list of libraries, provision, deploy, checks, local dev, pulling a database down |
-| `docs/`              | Self-hosting, architecture, how to change things, expectations, runbooks             |
-| `.claude/skills/`    | The operator skills, shipped as the `community-library` plugin (`.claude/`)          |
+| Path                 | What it is                                                                                 |
+| -------------------- | ------------------------------------------------------------------------------------------ |
+| `apps/web/`          | The library web app: Next.js App Router on vinext, a PWA, one Worker per library           |
+| `apps/landing/`      | The project's own front page (static); deployed only when the manifest gives it an address |
+| `services/core/`     | System of record and the public `/v1` API (Hono, D1)                                       |
+| `services/mcp/`      | OAuth 2.1 server and MCP tools for AI assistants, calling core's `/v1`                     |
+| `services/notify/`   | Email through Cloudflare Email Sending, Web Push (RFC 8291/8292); no storage               |
+| `services/convo/`    | Loan message threads, own D1, deleted 90 days after a loan closes                          |
+| `services/metadata/` | ISBN lookup (Open Library, then Google Books) and its cache; shared                        |
+| `services/reports/`  | Where browsers report CSP violations and network errors; shared                            |
+| `services/ops/`      | The operator's MCP server, alert relay and weekly digest; shared, optional                 |
+| `packages/contracts` | Zod schemas, the OpenAPI document, library types                                           |
+| `packages/tools`     | What an assistant can do: one list of tools, for MCP and the pages (WebMCP)                |
+| `packages/languages` | Every word a page or an email says, one folder per language; English is the fallback       |
+| `packages/design`    | Design tokens, logo, principles, frontend conventions                                      |
+| `scripts/`           | The list of libraries, provision, deploy, checks, local dev, pulling a database down       |
+| `docs/`              | Self-hosting, architecture, how to change things, expectations, runbooks                   |
+| `.claude/skills/`    | The operator skills, shipped as the `community-library` plugin (`.claude/`)                |
 
 Naming: shared things say `cdl` (`@cdl/*`, `cdl-metadata`, `cdl-reports`, `cdl-landing`); a
 library's own Workers and stores are `<slug>-<service>`, for example `our-street-core`.

@@ -6,7 +6,7 @@ more libraries. Moderators already have `/v1/admin/*` for their own community; t
 about the system under it.
 
 It covers the per-library Workers (`<slug>-web`, `-core`, `-mcp`, `-notify`, `-convo`) and the
-shared ones (`cdl-metadata`, `cdl-reports`, `cdl-landing`, and `cdl-ops` once it is set up). It does
+shared ones (`cdl-metadata`, `cdl-reports`, and `cdl-ops` and `cdl-landing` once each is set up). It does
 not cover CI or the video. To set it all up, see [self-hosting.md](self-hosting.md), "When something
 goes wrong".
 

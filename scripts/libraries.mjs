@@ -47,10 +47,24 @@ export const SERVICES = [
 export const SHARED_SERVICES = [
 	{ name: "metadata", dir: "services/metadata", database: true },
 	{ name: "reports", dir: "services/reports" },
-	{ name: "landing", dir: "apps/landing" },
+	// The project's own front page (apps/landing); only for an operator whose
+	// manifest gives it an address (shared.landing.host).
+	{ name: "landing", dir: "apps/landing", optional: true },
 	// The operator's MCP (services/ops); only once scripts/ops.mjs set it up.
 	{ name: "ops", dir: "services/ops", database: true, optional: true },
 ];
+
+/**
+ * Whether a shared Worker is deployed and watched. An optional one is, once
+ * the manifest holds what sets it up (its database, or with no database its
+ * address), or when it is named.
+ */
+export const sharedReady = (data, service, named = []) =>
+	!service.optional ||
+	named.includes(service.name) ||
+	Boolean(
+		data.shared?.[service.name]?.[service.database ? "databaseId" : "host"],
+	);
 export const SHARED = new Set(["cdl-metadata"]);
 
 // How much of each Worker's traffic Cloudflare keeps: the share of requests

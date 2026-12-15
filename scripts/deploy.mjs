@@ -24,6 +24,7 @@ import {
 	npx,
 	root,
 	sharedConfigFor,
+	sharedReady,
 } from "./libraries.mjs";
 
 const [target, ...only] = process.argv.slice(2);
@@ -125,12 +126,8 @@ const pick = (list) =>
 
 if (target === "shared") {
 	// An optional shared Worker goes only once it is set up, or when named.
-	const ready = (service) =>
-		!service.optional ||
-		only.includes(service.name) ||
-		Boolean(data.shared?.[service.name]?.databaseId);
 	const list = pick(SHARED_SERVICES)
-		.filter(ready)
+		.filter((service) => sharedReady(data, service, only))
 		.flatMap((service) => steps(service, sharedConfigFor(data, service.name)));
 	if (!list.every((step) => step())) {
 		console.error("\n✗ Shared Workers stopped.");

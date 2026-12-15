@@ -278,7 +278,7 @@ A deploy writes one full config per library and Worker next to its template
 
 ```sh
 set -a; . ./.env; set +a
-npm run deploy -- shared           # the shared Workers: book lookup, reports, landing page, ops
+npm run deploy -- shared           # the shared Workers: book lookup, reports, ops
 npm run deploy -- all web          # one service, every library
 npm run deploy -- all core web     # after changing contracts or core
 npm run deploy -- our-street       # every service, one library
