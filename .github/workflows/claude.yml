@@ -1,0 +1,96 @@
+name: Claude
+
+# Work on an issue without anyone's computer. Put the `claude` label on an
+# issue, or write a comment with @claude on an issue or a pull request:
+# Claude reads it, follows AGENTS.md, writes the change with its tests on a
+# branch, and this workflow opens the pull request. CI runs on the branch;
+# merging is a person's decision, and the Deploy workflow releases main.
+#
+# Only people who may write to this repository can start it: GitHub lets
+# nobody else label an issue, a comment counts only from the owner, a member
+# or a collaborator, and the action checks the same again. The repository is
+# public, so an issue's words may be a stranger's: the label is the owner
+# saying "do this".
+#
+# This job holds no Cloudflare key and no manifest, so nothing it runs can
+# deploy or read a library.
+#
+# Needs:
+#   the Claude GitHub App installed on this repository (its pushes start CI;
+#   a push with the built-in token would not)
+#   secret CLAUDE_CODE_OAUTH_TOKEN  (`claude setup-token`)
+#   Settings → Actions → General → "Allow GitHub Actions to create and
+#   approve pull requests"
+#   a rule on main that lets only the owner push to it without a pull request
+
+on:
+  issues:
+    types: [labeled]
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+
+jobs:
+  work:
+    if: >-
+      (github.event_name == 'issues' && github.event.label.name == 'claude') ||
+      (github.event_name == 'issue_comment' &&
+      contains(github.event.comment.body, '@claude') &&
+      contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association))
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+      actions: read
+      id-token: write # exchanged for the Claude GitHub App's token
+    # One run at a time on one issue; a second request waits for the first.
+    concurrency:
+      group: claude-${{ github.event.issue.number }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      # So the tests and the type check can run.
+      - run: npm ci
+      - run: npm run types
+
+      - id: claude
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          label_trigger: claude
+          claude_args: >-
+            --max-turns 80
+            --allowedTools "Bash(npm run:*),Bash(npm t:*),Bash(npm test:*),Bash(npx vitest:*),Bash(node --test:*)"
+            --disallowedTools "Bash(npm run deploy:*),Bash(npm run provision:*),Bash(npm run ops:*),Bash(npm run observe:*),Bash(npm run db:pull:*),Bash(npm run rehearse:*)"
+
+      # The action leaves a branch and a link; this opens the pull request,
+      # so an issue nobody is watching still ends in one.
+      - name: Open the pull request
+        if: github.event.issue.pull_request == null && steps.claude.outputs.branch_name != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ steps.claude.outputs.branch_name }}
+          NUMBER: ${{ github.event.issue.number }}
+          TITLE: ${{ github.event.issue.title }}
+        run: |
+          ahead="$(gh api "repos/$GITHUB_REPOSITORY/compare/main...$BRANCH" --jq .ahead_by 2> /dev/null || echo 0)"
+          if [ "$ahead" = 0 ]; then
+            echo "Nothing was committed to $BRANCH."
+            exit 0
+          fi
+          if [ -n "$(gh pr list --head "$BRANCH" --json number --jq '.[0].number')" ]; then
+            echo "$BRANCH already has a pull request."
+            exit 0
+          fi
+          gh pr create --base main --head "$BRANCH" --title "$TITLE" \
+            --body "$(printf 'Closes #%s.\n\nWritten by Claude from the issue. CI runs on the branch; merge when it is green and you are happy with it.' "$NUMBER")"
