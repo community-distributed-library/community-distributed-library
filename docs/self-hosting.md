@@ -296,6 +296,28 @@ bucket, KV namespace or push key, and any library config still carrying a local 
 To run wrangler by hand against a library, write its config first:
 `npx --no-install wrangler d1 execute our-street-core --remote -c "$(node scripts/config.mjs our-street core)" --command "SELECT 1"`.
 
+### The Deploy workflow
+
+`.github/workflows/deploy.yml` does the same release for you. It releases main once CI has passed
+on it: to the staging library first, then to every library when the `production` environment lets it
+through. Only main is released; a branch never is.
+
+Each GitHub environment needs secrets:
+
+| Environment             | Secret                 | What                                                       |
+| ----------------------- | ---------------------- | ---------------------------------------------------------- |
+| `staging`, `production` | `CLOUDFLARE_API_TOKEN` | The Cloudflare API token the release deploys with.         |
+| `staging`, `production` | `CDL_MANIFEST`         | The whole of `libraries.json`.                             |
+| `staging`               | `CDL_STAGING`          | The slug of the staging library, for example `our-street`. |
+
+The tags `deployed/staging` and `deployed/production` record what is live. The workflow moves them
+after each release.
+
+Every answer from a library's web Worker names the release it runs in its `Server-Timing` header, for
+example `Server-Timing: Worker; dur=247; desc="2026.12.14-eef5221"`. The name is made by
+`scripts/release.mjs` and written into the header by `apps/web/lib/server-timing.ts`. To see which
+release a library runs: `curl -sI https://library.example.org | grep -i server-timing`.
+
 ### Secrets and sending
 
 `npm run provision` sets these for a new library. To set one by hand:
