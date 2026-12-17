@@ -7,7 +7,7 @@ name: Probe
 # public, and so are this log and the issue: each host is masked, and a
 # failure names its library only by a label (scripts/probe.mjs). A failure opens
 # an issue (GitHub emails the repository's watchers), and the issue is closed
-# when every library answers again. It only reads: CI never deploys.
+# when every library answers again. It only reads; releases are the Deploy workflow's.
 
 on:
   schedule:
