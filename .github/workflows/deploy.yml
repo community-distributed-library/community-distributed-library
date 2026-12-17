@@ -206,10 +206,9 @@ jobs:
       - run: npm ci
       - run: npm run types
       - run: npm run check:libraries
-      - name: Rehearse migrations
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: node scripts/rehearse-migrations.mjs
+      # No rehearsal here: it copies a library's database to where it runs,
+      # and members' data never comes to GitHub. Before approving a release
+      # that carries a migration, the owner runs `npm run rehearse`.
       - name: Deploy shared
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
