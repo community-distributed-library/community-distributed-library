@@ -16,8 +16,14 @@ name: Deploy
 # Needs, on the `staging` and `production` environments:
 #   secret   CLOUDFLARE_API_TOKEN
 #   secret   CDL_MANIFEST           the whole of libraries.json
-#   variable CDL_STAGING            the staging library's slug (else the
-#                                   first library in the manifest)
+# and on `staging` alone:
+#   secret   CDL_STAGING            the staging library's slug. It is named,
+#                                   never guessed: a release stops without it.
+#
+# Members' data never comes to GitHub. The rehearsal copies a database to
+# where it runs, so only the staging library, which holds test accounts
+# alone, is rehearsed here. Before approving a release that carries a
+# migration, the owner runs `npm run rehearse` for the other libraries.
 # While `production` requires a reviewer, the owner approves each release
 # from GitHub, on any device; without one, a green staging releases it.
 #
@@ -134,13 +140,20 @@ jobs:
       - name: Manifest
         env:
           CDL_MANIFEST: ${{ secrets.CDL_MANIFEST }}
-          CDL_STAGING: ${{ vars.CDL_STAGING }}
+          CDL_STAGING: ${{ secrets.CDL_STAGING }}
         run: bash .github/scripts/manifest.sh
+      - name: The staging library is named
+        run: |
+          if [ -z "${STAGING:-}" ]; then
+            echo "::error::Set the CDL_STAGING secret on the staging environment to the staging library's slug."
+            exit 1
+          fi
       - run: npm ci
       - run: npm run types
       - run: npm run check:libraries
       # Pending database changes, tried on a copy of staging's databases
-      # first. The library itself is only read.
+      # first. Staging holds test accounts only; no other library is ever
+      # copied here.
       - name: Rehearse migrations
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -201,15 +214,11 @@ jobs:
       - name: Manifest
         env:
           CDL_MANIFEST: ${{ secrets.CDL_MANIFEST }}
-          CDL_STAGING: ${{ vars.CDL_STAGING }}
         run: bash .github/scripts/manifest.sh
       - run: npm ci
       - run: npm run types
       - run: npm run check:libraries
-      - name: Rehearse migrations
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: node scripts/rehearse-migrations.mjs
+      # No rehearsal here: it would copy members' data to GitHub.
       - name: Deploy shared
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

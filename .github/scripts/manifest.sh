@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Writes the manifest from the CDL_MANIFEST secret, masks every slug and host
-# in it (the repository's Action logs are public), and exports CDL_LIBRARIES,
-# STAGING and STAGING_HOST for the steps after it.
+# in it (the repository's Action logs are public), and exports CDL_LIBRARIES
+# for the steps after it, with STAGING and STAGING_HOST when CDL_STAGING names
+# the staging library.
 set -euo pipefail
 
 if [ -z "${CDL_MANIFEST:-}" ]; then
@@ -38,10 +39,12 @@ add(data.owner?.name);
 for (const value of secret) console.log(`::add-mask::${value}`);
 EOF
 
+echo "CDL_LIBRARIES=$path" >> "$GITHUB_ENV"
+
+# The staging library is the one CDL_STAGING names, never a guess: its
+# database is copied to this machine, and only test accounts may be.
 slug="${CDL_STAGING:-}"
-if [ -z "$slug" ]; then
-	slug="$(node -e 'console.log(JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).libraries[0].slug)' "$path")"
-fi
+if [ -z "$slug" ]; then exit 0; fi
 host="$(node -e '
 const d = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
 const lib = d.libraries.find((l) => l.slug === process.argv[2]);
@@ -50,7 +53,6 @@ console.log(lib.host);
 ' "$path" "$slug")"
 
 {
-	echo "CDL_LIBRARIES=$path"
 	echo "STAGING=$slug"
 	echo "STAGING_HOST=$host"
 } >> "$GITHUB_ENV"
