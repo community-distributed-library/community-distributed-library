@@ -107,7 +107,12 @@ runbook says:
 
 ## Deploys
 
-- **Never deploy, push or provision without the owner's go-ahead.** CI never deploys.
+- **Never deploy, push or provision without the owner's go-ahead.** You never run a release
+  yourself; the Deploy workflow does.
+- The Deploy workflow (`.github/workflows/deploy.yml`) releases main, and only main, once CI has
+  passed on it: to the staging library, then to every library when the `production` environment
+  lets it through. A merge to main is the go-ahead for staging; the environment's approval is the
+  go-ahead for production. The tags `deployed/staging` and `deployed/production` say what is live.
 - Release order: `npm run deploy -- shared` first (every library's core binds to the shared book
   lookup), then one library (staging, or the first in the manifest), check it, then
   `npm run deploy -- all`, check again. Details: [docs/self-hosting.md](docs/self-hosting.md#deploys-in-detail).

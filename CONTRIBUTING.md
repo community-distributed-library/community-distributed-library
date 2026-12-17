@@ -100,7 +100,8 @@ to what a page shows comes with a look at it in both languages, on a phone and o
 
 CI (`.github/workflows/ci.yml`) runs on every push and pull request, in two jobs: one runs types,
 Prettier, typecheck, the builds, the library check and every test; the other runs the browser tests
-against a local stack. CI does not deploy.
+against a local stack. CI does not deploy; once it passes on main, the Deploy workflow
+(`.github/workflows/deploy.yml`) releases to the operator's staging library, then to every library.
 
 ## 4. Commit it
 

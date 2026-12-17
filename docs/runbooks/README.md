@@ -106,4 +106,4 @@ diagnostic context. It needs a routine of yours, so it is set up by hand:
    occurrence, destination **Claude Code**, with the routine's id and token.
 
 Keep it to the Workers whose failures you want a draft PR for. The routine opens a draft PR; a
-person reviews and deploys it. CI never deploys.
+person reviews and merges it. Nothing is released before that: the Deploy workflow releases main.
