@@ -102,6 +102,10 @@ the query builder can filter and group by `event`. Event names are `area.verb`.
   not exist. A line meant for development only says so in a `telemetry:` comment just above it.
 - Workers Logs adds the Worker name and its script version (`$metadata.scriptVersion`) to every
   event, so error spikes can be lined up with releases. See [expectations.md](expectations.md).
+- Every answer from a library's web Worker says how long the Worker took and which release wrote
+  it: `Server-Timing: Worker; dur=247; desc="2026.12.14-eef5221"`. The release is the commit's day
+  (UTC) and short name (`scripts/release.mjs`, `apps/web/lib/server-timing.ts`);
+  `curl -sI https://our-street.example.org | grep -i server-timing` shows which code a library runs.
 
 ### 1.3 Job heartbeats
 

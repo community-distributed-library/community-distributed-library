@@ -26,6 +26,7 @@ import {
 	sharedConfigFor,
 	sharedReady,
 } from "./libraries.mjs";
+import { release } from "./release.mjs";
 
 const [target, ...only] = process.argv.slice(2);
 const data = manifest();
@@ -91,7 +92,12 @@ function steps(service, config) {
 			() =>
 				run(npx[0], [...npx.slice(1), "vinext", "build"], {
 					cwd,
-					env: { CDL_WRANGLER_CONFIG: config, CLOUDFLARE_ENV: undefined },
+					env: {
+						CDL_WRANGLER_CONFIG: config,
+						CLOUDFLARE_ENV: undefined,
+						// Every answer names the release (apps/web/lib/server-timing.ts).
+						CDL_RELEASE: release(),
+					},
 				}) &&
 				run(
 					npx[0],
