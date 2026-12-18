@@ -66,6 +66,18 @@ jobs:
           mkdir -p .review
           gh pr diff "$NUMBER" --repo "$GITHUB_REPOSITORY" > .review/diff.patch
           gh pr view "$NUMBER" --repo "$GITHUB_REPOSITORY" --json title,body,author,files > .review/pull-request.json
+          # A later reading: the review before this one, and what has changed
+          # since the commit it read. Each review ends by naming that commit.
+          head="$(git rev-parse HEAD)"
+          echo "HEAD_SHA=$head" >> "$GITHUB_ENV"
+          gh api "repos/$GITHUB_REPOSITORY/issues/$NUMBER/comments?per_page=100" \
+            --jq '[.[] | select(.user.login == "github-actions[bot]" and (.body | contains("<!-- reviewed ")))] | last | .body // empty' > .review/earlier.md
+          read="$(grep -oE '<!-- reviewed [0-9a-f]{40} -->' .review/earlier.md | tail -1 | cut -d' ' -f3 || true)"
+          if [ -n "$read" ] && [ "$read" != "$head" ]; then
+            gh api -H "Accept: application/vnd.github.diff" "repos/$GITHUB_REPOSITORY/compare/$read...$head" > .review/since.patch ||
+              rm -f .review/since.patch
+          fi
+          if [ ! -s .review/earlier.md ]; then rm -f .review/earlier.md; fi
 
       - id: claude
         uses: anthropics/claude-code-action@v1
@@ -101,7 +113,9 @@ jobs:
           ANSWER: ${{ steps.claude.outputs.structured_output }}
         run: |
           comment="$(jq -r '.comment // empty' <<< "$ANSWER" 2> /dev/null || true)"
-          if [ -z "$comment" ]; then
+          if [ -n "$comment" ]; then
+            comment="$(printf '%s\n\n<!-- reviewed %s -->' "$comment" "$HEAD_SHA")"
+          else
             comment="$(printf 'The review did not finish, so this pull request has not had its second reading. [The run](%s/%s/actions/runs/%s) says why.' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID")"
           fi
           gh pr comment "$NUMBER" --repo "$GITHUB_REPOSITORY" --body "$comment"
