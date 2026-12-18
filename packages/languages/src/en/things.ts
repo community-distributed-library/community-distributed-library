@@ -217,6 +217,14 @@ export const things = {
 			],
 			action: "Go to your things",
 		},
+		meet: {
+			title: "How a handover is arranged",
+			body: [
+				"Tick the times you can usually meet. When a loan is agreed, the two of you pick a time from the next two weeks, and the times you both ticked are offered first.",
+				"Where you meet and your note are private: only the person you are handing something to sees them, and only after a time is agreed.",
+			],
+			action: "Set when you can meet",
+		},
 	},
 	/** A thing on its owner's shelf is at home, not on a shelf. */
 	stateNames: { shelved: "at its owner's" },

@@ -18,6 +18,7 @@ import { requireProfile } from "../lib/profile.ts";
 import { vocabulary } from "../lib/vocabulary.ts";
 import { WorkCard } from "./copy-card.tsx";
 import { AskTags } from "./asks/ask-parts.tsx";
+import { SPOTS, tipPicture } from "../lib/tips.ts";
 import { Callout, Empty, PageHead } from "./ui.tsx";
 import { FirstSteps } from "./first-steps.tsx";
 import { pushLabels } from "../lib/push-labels.ts";
@@ -491,6 +492,11 @@ export default async function StorefrontPage({
 			/>
 			{results.length === 0 ? (
 				<Empty
+					picture={
+						wished && !q && !selected.length
+							? tipPicture("waiting", libraryType())
+							: SPOTS.search
+					}
 					title={
 						wished && !q && !selected.length
 							? t.wishlistEmpty

@@ -2,6 +2,8 @@ import { core } from "../../lib/core.ts";
 import { strings } from "../../lib/i18n.ts";
 import { signedOut } from "../../lib/session.ts";
 import { requireProfile } from "../../lib/profile.ts";
+import { libraryType } from "../../lib/library-type.ts";
+import { tipPicture } from "../../lib/tips.ts";
 import { Callout, Empty, PageHead } from "../ui.tsx";
 import { PlainCover } from "../plain-cover.tsx";
 import { dateFormat } from "../../lib/dates.ts";
@@ -68,6 +70,7 @@ export default async function ShelfPage({
 			) : null}
 			{copies.length === 0 ? (
 				<Empty
+					picture={tipPicture("bulk", libraryType())}
 					title={t.emptyShelf}
 					hint={
 						me.assistantConnected ? t.emptyShelfHint : t.emptyShelfHintAssistant

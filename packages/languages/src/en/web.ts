@@ -1410,6 +1410,14 @@ export const web = {
 			],
 			action: "Go to your shelf",
 		},
+		meet: {
+			title: "How a handover is arranged",
+			body: [
+				"Tick the times you can usually meet. When a loan is agreed, the two of you pick a time from the next two weeks, and the times you both ticked are offered first.",
+				"Where you meet and your note are private: only the person you are handing a book to sees them, and only after a time is agreed.",
+			],
+			action: "Set when you can meet",
+		},
 	},
 	/** How this language writes a date where the app formats one itself (BCP 47). */
 	dateTags: { awayBack: "en", webhookLast: "en-GB", inviteDay: "en-GB" },

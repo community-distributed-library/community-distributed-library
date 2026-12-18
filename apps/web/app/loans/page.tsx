@@ -10,6 +10,8 @@ import { strings, type Locale, type Strings } from "../../lib/i18n.ts";
 import { signedOut } from "../../lib/session.ts";
 import { requireProfile } from "../../lib/profile.ts";
 import { loanTimer } from "../../lib/timer.ts";
+import { libraryType } from "../../lib/library-type.ts";
+import { tipPicture } from "../../lib/tips.ts";
 import { Callout, Empty, PageHead } from "../ui.tsx";
 import { PlainCover } from "../plain-cover.tsx";
 import { AvailabilityNudge } from "./availability-nudge.tsx";
@@ -164,6 +166,11 @@ export default async function LoansPage({
 			<h2>{t.myRequests}</h2>
 			{borrowing.length === 0 ? (
 				<Empty
+					picture={
+						lending.length === 0 && relaying.length === 0
+							? tipPicture("meet", libraryType())
+							: undefined
+					}
 					title={t.noRequests}
 					hint={t.noRequestsHint}
 					// Nothing going on at all: the way to start is to look around.

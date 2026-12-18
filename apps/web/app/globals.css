@@ -382,6 +382,11 @@ section[id] {
 	margin: 1rem auto 0;
 }
 
+.empty > .tip-picture {
+	display: block;
+	margin: 0 auto 0.75rem;
+}
+
 .empty strong {
 	display: block;
 	color: var(--ink);
@@ -5157,6 +5162,13 @@ button.tip-labelled {
 
 .tip-head h2 {
 	margin: 0;
+}
+
+/* Beside a page's first words: the words run round it. */
+.page-picture {
+	float: inline-end;
+	margin-block: 0 0.5rem;
+	margin-inline-start: 1rem;
 }
 
 /* In a card the words run beside it, and under it when they are long. */
