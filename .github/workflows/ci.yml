@@ -50,26 +50,31 @@ jobs:
     timeout-minutes: 40
     steps:
       # The browser tests are the long part of CI, a quarter of an hour. A
-      # branch that changes only what no page is made of (docs, the plugin,
-      # the landing page, workflows other than this one) does not run them.
-      # main always does: its result is what a release waits for. When the
-      # list of changed files cannot be had, or is too long to be whole, they
-      # run.
+      # push that changes only what no page is made of (docs, the plugin, the
+      # landing page, the release scripts and the tests of scripts, workflows
+      # other than this one) does not run them. A branch is measured against
+      # main; main is measured against what it was before the push, which
+      # had its own run.
+      # When the list of changed files cannot be had, or is too long to be
+      # whole, they run. A pull request from a fork always runs them.
       - id: pages
         env:
           GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
         run: |
-          if [ "$GITHUB_EVENT_NAME" != push ] || [ "$GITHUB_REF" = refs/heads/main ]; then
+          if [ "$GITHUB_EVENT_NAME" != push ]; then
             echo "run=1" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          files="$(gh api "repos/$GITHUB_REPOSITORY/compare/main...$GITHUB_SHA" --jq '.files[].filename' || true)"
+          base=main
+          if [ "$GITHUB_REF" = refs/heads/main ]; then base="$BEFORE"; fi
+          files="$(gh api "repos/$GITHUB_REPOSITORY/compare/$base...$GITHUB_SHA" --jq '.files[].filename' || true)"
           count="$(grep -c . <<< "$files" || true)"
           if [ "$count" = 0 ] || [ "$count" -ge 300 ] ||
-            grep -qvE '^(docs/|\.claude/|\.claude-plugin/|apps/landing/|\.github/(review\.md|ISSUE_TEMPLATE/|workflows/(claude|deploy|probe|review)\.yml)$|[^/]+\.md$)' <<< "$files"; then
+            grep -qvE '^(docs/|\.claude/|\.claude-plugin/|apps/landing/|\.github/(review\.md$|ISSUE_TEMPLATE/|scripts/|workflows/(claude|deploy|probe|review)\.yml$)|scripts/test/|[^/]+\.md$)' <<< "$files"; then
             echo "run=1" >> "$GITHUB_OUTPUT"
           else
-            echo "No page is made of what this branch changes; the browser tests do not run."
+            echo "No page is made of what this push changes; the browser tests do not run."
           fi
       - if: steps.pages.outputs.run
         uses: actions/checkout@v7
