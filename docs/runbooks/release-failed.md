@@ -12,6 +12,7 @@ after it.
 | The earlier release does not answer              | May not reach the library. Urgent.                      |
 | The release changes a database; nothing put back | May be on the new release, in whole or in part. Urgent. |
 | There was no earlier release                     | May not reach the library. Urgent.                      |
+| It is not known why nothing was put back         | May not reach the library. Urgent. The run says more.   |
 
 The newest deployment in the environment `released-staging` or `released-production` (the
 repository's **Deployments** list) still names the last release that deployed and answered: the

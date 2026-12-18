@@ -20,10 +20,13 @@ failed)
 	state="**Urgent.** The release that was live before was deployed again and does not answer, or could not be deployed. $target may not be working."
 	;;
 migration)
-	state="**Urgent.** This release changes a database, so the earlier release was not put back. $target may be running the new commit, in whole or in part, and may not be working."
+	state="**Urgent.** This release changes a database, or what it changes could not be read, so the earlier release was not put back. $target may be running the new commit, in whole or in part, and may not be working."
+	;;
+nothing)
+	state="**Urgent.** There was no earlier release to go back to, so nothing was put back. $target may not be working."
 	;;
 *)
-	state="**Urgent.** There was no earlier release to go back to, so nothing was put back. $target may not be working."
+	state="**Urgent.** The release was not put back, and it is not known why: see the run. $target may not be working."
 	;;
 esac
 
