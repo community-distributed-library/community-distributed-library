@@ -3,6 +3,8 @@ import { core } from "../../lib/core.ts";
 import { strings } from "../../lib/i18n.ts";
 import { signedOut } from "../../lib/session.ts";
 import { requireProfile } from "../../lib/profile.ts";
+import { libraryType } from "../../lib/library-type.ts";
+import { tipPicture } from "../../lib/tips.ts";
 import { Empty, PageHead } from "../ui.tsx";
 import { WorkCard } from "../copy-card.tsx";
 import { titled } from "../../lib/page-title.ts";
@@ -30,6 +32,7 @@ export default async function WishlistPage() {
 				<p className="muted">{t.wishlistHint}</p>
 			) : (
 				<Empty
+					picture={tipPicture("waiting", libraryType())}
 					title={t.wishlistEmpty}
 					hint={t.wishlistEmptyHint}
 					action={{ href: "/", label: t.emptyBrowse }}

@@ -420,7 +420,7 @@ export const web = {
 	meetingNoteHint:
 		"e.g. Please knock, don't ring — the baby sleeps. Or: it's in the box by the door.",
 	meetingPlacePrivacy:
-		"Shown only to the person you are handing a book to, and only after a time is agreed.",
+		"Shown only to the person who comes to you, and only after a time is agreed.",
 	handoffOut: "Handing it over",
 	handoffBack: "Handing it back",
 	addToCalendar: "Add to calendar:",
@@ -459,7 +459,10 @@ export const web = {
 	availabilityNudge:
 		"You have not said when you can meet yet. Fill in your times and a handoff is easy to arrange.",
 	fallbackHanded: "Met without the code? Use “Mark as handed over” below.",
+	/** The browser's tab and a search result: named after the tools, so a developer looking for them knows this is it. */
 	connectTitle: "Connect an assistant: MCP server, WebMCP and API",
+	/** The page's own heading: short. The page names the tools further down. */
+	connectHeading: "Connect an assistant",
 	connectIntro:
 		"The library has no assistant of its own. Use the one you already have, Claude, ChatGPT or another: it acts as you, and only with the permissions you allow.",
 	connectAddress: "Server address",
@@ -1409,6 +1412,14 @@ export const web = {
 				"The catalogue marks it ‘free to a good home’.",
 			],
 			action: "Go to your shelf",
+		},
+		meet: {
+			title: "How a handover is arranged",
+			body: [
+				"Tick the times you can usually meet. When a loan is agreed, the two of you pick a time from the next two weeks, and the times you both ticked are offered first.",
+				"Where you meet and your note are private: only the person who comes to you sees them, and only after a time is agreed.",
+			],
+			action: "Set when you can meet",
 		},
 	},
 	/** How this language writes a date where the app formats one itself (BCP 47). */

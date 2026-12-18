@@ -344,6 +344,7 @@
 		"Does anyone nearby have The Hobbit? Ask for it for me",
 		"I am away until the 20th: hold my books until then"
 	],
+	"connectHeading": "Connect an assistant",
 	"connectIntro": "The library has no assistant of its own. Use the one you already have, Claude, ChatGPT or another: it acts as you, and only with the permissions you allow.",
 	"connectManage": "Every connection is listed on your profile, where you can disconnect it.",
 	"connectSayHint": "Once it is connected, ask in your own words. It does the typing.",
@@ -908,7 +909,7 @@
 	"meetingNoteHint": "e.g. Please knock, don't ring — the baby sleeps. Or: it's in the box by the door.",
 	"meetingPlace": "Where you meet (private)",
 	"meetingPlaceHint": "e.g. 12 Church Road, ring the top bell — or the café on the corner",
-	"meetingPlacePrivacy": "Shown only to the person you are handing a book to, and only after a time is agreed.",
+	"meetingPlacePrivacy": "Shown only to the person who comes to you, and only after a time is agreed.",
 	"meetingPlaceSet": "Place",
 	"memberErased": "The member was deleted.",
 	"memberJoined": "Joined",
@@ -1634,6 +1635,14 @@
 				"The catalogue marks it ‘free to a good home’."
 			],
 			"action": "Go to your shelf"
+		},
+		"meet": {
+			"title": "How a handover is arranged",
+			"body": [
+				"Tick the times you can usually meet. When a loan is agreed, the two of you pick a time from the next two weeks, and the times you both ticked are offered first.",
+				"Where you meet and your note are private: only the person who comes to you sees them, and only after a time is agreed."
+			],
+			"action": "Set when you can meet"
 		}
 	},
 	"tipsAll": "All tips",

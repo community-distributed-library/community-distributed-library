@@ -8,6 +8,7 @@ import type { Locale, Strings } from "../lib/i18n.ts";
 import { MembersOnly } from "./members-only.tsx";
 import { MoreButton } from "./more-button.tsx";
 import { PlainCover } from "./plain-cover.tsx";
+import { SPOTS } from "../lib/tips.ts";
 import { Empty } from "./ui.tsx";
 import { TagChips } from "./tag-chips.tsx";
 import {
@@ -201,7 +202,11 @@ export async function GuestShelves({
 				<span className="muted listing-total">{t.booksTotal(total)}</span>
 			</div>
 			{results.length === 0 && narrowed ? (
-				<Empty title={t.noResults} action={{ href: "/", label: t.allBooks }} />
+				<Empty
+					picture={SPOTS.search}
+					title={t.noResults}
+					action={{ href: "/", label: t.allBooks }}
+				/>
 			) : null}
 
 			<div className="grid" id="listing">

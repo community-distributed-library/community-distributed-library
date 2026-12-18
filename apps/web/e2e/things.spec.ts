@@ -359,7 +359,10 @@ test.describe("a library of things", () => {
 		await expect(form).toBeVisible();
 		await expect(form.locator("#ask-what")).toHaveValue(what);
 		await form.locator("#ask-note").fill("Hand saw or small chainsaw");
-		await form.locator("input[name=by][value=week]").check({ force: true });
+		// Its label is what a person taps: the radio itself is not drawn.
+		const week = form.locator("input[name=by][value=week]");
+		await form.locator("label:has(input[name=by][value=week])").click();
+		await expect(week).toBeChecked();
 		await form.locator("button[type=submit]").click();
 		await expect(page).toHaveURL(/\/loans\?asked=1/);
 		const card = page.locator("#asks .ask-card", { hasText: what });

@@ -155,6 +155,7 @@ export default async function SettingsPage({
 				{ready && availability?.status === 200 ? (
 					<section id="availability" className="account-group">
 						<h2>{t.availabilityTitle}</h2>
+						<Tipped id="meet" t={t} action={false} />
 						<input type="hidden" name="withAvailability" value="1" />
 						<AvailabilityFields
 							value={availability.body}

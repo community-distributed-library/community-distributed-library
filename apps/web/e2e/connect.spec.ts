@@ -34,12 +34,16 @@ test.describe("connecting an assistant", () => {
 	});
 });
 
-/** Named after the tools, so a developer looking for them knows this is it. */
+/**
+ * The tab is named after the tools, so a developer looking for them knows
+ * this is it. The heading is short, and the page names them further down.
+ */
 test.describe("the connect page for developers", () => {
 	test("names the MCP server, WebMCP and the API", async ({ page }) => {
 		await page.goto("/connect");
-		await expect(page.locator("h1")).toHaveText(
-			"Connect an assistant: MCP server, WebMCP and API",
+		await expect(page.locator("h1")).toHaveText("Connect an assistant");
+		await expect(page.locator("main")).toContainText(
+			/REST API[\s\S]*MCP server[\s\S]*WebMCP/,
 		);
 		await expect(page).toHaveTitle(
 			/^Connect an assistant: MCP server, WebMCP and API/,

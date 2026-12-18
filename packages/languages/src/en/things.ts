@@ -69,8 +69,6 @@ export const things = {
 		"Things you have that go straight to the next borrower. Arrange the handoff on each loan.",
 	availabilityHint:
 		"Tick the times you can usually hand something over. Slots you share with the other person are offered first.",
-	meetingPlacePrivacy:
-		"Shown only to the person you are handing something to, and only after a time is agreed.",
 	needsTimeHint:
 		"Accepted a day ago and no time yet. Pick one below so it can change hands.",
 	consentHint:
@@ -216,6 +214,14 @@ export const things = {
 				"The list marks it ‘free to a good home’.",
 			],
 			action: "Go to your things",
+		},
+		meet: {
+			title: "How a handover is arranged",
+			body: [
+				"Tick the times you can usually meet. When a loan is agreed, the two of you pick a time from the next two weeks, and the times you both ticked are offered first.",
+				"Where you meet and your note are private: only the person who comes to you sees them, and only after a time is agreed.",
+			],
+			action: "Set when you can meet",
 		},
 	},
 	/** A thing on its owner's shelf is at home, not on a shelf. */

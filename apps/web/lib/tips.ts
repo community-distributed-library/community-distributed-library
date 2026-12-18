@@ -17,6 +17,7 @@ export const TIPS: Record<TipId, string> = {
 	extend: "/loans",
 	limit: "/settings",
 	gift: "/shelf",
+	meet: "/settings#availability",
 };
 
 export const tipIds = Object.keys(TIPS) as TipId[];
@@ -35,6 +36,7 @@ const PICTURES: Record<LibraryType, Record<TipId, string>> = {
 		extend: "extend",
 		limit: "limit",
 		gift: "gift",
+		meet: "handover",
 	},
 	things: {
 		bulk: "things-bulk",
@@ -43,6 +45,7 @@ const PICTURES: Record<LibraryType, Record<TipId, string>> = {
 		extend: "things-extend",
 		limit: "things-limit",
 		gift: "things-gift",
+		meet: "things-handover",
 	},
 };
 
@@ -50,7 +53,21 @@ const PICTURES: Record<LibraryType, Record<TipId, string>> = {
 export const tipPicture = (id: TipId, type: LibraryType): string =>
 	`/tips/${PICTURES[type][id]}.webp`;
 
-/** Every drawing a tip can show: what public/tips must hold. */
+/**
+ * Drawings of the same kind that no tip owns: beside a page's first words,
+ * or where a list has nothing in it yet.
+ */
+export const SPOTS = {
+	/** Talking to an assistant: the page that says how to connect one. */
+	connect: "/tips/connect.webp",
+	/** Looking, and finding nothing. */
+	search: "/tips/search.webp",
+} as const;
+
+/** Every drawing there is: what public/tips must hold. */
 export const tipPictures = [
-	...new Set(Object.values(PICTURES).flatMap((byTip) => Object.values(byTip))),
+	...new Set([
+		...Object.values(PICTURES).flatMap((byTip) => Object.values(byTip)),
+		...Object.values(SPOTS).map((path) => path.slice(6, -5)),
+	]),
 ];

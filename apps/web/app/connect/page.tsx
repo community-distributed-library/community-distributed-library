@@ -1,6 +1,7 @@
 import { getMe } from "../../lib/profile.ts";
 import { env } from "cloudflare:workers";
 import { pages, strings } from "../../lib/i18n.ts";
+import { SPOTS } from "../../lib/tips.ts";
 import { PageHead } from "../ui.tsx";
 import { CopyButton } from "../copy-button.tsx";
 import { core } from "../../lib/core.ts";
@@ -53,7 +54,14 @@ export default async function ConnectPage({
 
 	return (
 		<main className="narrow connect">
-			<PageHead title={t.connectTitle} />
+			<PageHead title={t.connectHeading} />
+			<img
+				className="tip-picture page-picture"
+				src={SPOTS.connect}
+				alt=""
+				width={320}
+				height={320}
+			/>
 			<p className="connect-lead">{t.connectIntro}</p>
 
 			{/* Why bother, first: what saying a sentence spares you. */}

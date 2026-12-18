@@ -59,7 +59,7 @@ for (const locale of ["en", "he"] as const) {
 		}) => {
 			await page.goto("/tips");
 			const tips = page.locator("main .tip");
-			await expect(tips).toHaveCount(6);
+			await expect(tips).toHaveCount(7);
 			await expect(tips.first().locator("h2")).toHaveText(say.bulk);
 			for (const tip of await tips.all()) {
 				await expect(tip.locator("a")).toHaveCount(1);
@@ -120,6 +120,37 @@ for (const locale of ["en", "he"] as const) {
 		});
 	});
 }
+
+test("a list with nothing in it, and the way to an assistant, have a drawing", async ({
+	page,
+}) => {
+	const drawn = async (picture: string) => {
+		const image = page.locator('main img.tip-picture[src="' + picture + '"]');
+		await expect(image).toHaveCount(1);
+		await image.scrollIntoViewIfNeeded();
+		await expect
+			.poll(() => image.evaluate((node: HTMLImageElement) => node.naturalWidth))
+			.toBeGreaterThan(0);
+		// Decoration: the words beside it say everything.
+		await expect(image).toHaveAttribute("alt", "");
+	};
+	await page.goto("/?q=zzzz-nothing-is-called-this&lang=en");
+	await drawn("/tips/search.webp");
+	await page.goto("/connect");
+	await drawn("/tips/connect.webp");
+});
+
+test("the times to meet have a tip that says who sees the place", async ({
+	page,
+}) => {
+	await page.goto("/settings?lang=en");
+	await page
+		.getByRole("button", { name: "How a handover is arranged" })
+		.click();
+	const sheet = page.locator("#tip-meet");
+	await expect(sheet).toBeVisible();
+	await expect(sheet).toContainText("only after a time is agreed");
+});
 
 test("a tip opens without script", async ({ browser }) => {
 	const context = await browser.newContext({
