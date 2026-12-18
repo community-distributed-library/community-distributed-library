@@ -1,4 +1,4 @@
-Connect an assistant: MCP server, WebMCP and API
+Connect an assistant
 The library has no assistant of its own. Use the one you already have, Claude, ChatGPT or another: it acts as you, and only with the permissions you allow.
 What you can say
 Once it is connected, ask in your own words. It does the typing.

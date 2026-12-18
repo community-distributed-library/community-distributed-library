@@ -54,7 +54,7 @@ export default async function ConnectPage({
 
 	return (
 		<main className="narrow connect">
-			<PageHead title={t.connectTitle} />
+			<PageHead title={t.connectHeading} />
 			<img
 				className="tip-picture page-picture"
 				src={SPOTS.connect}

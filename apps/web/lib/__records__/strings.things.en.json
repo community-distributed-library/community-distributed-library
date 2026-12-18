@@ -344,6 +344,7 @@
 		"Does anyone nearby have a pressure washer? Ask to borrow it on Saturday",
 		"I am away until the 20th: hold my things until then"
 	],
+	"connectHeading": "Connect an assistant",
 	"connectIntro": "The library has no assistant of its own. Use the one you already have, Claude, ChatGPT or another: it acts as you, and only with the permissions you allow.",
 	"connectManage": "Every connection is listed on your profile, where you can disconnect it.",
 	"connectSayHint": "Once it is connected, ask in your own words. It does the typing.",

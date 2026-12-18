@@ -459,7 +459,10 @@ export const web = {
 	availabilityNudge:
 		"You have not said when you can meet yet. Fill in your times and a handoff is easy to arrange.",
 	fallbackHanded: "Met without the code? Use “Mark as handed over” below.",
+	/** The browser's tab and a search result: named after the tools, so a developer looking for them knows this is it. */
 	connectTitle: "Connect an assistant: MCP server, WebMCP and API",
+	/** The page's own heading: short. The page names the tools further down. */
+	connectHeading: "Connect an assistant",
 	connectIntro:
 		"The library has no assistant of its own. Use the one you already have, Claude, ChatGPT or another: it acts as you, and only with the permissions you allow.",
 	connectAddress: "Server address",
