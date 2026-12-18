@@ -4,7 +4,9 @@ import { BORROWER, CORE, asMember, disconnectAll } from "./library.ts";
 /**
  * Bring your own AI: a member without an assistant is told, in one line where
  * it would save them work, that theirs could do it. Once one is connected,
- * the lines go. The menu's way to it is there for everyone.
+ * the lines go, but for the one where a book is added: it carries the tip
+ * that says what to tell the assistant, which is of most use then. The menu's
+ * way to it is there for everyone.
  */
 const asBorrower = { "X-Member-Id": BORROWER.id };
 
@@ -77,11 +79,13 @@ test.describe("suggesting your own assistant", () => {
 				page.locator(".assistant-hint", { hasText: say.item }),
 			).toHaveCount(1);
 
-			// Connected: no more suggestions anywhere.
+			// Connected: no more suggestions to connect one. Where a book is
+			// added the line stays, with its tip and without the way to connect.
 			await connectOne(request);
 			await page.goto("/shelf/add");
-			await expect(page.locator("h1")).toBeVisible();
-			await expect(page.getByText(say.add)).toHaveCount(0);
+			await expect(add).toHaveCount(1);
+			await expect(add.locator('a[href="/connect"]')).toHaveCount(0);
+			await expect(add.locator("button.tip-button")).toHaveCount(1);
 			await page.goto("/shelf");
 			await expect(page.locator(".assistant-hint")).toHaveCount(0);
 			await page.goto(`/shelf/${copy}`);

@@ -87,14 +87,19 @@ export default async function AddCopyPage({
 			) : null}
 			{first ? <Callout>{t.firstBook}</Callout> : null}
 			{/* A pile goes faster through the member's own assistant: said on
-			    every visit, until they have one connected. */}
-			{assistantConnected ? null : (
-				<div className="callout">
-					<Tipped id="bulk" t={t} className="" action={false}>
-						{t.assistantAdd} <a href="/connect">{t.assistantHow}</a>
-					</Tipped>
-				</div>
-			)}
+			    every visit, with the tip that says how. The way to connect one
+			    is offered until they have one. */}
+			<div className="callout">
+				<Tipped id="bulk" t={t} className="" action={false}>
+					{t.assistantAdd}
+					{assistantConnected ? null : (
+						<>
+							{" "}
+							<a href="/connect">{t.assistantHow}</a>
+						</>
+					)}
+				</Tipped>
+			</div>
 			{merged ? <Callout>{t.booksMerged}</Callout> : null}
 			{kept ? <Callout>{t.booksKeptApart}</Callout> : null}
 			{twin && mine && dupe ? (
