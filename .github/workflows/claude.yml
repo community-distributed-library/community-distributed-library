@@ -51,6 +51,8 @@ jobs:
     concurrency:
       group: claude-${{ github.event.issue.number }}
       cancel-in-progress: false
+    outputs:
+      opened: ${{ steps.open.outputs.number }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -76,6 +78,7 @@ jobs:
       # The action leaves a branch and a link; this opens the pull request,
       # so an issue nobody is watching still ends in one.
       - name: Open the pull request
+        id: open
         if: github.event.issue.pull_request == null && steps.claude.outputs.branch_name != ''
         env:
           GH_TOKEN: ${{ github.token }}
@@ -93,4 +96,20 @@ jobs:
             exit 0
           fi
           gh pr create --base main --head "$BRANCH" --title "$TITLE" \
-            --body "$(printf 'Closes #%s.\n\nWritten by Claude from the issue. CI runs on the branch; merge when it is green and you are happy with it.' "$NUMBER")"
+            --body "$(printf 'Closes #%s.\n\nWritten by Claude from the issue. CI runs on the branch, and a second Claude session reviews it; merge when it is green and you are happy with it.' "$NUMBER")"
+          echo "number=$(gh pr list --head "$BRANCH" --json number --jq '.[0].number')" >> "$GITHUB_OUTPUT"
+
+  # A pull request opened with the built-in token starts no workflow, so the
+  # Review workflow is asked for by number. Its own job, so that the job
+  # Claude works in holds no right to start workflows.
+  review:
+    needs: work
+    if: needs.work.outputs.opened != ''
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          OPENED: ${{ needs.work.outputs.opened }}
+        run: gh workflow run review.yml --repo "$GITHUB_REPOSITORY" -f number="$OPENED"
