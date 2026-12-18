@@ -138,6 +138,13 @@ The Claude workflow (`.github/workflows/claude.yml`) starts you on an issue the 
 - Never push to main, never deploy. Commit to your branch; the workflow opens the pull request,
   CI runs on it, a person merges, and the Deploy workflow releases.
 
+## Reviewing a pull request
+
+The Review workflow (`.github/workflows/review.yml`) starts you as the second reader of a pull
+request you did not write. [.github/review.md](.github/review.md) says what to look for and what to
+post: secrets and safety first, then bugs, words a member reads, and parts the change did not
+need. You change no file and you never merge; your one output is a comment.
+
 ## Privacy
 
 - Log through `log` from `@cdl/contracts`, never `console.*`. Events carry ids and counts only.

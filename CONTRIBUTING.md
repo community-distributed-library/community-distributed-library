@@ -103,6 +103,11 @@ Prettier, typecheck, the builds, the library check and every test; the other run
 against a local stack. CI does not deploy; once it passes on main, the Deploy workflow
 (`.github/workflows/deploy.yml`) releases to the operator's staging library, then to every library.
 
+A pull request from a branch of this repository is also read by a Claude session that did not write
+it (`.github/workflows/review.yml`). It leaves one comment: what it would not merge, what it would
+change, and what the owner should look at. What it looks for is in
+[.github/review.md](.github/review.md). It is advice; CI and the person who merges decide.
+
 ## 4. Commit it
 
 One change per commit. The message is one plain sentence that says what changed, as a member or an

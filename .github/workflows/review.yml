@@ -1,0 +1,81 @@
+name: Review
+
+# A second reader for every pull request: a Claude session that did not write
+# the change reads the diff against .github/review.md and leaves one comment.
+# It reads what tests cannot judge: secrets, who may see what, words a member
+# reads, and parts the change did not need. It is advice. CI is still the
+# gate, and merging is still a person's decision.
+#
+# It can do nothing but read and comment: this job may not write to the
+# repository, holds no Cloudflare key and no manifest, installs nothing and
+# runs none of the pull request's code.
+#
+# It runs for branches of this repository only. A pull request from a fork is
+# a stranger's code; it gets no review here (and the action would skip it).
+#
+# The Claude workflow opens its pull requests with the built-in token, which
+# starts no workflow, so it asks for this one by number (workflow_dispatch).
+#
+# Needs: the same as the Claude workflow (the Claude GitHub App, the secret
+# CLAUDE_CODE_OAUTH_TOKEN).
+
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review, reopened]
+  workflow_dispatch:
+    inputs:
+      number:
+        description: The pull request's number
+        required: true
+        type: number
+
+permissions:
+  contents: read
+
+# A newer push supersedes the review of the older one.
+concurrency:
+  group: review-${{ github.event.pull_request.number || inputs.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+      !github.event.pull_request.draft)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: write
+      id-token: write # exchanged for the Claude GitHub App's token
+    env:
+      NUMBER: ${{ github.event.pull_request.number || inputs.number }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/pull/${{ env.NUMBER }}/head
+          persist-credentials: false
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # Claude's own pull requests are reviewed too: its pushes come from
+          # the Claude GitHub App.
+          allowed_bots: claude
+          # Only the number goes in: the title and the description are the
+          # author's words, and Claude reads them as what it reviews.
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ env.NUMBER }}
+
+            Review this pull request. Its branch is checked out in the working directory.
+            Follow .github/review.md exactly: it says what to look for and what to post.
+            Post your review as one comment with `gh pr comment ${{ env.NUMBER }}`.
+            Post nothing else, and do not answer in a message.
+          # The list of tools is the whole of what it may do: read, and comment.
+          claude_args: >-
+            --max-turns 40
+            --permission-mode default
+            --allowedTools "Read,Glob,Grep,Bash(gh pr diff:*),Bash(gh pr view:*),Bash(gh pr comment:*)"
+            --disallowedTools "Edit,Write,NotebookEdit,WebFetch,WebSearch"
