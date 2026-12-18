@@ -179,7 +179,7 @@ Opening a library also sets up how you hear about trouble, and how to ask about 
   failure to it and the ops Worker sends the email, from the library's address. It skips Cloudflare's
   "Potential vulnerability scan" Issues (bots probing for `wp-config.php` and the like), which the
   Monday email counts instead. Certificate alerts still come from Cloudflare.
-- **From outside.** A GitHub workflow asks every library every 15 minutes whether it works, and
+- **From outside.** A GitHub workflow asks every library once a day whether it works, and
   opens an issue when one does not (it needs the GitHub CLI signed in when you run
   `npm run observe`). `npm run probe` asks the same from your computer. Keep **Bot Fight Mode**
   off for your domain (**Security** > **Settings**): it challenges GitHub's runners, so the probe

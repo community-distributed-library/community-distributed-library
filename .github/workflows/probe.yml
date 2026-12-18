@@ -8,10 +8,15 @@ name: Probe
 # failure names its library only by a label (scripts/probe.mjs). A failure opens
 # an issue (GitHub emails the repository's watchers), and the issue is closed
 # when every library answers again. It only reads; releases are the Deploy workflow's.
+#
+# Once a day. The checks that run all day are Cloudflare's (core's checks and
+# its look for late jobs, every 15 minutes); this is the one look from outside,
+# and it is kept rare so that it costs GitHub little. Run it by hand
+# (workflow_dispatch) when you want an answer now.
 
 on:
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "23 6 * * *"
   workflow_dispatch:
 
 permissions:

@@ -98,7 +98,8 @@ switch the local library to books, run the things project last, and leave it len
 A fix comes with a test that fails without it, in the existing test file for that module. A change
 to what a page shows comes with a look at it in both languages, on a phone and on a wide screen.
 
-CI (`.github/workflows/ci.yml`) runs on every push and pull request, in two jobs: one runs types,
+CI (`.github/workflows/ci.yml`) runs once for every commit pushed, and on a pull request from a
+fork, in two jobs: one runs types,
 Prettier, typecheck, the builds, the library check and every test; the other runs the browser tests
 against a local stack. CI does not deploy; once it passes on main, the Deploy workflow
 (`.github/workflows/deploy.yml`) releases to the operator's staging library, then to every library.
