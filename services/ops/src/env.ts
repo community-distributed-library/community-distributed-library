@@ -54,6 +54,16 @@ export interface Env {
 	OPS_TOKEN?: string;
 	/** Secret: what Cloudflare's alert webhook sends in cf-webhook-auth. */
 	ALERTS_SECRET?: string;
+	/**
+	 * The GitHub App that opens an issue for a failure (src/github.ts): the
+	 * repository as owner/name, the app's id and its installation there. A
+	 * deploy writes them from the manifest (shared.ops.github); may be empty.
+	 */
+	GITHUB_REPOSITORY?: string;
+	GITHUB_APP_ID?: string;
+	GITHUB_INSTALLATION?: string;
+	/** Secret: the app's private key, PKCS#8 in PEM (.keys/github-app.pem). */
+	GITHUB_APP_KEY?: string;
 	/** Grants and client registrations of MCP clients that sign in. */
 	OAUTH_KV: KVNamespace;
 	OAUTH_PROVIDER: OAuthHelpers;

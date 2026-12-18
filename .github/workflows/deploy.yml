@@ -12,6 +12,12 @@ name: Deploy
 # is older than the record, so an old run approved late cannot put old code
 # over new.
 #
+# A release that fails once it has begun to deploy (a deploy step, or the
+# probe after it) is undone: the commit the record names is deployed again,
+# and an issue labelled `release-failed` says so. A release that changes a
+# database is not undone by itself; the issue says that instead
+# (docs/runbooks/release-failed.md).
+#
 # Run by hand (Actions → Deploy → Run workflow, on main) to release main's
 # tip again; tick "everything" after a change to the manifest alone.
 #
@@ -126,10 +132,11 @@ jobs:
     if: needs.plan.outputs.staging == 'true'
     runs-on: ubuntu-latest
     environment: staging
-    timeout-minutes: 30
+    timeout-minutes: 45
     permissions:
       contents: read
       deployments: write # records what staging runs, in the last step only
+      issues: write # says that a release failed
     # One release at a time to the one staging library; a newer push waits.
     concurrency:
       group: deploy-staging
@@ -165,6 +172,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: node scripts/rehearse-migrations.mjs "$STAGING"
       - name: Deploy staging
+        id: deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: npm run deploy -- "$STAGING"
@@ -175,6 +183,23 @@ jobs:
           CDL_LIBRARY_HOSTS="$STAGING_HOST" node scripts/probe.mjs && exit 0
           sleep 60
           CDL_LIBRARY_HOSTS="$STAGING_HOST" node scripts/probe.mjs
+      # A release that failed once it began to deploy: the release that was
+      # live before is put back (not when this one changes a database), and
+      # an issue says what happened. The job still ends in failure, and
+      # nothing is recorded.
+      - name: Go back to the release before
+        id: back
+        if: failure() && contains(fromJSON('["success", "failure"]'), steps.deploy.conclusion)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: bash .github/scripts/rollback.sh staging
+      - name: Say that the release failed
+        if: failure() && contains(fromJSON('["success", "failure"]'), steps.deploy.conclusion)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OUTCOME: ${{ steps.back.outputs.outcome }}
+        run: bash .github/scripts/release-failed.sh staging "$OUTCOME"
       - name: Record what staging runs
         env:
           GH_TOKEN: ${{ github.token }}
@@ -190,10 +215,11 @@ jobs:
       (needs.staging.result == 'success' || needs.staging.result == 'skipped')
     runs-on: ubuntu-latest
     environment: production
-    timeout-minutes: 60
+    timeout-minutes: 90
     permissions:
       contents: read
       deployments: write # records what production runs, in the last step only
+      issues: write # says that a release failed
     concurrency:
       group: deploy-production
       cancel-in-progress: false
@@ -227,6 +253,7 @@ jobs:
       - run: npm run check:libraries
       # No rehearsal here: it would copy members' data to GitHub.
       - name: Deploy shared
+        id: deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: npm run deploy -- shared
@@ -239,6 +266,23 @@ jobs:
           node scripts/probe.mjs && exit 0
           sleep 60
           node scripts/probe.mjs
+      # A release that failed once it began to deploy: the release that was
+      # live before is put back (not when this one changes a database), and
+      # an issue says what happened. The job still ends in failure, and
+      # nothing is recorded.
+      - name: Go back to the release before
+        id: back
+        if: failure() && contains(fromJSON('["success", "failure"]'), steps.deploy.conclusion)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: bash .github/scripts/rollback.sh production
+      - name: Say that the release failed
+        if: failure() && contains(fromJSON('["success", "failure"]'), steps.deploy.conclusion)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OUTCOME: ${{ steps.back.outputs.outcome }}
+        run: bash .github/scripts/release-failed.sh production "$OUTCOME"
       - name: Record what production runs
         env:
           GH_TOKEN: ${{ github.token }}

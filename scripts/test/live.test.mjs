@@ -88,7 +88,7 @@ describe("live.sh", () => {
 		assert.equal(out, "feed09");
 		assert.equal(
 			calls[0].args[1],
-			"repos/example/library/deployments?environment=released-staging&per_page=10",
+			"repos/example/library/deployments?environment=released-staging&per_page=100",
 		);
 		// The tag is not asked for when there is a record.
 		assert.equal(calls.length, 2);

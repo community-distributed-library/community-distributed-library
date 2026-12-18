@@ -331,6 +331,17 @@ failure policies post only to its `/alerts` inbox, which checks the shared secre
 counts those instead. Without the ops Worker, Cloudflare emails every failure itself. The email
 links to a runbook and names the ops tool `explain_alert`.
 
+**An issue for a failure.** When the ops Worker is given a GitHub App
+(`npm run ops -- --github-repository <owner/name> --github-app <id> --github-installation <id>`,
+with the app's key in `.keys/github-app.pem`), each failure it emails also becomes an issue
+labelled `alert` in that repository, where a fix is proposed and reviewed
+(`services/ops/src/github.ts`). The issue is public where the repository is, so it holds no
+library's name, no Worker's name and none of the failure's words: only which part failed, the
+runbook, and the alert's id for `explain_alert`. The same failure adds a line to its issue while
+that is open, and opens a new one after it was closed. Nothing closes it by itself: Cloudflare
+tells of a failure once, so silence does not mean it is over. The app may write issues in that one
+repository and nothing else.
+
 **Certificates.** A second policy, of type `universal_ssl_event_type`, emails when a library's
 address may stop working over HTTPS. It comes straight from Cloudflare.
 

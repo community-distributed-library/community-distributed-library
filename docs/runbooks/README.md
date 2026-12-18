@@ -13,7 +13,8 @@ follows [restore.md](restore.md).
 | Alert                         | How it reaches you                                                    | Runbook                                            |
 | ----------------------------- | --------------------------------------------------------------------- | -------------------------------------------------- |
 | A library is not working      | GitHub issue from the outside probe                                   | [library-down.md](library-down.md)                 |
-| A Worker is failing           | Email from Workers Issues                                             | [new-failure.md](new-failure.md)                   |
+| A release failed              | GitHub issue from the Deploy workflow                                 | [release-failed.md](release-failed.md)             |
+| A Worker is failing           | Email from Workers Issues, and a GitHub issue labelled `alert`        | [new-failure.md](new-failure.md)                   |
 | Members can't sign in         | Issue `check.failed sign_in_mail_failing`                             | [sign-in-mail-failing.md](sign-in-mail-failing.md) |
 | Emails stuck                  | Issue `check.failed emails_stuck`                                     | [emails-stuck.md](emails-stuck.md)                 |
 | Loan requests not delivered   | Issue `check.failed held_notices_stuck`                               | [held-notices-stuck.md](held-notices-stuck.md)     |

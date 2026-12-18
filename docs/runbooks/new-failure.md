@@ -4,6 +4,12 @@
 the first time a new kind of failure happens on a Worker: an uncaught exception, a 5xx answer, or an
 error the code logged.
 
+Where the ops Worker has a GitHub App (`npm run ops`), the failure is also an issue labelled
+`alert` in the project's repository. The repository is public, so the issue says only which part
+failed, this runbook and the alert's id: ask the ops MCP (`explain_alert`) for the rest, and keep
+the library's name and the failure's words out of the comments. The same failure adds a line to its
+issue while that is open. Close the issue when the fix has been released.
+
 **Means:** depends on the event. The Issue's message is the event name, such as `request.failed`,
 `email.send_failed` or `check.failed emails_stuck`. Events that have their own runbook name it in
 their `runbook` field.

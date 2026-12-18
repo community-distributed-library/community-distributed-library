@@ -63,5 +63,10 @@
     // The operator's address (scripts/observe.mjs --email): told of every
     // failure, besides the library's admins. A deploy writes it.
     "ALERTS_EMAIL": "",
+    // The GitHub App that opens an issue for a failure (src/github.ts), and
+    // the repository it writes to. A deploy writes them; empty, no issues.
+    "GITHUB_REPOSITORY": "",
+    "GITHUB_APP_ID": "",
+    "GITHUB_INSTALLATION": "",
   },
 }

@@ -332,6 +332,11 @@ function opsConfig(config, data) {
 		FROM_ADDRESS: data.libraries[0].address,
 		// The operator, told of every failure.
 		ALERTS_EMAIL: operatorEmail(data),
+		// Where a failure becomes an issue, and the app that opens it
+		// (scripts/ops.mjs --github); without them, no issues.
+		GITHUB_REPOSITORY: ops.github?.repository ?? "",
+		GITHUB_APP_ID: String(ops.github?.appId ?? ""),
+		GITHUB_INSTALLATION: String(ops.github?.installation ?? ""),
 	};
 }
 
