@@ -335,8 +335,9 @@ links to a runbook and names the ops tool `explain_alert`.
 address may stop working over HTTPS. It comes straight from Cloudflare.
 
 **The outside probe.** Cloudflare cannot say that Cloudflare itself is unreachable, nor that a job
-stopped altogether. `.github/workflows/probe.yml` runs `scripts/probe.mjs` every 15 minutes from
-GitHub. For each library it asks for `/`, `/api/v1/health` and
+stopped altogether. `.github/workflows/probe.yml` runs `scripts/probe.mjs` once a day from
+GitHub: the checks that run all day are Cloudflare's, and a library that stops answering between
+two looks is found by the next one, up to a day later. For each library it asks for `/`, `/api/v1/health` and
 `mcp.<host>/.well-known/oauth-authorization-server`. On a failure it asks again a minute later. If
 it fails twice, it opens, or comments on, a GitHub issue labelled `library-down`, and it closes that
 issue when every library answers again. The hosts come from the repository secret

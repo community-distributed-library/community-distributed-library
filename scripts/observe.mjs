@@ -466,7 +466,7 @@ async function main() {
 		});
 		if (set.status === 0)
 			console.log(
-				`✓ GitHub probes ${data.libraries.length} libraries every 15 minutes`,
+				`✓ GitHub probes ${data.libraries.length} libraries once a day`,
 			);
 		else
 			console.log(

@@ -27,7 +27,7 @@ nothing: no account, no usage numbers, no error reports.
 | GitHub, your own copy of the project                    | Your libraries' addresses, only if `gh` is signed in  |
 
 With GitHub's `gh` tool signed in on your computer, your libraries' addresses are saved in your own
-copy of the project on GitHub, which then visits each one every 15 minutes to see that it answers.
+copy of the project on GitHub, which then visits each one once a day to see that it answers.
 Without `gh`, nothing goes there.
 
 ## How long it is kept

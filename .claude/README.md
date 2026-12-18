@@ -53,7 +53,7 @@ Commands from your copy of the library's code, on your computer:
 - `git status`, `node --version`, and `curl` to see that your library answers and to find your
   neighbourhood on the map;
 - GitHub's `gh`, only if you have it signed in: it saves your libraries' addresses in your own
-  copy of the project on GitHub, which then visits them every 15 minutes to see that they answer.
+  copy of the project on GitHub, which then visits them once a day to see that they answer.
 
 You run two kinds of line yourself, when Claude gives them to you: the ones that bring code onto
 your computer (`git clone`, `git pull`, `npm i`), and the one that connects Claude Code to your own
