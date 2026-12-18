@@ -35,6 +35,9 @@
 	--paper-4: #d9e0e8;
 	--paper-5: #e3e3cc;
 	--paper-6: #ecd9d9;
+	/* The paper the drawings are printed on: the same in the dark, where a
+	   drawing keeps its own paper so that its ink can be seen. */
+	--drawing-paper: #fbeecb;
 	/* Shape: a slight softening, never a pill. Anything that holds things is
 	   rounded by --radius; anything you press or type into, and small boxes,
 	   by --radius-sm. Only true circles (a count, a step number) go round. */

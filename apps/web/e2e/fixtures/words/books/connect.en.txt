@@ -1,8 +1,8 @@
 Connect an assistant: MCP server, WebMCP and API
-Use the assistant you already have, Claude, ChatGPT or another, with the library. It acts as you, and only with the permissions you allow.
+The library has no assistant of its own. Use the one you already have, Claude, ChatGPT or another: it acts as you, and only with the permissions you allow.
 What you can say
 Once it is connected, ask in your own words. It does the typing.
-Add the books in this photo to my shelf
+Add these books to my shelf
 Which of my books are out, and when are they due back?
 Does anyone nearby have The Hobbit? Ask for it for me
 I am away until the 0th: hold my books until then

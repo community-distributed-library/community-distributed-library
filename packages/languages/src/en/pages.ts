@@ -115,7 +115,7 @@ export const pages = {
 					"There is never any payment: nothing to borrow, nothing to join and nothing if it is late.",
 				],
 				askTitle: "Or just ask",
-				ask: "You can connect the library to an AI assistant such as Claude or ChatGPT, and then say what you want in your own words, with no forms. It searches the catalogue, lists books, asks for them and answers requests on your behalf.",
+				ask: "The library has no assistant of its own. Connect the one you already use, such as Claude or ChatGPT, and say what you want in your own words, with no forms. It searches the catalogue, lists books, asks for them and answers requests on your behalf.",
 				yoursTitle: "Your books stay yours",
 				yours:
 					"Every loan is an agreement between two neighbours. The site keeps the record and takes no responsibility for the books themselves.",
@@ -156,7 +156,7 @@ export const pages = {
 					"There is never any payment: nothing to borrow, nothing to join and nothing if it is late.",
 				],
 				askTitle: "Or just ask",
-				ask: "You can connect the library to an AI assistant such as Claude or ChatGPT, and then say what you want in your own words, with no forms. It searches, lists what you own, asks for things and answers requests on your behalf.",
+				ask: "The library has no assistant of its own. Connect the one you already use, such as Claude or ChatGPT, and say what you want in your own words, with no forms. It searches, lists what you own, asks for things and answers requests on your behalf.",
 				yoursTitle: "Your things stay yours",
 				yours:
 					"Every loan is an agreement between two neighbours. The site keeps the record and takes no responsibility for the things themselves. Tools and gear can injure people: lend only what is safe, say what a borrower should know, and use what you borrow with care.",

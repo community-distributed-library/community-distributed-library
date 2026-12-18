@@ -157,7 +157,7 @@
 	"assetRetired": "Retired. It is gone from the catalogue; the owner keeps their record.",
 	"assetSearch": "Title, author, or owner",
 	"assets": "Books",
-	"assistantAdd": "Faster: tell your assistant ‘add the books in this photo’.",
+	"assistantAdd": "Faster: just tell your assistant the titles.",
 	"assistantCan": [
 		"Search the catalogue and see what is available near you",
 		"List your own books, cover photo included",
@@ -339,12 +339,12 @@
 	"connectDevelopers": "For developers",
 	"connectDevelopersIntro": "Scripts and services of your own: the REST API, personal tokens and webhooks.",
 	"connectExamples": [
-		"Add the books in this photo to my shelf",
+		"Add these books to my shelf",
 		"Which of my books are out, and when are they due back?",
 		"Does anyone nearby have The Hobbit? Ask for it for me",
 		"I am away until the 20th: hold my books until then"
 	],
-	"connectIntro": "Use the assistant you already have, Claude, ChatGPT or another, with the library. It acts as you, and only with the permissions you allow.",
+	"connectIntro": "The library has no assistant of its own. Use the one you already have, Claude, ChatGPT or another: it acts as you, and only with the permissions you allow.",
 	"connectManage": "Every connection is listed on your profile, where you can disconnect it.",
 	"connectSayHint": "Once it is connected, ask in your own words. It does the typing.",
 	"connectSayTitle": "What you can say",
@@ -508,7 +508,7 @@
 	"emptyBrowse": "Browse the library",
 	"emptyShelf": "No books listed yet.",
 	"emptyShelfHint": "Type a title and author — it takes a minute.",
-	"emptyShelfHintAssistant": "Type a title and author — it takes a minute. Or show your assistant a photo of the pile.",
+	"emptyShelfHintAssistant": "Type a title and author — it takes a minute. Or read the titles to your assistant.",
 	"enterCode": "Code from the lender",
 	"eraseBlocked": "They still have an open loan, or are an admin. Settle the loan or change their role first.",
 	"eraseButton": "Delete for good",
@@ -1585,6 +1585,60 @@
 	"thingSafety": "Tools and gear can injure people. Lend only what is safe to use, and say in the details what a borrower should know: how to use it, what it needs, any fault.",
 	"threadClosed": "This loan is closed; the conversation is read-only.",
 	"timeAgreed": "Time agreed.",
+	"tipClose": "Got it",
+	"tips": {
+		"bulk": {
+			"title": "Add many books at once",
+			"body": [
+				"The library has no assistant of its own. The one you already use, Claude, ChatGPT or another, works with it.",
+				"Connect it once. Then tell it the titles: read them off the shelf, type them, or send a photo. It finds each book and lists it for you."
+			],
+			"action": "How to connect one"
+		},
+		"away": {
+			"title": "Set your away days ahead",
+			"body": [
+				"Give the days as soon as you know them. From then on nobody is offered a pick-up or a return on those days, so no plan has to be undone later.",
+				"Your books stay in the catalogue and can still be asked for; you meet after you are back."
+			],
+			"action": "Set your away days"
+		},
+		"waiting": {
+			"title": "When every copy is out",
+			"body": [
+				"On the book's page, tap ‘Tell me when a copy is free’. When one comes back you get first dibs on it.",
+				"What you are waiting for is listed with your loans."
+			],
+			"action": "See what you are waiting for"
+		},
+		"extend": {
+			"title": "Keep a book a little longer",
+			"body": [
+				"On the loan's page, ‘Extend by a week’ pushes the return date back. You can do it twice.",
+				"If someone is waiting for the book, only its owner can extend: write to them on the loan's page."
+			],
+			"action": "Go to your loans"
+		},
+		"limit": {
+			"title": "Lend only as much as suits you",
+			"body": [
+				"In your profile, set how many books may be out at once. At your limit your books stay in the catalogue, marked as fully lent out, and nobody can ask for another.",
+				"You can also set how long your books are lent for, if the library's length does not suit you."
+			],
+			"action": "Open your profile"
+		},
+		"gift": {
+			"title": "Give a book away",
+			"body": [
+				"A book you do not want back can be listed as ‘Give it away’ in place of lending it. Whoever asks for it keeps it.",
+				"The catalogue marks it ‘free to a good home’."
+			],
+			"action": "Go to your shelf"
+		}
+	},
+	"tipsAll": "All tips",
+	"tipsLede": "Short answers to what neighbours ask most.",
+	"tipsMenu": "Tips",
 	"title": "Title",
 	"titlePlaceholder": "e.g. A Tale of Love and Darkness",
 	"tokenCopied": "Copied",

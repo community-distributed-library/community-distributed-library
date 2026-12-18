@@ -24,6 +24,7 @@ import { HandoffPanel } from "../handoff-panel.tsx";
 import { AvailabilityNudge } from "../availability-nudge.tsx";
 import { loanTimer } from "../../../lib/timer.ts";
 import { ReportEntry } from "../../report-entry.tsx";
+import { Tipped } from "../../tip.tsx";
 import { ShieldWarning } from "@phosphor-icons/react/dist/ssr/ShieldWarning";
 import { dateFormat } from "../../../lib/dates.ts";
 import { titled } from "../../../lib/page-title.ts";
@@ -472,6 +473,10 @@ export default async function LoanThreadPage({
 					t={t}
 					back={`/loans/${id}`}
 				/>
+			) : null}
+			{/* The borrower, while they hold it: how to keep it longer. */}
+			{loan?.status === "active" && !iAmLender && !iAmHolder ? (
+				<Tipped id="extend" t={t} action={false} />
 			) : null}
 			{loan && !cutOff
 				? loans.map((one) => (

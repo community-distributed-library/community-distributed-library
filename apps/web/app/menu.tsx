@@ -17,6 +17,7 @@ interface Labels {
 	privacy: string;
 	contact: string;
 	help: string;
+	tips: string;
 	connect: string;
 	assistant: string;
 	invite: string;
@@ -140,6 +141,8 @@ export function Menu({
 				<a href="/settings">{labels.profile}</a>
 				{/* Bring your own: what to say to it, and how to connect it. */}
 				<a href="/connect">{labels.assistant}</a>
+				{/* Short answers first; then a person to ask. */}
+				<a href="/tips">{labels.tips}</a>
 				{/* A person to ask: the moderators, whatever the trouble is. */}
 				<a href="/help">{labels.help}</a>
 				{otherLanguages.map((other) => (

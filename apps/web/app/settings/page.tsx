@@ -1,4 +1,5 @@
 import { getMe } from "../../lib/profile.ts";
+import { Tipped } from "../tip.tsx";
 import { DeviceMobile } from "@phosphor-icons/react/dist/ssr/DeviceMobile";
 import { Robot } from "@phosphor-icons/react/dist/ssr/Robot";
 import {
@@ -167,7 +168,7 @@ export default async function SettingsPage({
 					<h2>{t.profilePrefs}</h2>
 					{/* A holiday, a house move, a bad week: everything stays listed
 					    and nobody can ask for it until the day given. */}
-					<fieldset className="away-period">
+					<fieldset className="away-period" id="away">
 						<legend>{t.awayPeriod}</legend>
 						<div>
 							<label htmlFor="awayFrom">{t.awayFrom}</label>
@@ -199,11 +200,11 @@ export default async function SettingsPage({
 							/>
 						</div>
 					</fieldset>
-					<p className="muted">
+					<Tipped id="away" t={t} action={false}>
 						{body.awayUntil && (body.awayFrom ?? 0) * 1000 <= Date.now()
 							? t.awayNowHint
 							: t.awayHint}
-					</p>
+					</Tipped>
 					<label htmlFor="lendLimit">{t.lendLimit}</label>
 					<input
 						id="lendLimit"
@@ -216,7 +217,9 @@ export default async function SettingsPage({
 						defaultValue={body.lendLimit ?? ""}
 						placeholder={t.lendLimitAny}
 					/>
-					<p className="muted">{t.lendLimitHint}</p>
+					<Tipped id="limit" t={t} action={false}>
+						{t.lendLimitHint}
+					</Tipped>
 
 					<input type="hidden" name="suggestShelfShown" value="1" />
 					<label className="check">

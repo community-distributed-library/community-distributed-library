@@ -79,14 +79,14 @@ export const web = {
 	cookieNote:
 		"We keep a little on your device — what signs you in, and small preferences like the language you read in. No tracking, no analytics, no advertising, and nothing about you is sold or handed on.",
 	firstBook: "Add one book you are happy to lend.",
-	assistantAdd: "Faster: tell your assistant ‘add the books in this photo’.",
+	assistantAdd: "Faster: just tell your assistant the titles.",
 	assistantShelf:
 		"Your assistant can list your books, keep them up to date and answer requests for them.",
 	assistantItem: "Or ask your assistant to change it.",
 	assistantHow: "How to connect one",
 	assistantMenu: "Your assistant",
 	emptyShelfHintAssistant:
-		"Type a title and author — it takes a minute. Or show your assistant a photo of the pile.",
+		"Type a title and author — it takes a minute. Or read the titles to your assistant.",
 	connectSayTitle: "What you can say",
 	connectSayHint:
 		"Once it is connected, ask in your own words. It does the typing.",
@@ -461,7 +461,7 @@ export const web = {
 	fallbackHanded: "Met without the code? Use “Mark as handed over” below.",
 	connectTitle: "Connect an assistant: MCP server, WebMCP and API",
 	connectIntro:
-		"Use the assistant you already have, Claude, ChatGPT or another, with the library. It acts as you, and only with the permissions you allow.",
+		"The library has no assistant of its own. Use the one you already have, Claude, ChatGPT or another: it acts as you, and only with the permissions you allow.",
 	connectAddress: "Server address",
 	connectSetUp: "Set it up",
 	connectDevelopers: "For developers",
@@ -1092,7 +1092,7 @@ export const web = {
 	},
 	/** Things to say to an assistant, for the top of the connect page. */
 	connectExamples: [
-		"Add the books in this photo to my shelf",
+		"Add these books to my shelf",
 		"Which of my books are out, and when are they due back?",
 		"Does anyone nearby have The Hobbit? Ask for it for me",
 		"I am away until the 20th: hold my books until then",
@@ -1355,6 +1355,61 @@ export const web = {
 		"messages:write": "Send messages on loans",
 		"profile:read": "See your name and area",
 		admin: "Moderator actions",
+	},
+	tipsMenu: "Tips",
+	tipsLede: "Short answers to what neighbours ask most.",
+	tipsAll: "All tips",
+	tipClose: "Got it",
+	/** The tips: what each is called, what it says, and what its link says. Where the link leads is in apps/web/lib/tips.ts. */
+	tips: {
+		bulk: {
+			title: "Add many books at once",
+			body: [
+				"The library has no assistant of its own. The one you already use, Claude, ChatGPT or another, works with it.",
+				"Connect it once. Then tell it the titles: read them off the shelf, type them, or send a photo. It finds each book and lists it for you.",
+			],
+			action: "How to connect one",
+		},
+		away: {
+			title: "Set your away days ahead",
+			body: [
+				"Give the days as soon as you know them. From then on nobody is offered a pick-up or a return on those days, so no plan has to be undone later.",
+				"Your books stay in the catalogue and can still be asked for; you meet after you are back.",
+			],
+			action: "Set your away days",
+		},
+		waiting: {
+			title: "When every copy is out",
+			body: [
+				"On the book's page, tap ‘Tell me when a copy is free’. When one comes back you get first dibs on it.",
+				"What you are waiting for is listed with your loans.",
+			],
+			action: "See what you are waiting for",
+		},
+		extend: {
+			title: "Keep a book a little longer",
+			body: [
+				"On the loan's page, ‘Extend by a week’ pushes the return date back. You can do it twice.",
+				"If someone is waiting for the book, only its owner can extend: write to them on the loan's page.",
+			],
+			action: "Go to your loans",
+		},
+		limit: {
+			title: "Lend only as much as suits you",
+			body: [
+				"In your profile, set how many books may be out at once. At your limit your books stay in the catalogue, marked as fully lent out, and nobody can ask for another.",
+				"You can also set how long your books are lent for, if the library's length does not suit you.",
+			],
+			action: "Open your profile",
+		},
+		gift: {
+			title: "Give a book away",
+			body: [
+				"A book you do not want back can be listed as ‘Give it away’ in place of lending it. Whoever asks for it keeps it.",
+				"The catalogue marks it ‘free to a good home’.",
+			],
+			action: "Go to your shelf",
+		},
 	},
 	/** How this language writes a date where the app formats one itself (BCP 47). */
 	dateTags: { awayBack: "en", webhookLast: "en-GB", inviteDay: "en-GB" },

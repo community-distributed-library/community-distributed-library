@@ -29,13 +29,13 @@ async function aCopyOfMine(request: APIRequestContext): Promise<string> {
 
 const words = {
 	en: {
-		add: "Faster: tell your assistant ‘add the books in this photo’.",
+		add: "Faster: just tell your assistant the titles.",
 		shelf: "Your assistant can list your books",
 		item: "Or ask your assistant to change it.",
 		menu: "Your assistant",
 	},
 	he: {
-		add: "מהר יותר: כתבו לעוזר שלכם „להוסיף את הספרים שבתמונה”.",
+		add: "מהר יותר: פשוט אמרו לעוזר שלכם את הכותרות.",
 		shelf: "העוזר שלכם יכול לרשום את הספרים שלכם",
 		item: "או בקשו מהעוזר שלכם לשנות את זה.",
 		menu: "העוזר שלכם",
@@ -102,7 +102,7 @@ test.describe("suggesting your own assistant", () => {
 		expect(headings[0]).toBe("What you can say");
 		await expect(page.locator(".connect-say li")).toHaveCount(4);
 		await expect(page.locator(".connect-say li").first()).toHaveText(
-			"Add the books in this photo to my shelf",
+			"Add these books to my shelf",
 		);
 		// Then how to set it up, with the address ready to copy.
 		expect(headings[1]).toBe("Set it up");

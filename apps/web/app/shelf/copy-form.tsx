@@ -1,5 +1,6 @@
 import type { Locale, Strings } from "../../lib/i18n.ts";
 import { TagPicker, type Vocab } from "../tags.tsx";
+import { Tipped } from "../tip.tsx";
 import type { LendingChoice } from "../../lib/lending-choice.ts";
 
 /**
@@ -58,6 +59,7 @@ export function LendingCard({
 					))}
 				</div>
 			</fieldset>
+			<Tipped id="gift" t={t} action={false} />
 			{locked ? <p className="muted">{t.copyLockedHint}</p> : null}
 			{was ? <input type="hidden" name="lendingWas" value={was} /> : null}
 			<div className="card-rows lend-only">
