@@ -179,6 +179,17 @@ Opening a library also sets up how you hear about trouble, and how to ask about 
   failure to it and the ops Worker sends the email, from the library's address. It skips Cloudflare's
   "Potential vulnerability scan" Issues (bots probing for `wp-config.php` and the like), which the
   Monday email counts instead. Certificate alerts still come from Cloudflare.
+- **An issue for a failure**, if you want the fix worked on in GitHub. Make a GitHub App that may
+  read and write **Issues** and nothing else, install it on one repository, put the private key
+  GitHub gives you in `.keys/github-app.pem`, and run, once:
+
+  ```sh
+  npm run ops -- --github-repository <owner/name> --github-app <app id> --github-installation <installation id>
+  ```
+
+  Each failure then also opens an issue there. It never says which library or what the failure
+  said, so it is safe in a public repository; the ops MCP says the rest.
+
 - **From outside.** A GitHub workflow asks every library once a day whether it works, and
   opens an issue when one does not (it needs the GitHub CLI signed in when you run
   `npm run observe`). `npm run probe` asks the same from your computer. Keep **Bot Fight Mode**
@@ -213,6 +224,7 @@ Run `npm run ops && npm run observe` again after adding a library or an admin.
 | `.keys/<slug>.vapid.json` | The library's private push key. Cloudflare keeps a copy it will not show you again; without this file you cannot move the library elsewhere without asking every member's phone to subscribe again. |
 | `.env`                    | Your Cloudflare token.                                                                                                                                                                              |
 | `.keys/ops.key`           | Opens the ops MCP. Whoever holds it can ask about every library. `.keys/alerts.key` lets Cloudflare post alerts to it.                                                                              |
+| `.keys/github-app.pem`    | Only if failures open issues: the GitHub App's private key. Whoever holds it can write issues in the repository the app is installed on.                                                            |
 
 Git ignores all of them.
 

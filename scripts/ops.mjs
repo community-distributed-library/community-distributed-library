@@ -3,6 +3,7 @@
 // two keys, and the Worker itself. Usage:
 //
 //   node scripts/ops.mjs [--host ops.example.org] [--dry-run]
+//     [--github-repository owner/name --github-app <id> --github-installation <id>]
 //
 // The address defaults to ops.<the first library's domain>. Run it again
 // after adding or removing a library, so the ops Worker reaches each one;
@@ -12,8 +13,14 @@
 // its bearer token, or what the operator types on its sign-in page;
 // alerts.key is what Cloudflare's alert webhook sends.
 // Neither is ever printed.
+//
+// With the three --github flags, given once, a failure also becomes an issue
+// in that repository (services/ops/src/github.ts). They name a GitHub App
+// that may write issues there, and its installation; the private key GitHub
+// gave for the app goes in .keys/github-app.pem. An issue is public where
+// the repository is: it never names a library.
 import { spawnSync } from "node:child_process";
-import { randomBytes } from "node:crypto";
+import { createPrivateKey, randomBytes } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import {
@@ -25,7 +32,13 @@ import {
 } from "./libraries.mjs";
 
 const { values } = parseArgs({
-	options: { host: { type: "string" }, "dry-run": { type: "boolean" } },
+	options: {
+		host: { type: "string" },
+		"dry-run": { type: "boolean" },
+		"github-repository": { type: "string" },
+		"github-app": { type: "string" },
+		"github-installation": { type: "string" },
+	},
 });
 const dry = values["dry-run"];
 const data = manifest();
@@ -95,9 +108,22 @@ if (!oauthKv) {
 	}
 	if (!oauthKv) fail("The cdl-ops-oauth namespace is nowhere to be found.");
 }
+// Where a failure becomes an issue: kept from the last run, or given now.
+const github = values["github-repository"]
+	? {
+			repository: values["github-repository"],
+			appId: values["github-app"],
+			installation: values["github-installation"],
+		}
+	: data.shared?.ops?.github;
+if (github && !(github.appId && github.installation))
+	fail("Give --github-app and --github-installation with --github-repository.");
+const appKeyPath = `${root}.keys/github-app.pem`;
+if (github && !dry && !existsSync(appKeyPath))
+	fail("Put the GitHub App's private key in .keys/github-app.pem.");
 data.shared = {
 	...data.shared,
-	ops: { host, zone, databaseId, oauthKv },
+	ops: { host, zone, databaseId, oauthKv, ...(github ? { github } : {}) },
 };
 if (!dry) writeFileSync(manifestPath(), `${JSON.stringify(data, null, 2)}\n`);
 console.log(`✓ ${host}, database cdl-ops, namespace cdl-ops-oauth`);
@@ -117,6 +143,18 @@ const config = dry ? "<config>" : sharedConfigFor(manifest(), "ops");
 for (const [name, value] of [
 	["OPS_TOKEN", token],
 	["ALERTS_SECRET", alerts],
+	// In the one form a Worker can read, whichever GitHub gave.
+	...(github && !dry
+		? [
+				[
+					"GITHUB_APP_KEY",
+					createPrivateKey(readFileSync(appKeyPath, "utf8")).export({
+						type: "pkcs8",
+						format: "pem",
+					}),
+				],
+			]
+		: []),
 ])
 	if (wrangler(["secret", "put", name, "-c", config], value) === null)
 		fail(`Could not set the ${name} secret.`);

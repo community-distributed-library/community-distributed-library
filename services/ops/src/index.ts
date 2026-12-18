@@ -3,6 +3,7 @@ import { log, runJob } from "@cdl/contracts";
 import { sendDigest } from "./digest.ts";
 import { libraries, type Env } from "./env.ts";
 import { same } from "./keys.ts";
+import { ticket } from "./github.ts";
 import { isScanner, relay } from "./relay.ts";
 import { signIn } from "./signin.ts";
 import { TOOLS } from "./tools.ts";
@@ -131,17 +132,11 @@ async function keepAlert(
 		libraries(env).find((lib) => text.includes(`${lib.slug}-`))?.slug ??
 		null;
 	const at = Math.floor(Date.now() / 1000);
+	const id = crypto.randomUUID();
 	await env.DB.batch([
 		env.DB.prepare(
 			"INSERT INTO alerts (id, received_at, library, name, alert_type, text) VALUES (?, ?, ?, ?, ?, ?)",
-		).bind(
-			crypto.randomUUID(),
-			at,
-			library,
-			name,
-			body.alert_type ?? null,
-			text,
-		),
+		).bind(id, at, library, name, body.alert_type ?? null, text),
 		env.DB.prepare("DELETE FROM alerts WHERE received_at < ?").bind(
 			at - 90 * 86_400,
 		),
@@ -154,10 +149,18 @@ async function keepAlert(
 	});
 	// Only Issues: a certificate policy still emails by itself.
 	if (body.alert_type === "workers_observability_real_time_issue" && !scanner) {
-		const sending = relay(env, { library, name, text }).then(
-			(sent) => log.info("alert.relayed", { library, sent }),
-			(error: unknown) => log.error("alert.not_relayed", {}, error),
-		);
+		const sending = Promise.all([
+			relay(env, { library, name, text }).then(
+				(sent) => log.info("alert.relayed", { library, sent }),
+				(error: unknown) => log.error("alert.not_relayed", {}, error),
+			),
+			// And an issue in the project's repository, which never names the
+			// library (src/github.ts).
+			ticket(env, { id, name, text }).then(
+				(issue) => log.info("alert.ticketed", { issue }),
+				(error: unknown) => log.error("alert.not_ticketed", {}, error),
+			),
+		]);
 		if (ctx) ctx.waitUntil(sending);
 		else await sending;
 	}
