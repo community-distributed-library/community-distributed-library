@@ -6,9 +6,10 @@ name: Review
 # reads, and parts the change did not need. It is advice. CI is still the
 # gate, and merging is still a person's decision.
 #
-# It can do nothing but read and comment: this job may not write to the
-# repository, holds no Cloudflare key and no manifest, installs nothing and
-# runs none of the pull request's code.
+# Claude can do nothing but read: it has no shell, only the tools that read
+# and search files. The workflow hands it the diff as a file and posts its
+# answer. The job may not write to the repository, holds no Cloudflare key
+# and no manifest, installs nothing and runs none of the pull request's code.
 #
 # It runs for branches of this repository only. A pull request from a fork is
 # a stranger's code; it gets no review here (and the action would skip it).
@@ -57,7 +58,17 @@ jobs:
           ref: refs/pull/${{ env.NUMBER }}/head
           persist-credentials: false
 
-      - uses: anthropics/claude-code-action@v1
+      # What Claude reads: the diff, and the author's words about it.
+      - name: Fetch the diff
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p .review
+          gh pr diff "$NUMBER" --repo "$GITHUB_REPOSITORY" > .review/diff.patch
+          gh pr view "$NUMBER" --repo "$GITHUB_REPOSITORY" --json title,body,author,files > .review/pull-request.json
+
+      - id: claude
+        uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           # Claude's own pull requests are reviewed too: its pushes come from
@@ -70,12 +81,28 @@ jobs:
             PR NUMBER: ${{ env.NUMBER }}
 
             Review this pull request. Its branch is checked out in the working directory.
-            Follow .github/review.md exactly: it says what to look for and what to post.
-            Post your review as one comment with `gh pr comment ${{ env.NUMBER }}`.
-            Post nothing else, and do not answer in a message.
-          # The list of tools is the whole of what it may do: read, and comment.
-          claude_args: >-
+            Follow .github/review.md exactly: it says what to read, what to look for and
+            what to answer.
+          # The list of tools is the whole of what it may do: read and search.
+          claude_args: |
             --max-turns 40
             --permission-mode default
-            --allowedTools "Read,Glob,Grep,Bash(gh pr diff:*),Bash(gh pr view:*),Bash(gh pr comment:*)"
-            --disallowedTools "Edit,Write,NotebookEdit,WebFetch,WebSearch"
+            --allowedTools "Read,Glob,Grep"
+            --disallowedTools "Bash,Edit,Write,NotebookEdit,WebFetch,WebSearch"
+            --json-schema '{"type":"object","properties":{"verdict":{"type":"string","enum":["nothing","read","stop"]},"comment":{"type":"string"}},"required":["verdict","comment"]}'
+
+      # Always a comment when Claude ran, so that silence never passes for
+      # "nothing found". The action skips itself, with no conclusion, on a pull
+      # request that changes this file: then there is nothing to post.
+      - name: Post the review
+        if: always() && steps.claude.outputs.conclusion != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ANSWER: ${{ steps.claude.outputs.structured_output }}
+        run: |
+          comment="$(jq -r '.comment // empty' <<< "$ANSWER" 2> /dev/null || true)"
+          if [ -z "$comment" ]; then
+            comment="$(printf 'The review did not finish, so this pull request has not had its second reading. [The run](%s/%s/actions/runs/%s) says why.' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID")"
+          fi
+          gh pr comment "$NUMBER" --repo "$GITHUB_REPOSITORY" --body "$comment"
+          echo "Verdict: $(jq -r '.verdict // "none"' <<< "$ANSWER" 2> /dev/null || echo none)" >> "$GITHUB_STEP_SUMMARY"
