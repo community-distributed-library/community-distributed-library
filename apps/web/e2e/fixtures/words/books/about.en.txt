@@ -19,7 +19,7 @@ A late book gets a reminder only: one three days before it is due and one the da
 There is never any payment: nothing to borrow, nothing to join and nothing if it is late.
 A question, or something not right? Members can write to the moderators: Need help?
 Or just ask
-You can connect the library to an AI assistant such as Claude or ChatGPT, and then say what you want in your own words, with no forms. It searches the catalogue, lists books, asks for them and answers requests on your behalf.
+The library has no assistant of its own. Connect the one you already use, such as Claude or ChatGPT, and say what you want in your own words, with no forms. It searches the catalogue, lists books, asks for them and answers requests on your behalf.
 Connect an assistant
 Your books stay yours
 Every loan is an agreement between two neighbours. The site keeps the record and takes no responsibility for the books themselves. Terms

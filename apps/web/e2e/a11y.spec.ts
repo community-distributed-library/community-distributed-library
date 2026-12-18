@@ -21,6 +21,7 @@ const signedIn = [
 	["setup", "/start/setup?step=3"],
 	["setup, done", "/start/setup?step=done"],
 	["help", "/help"],
+	["tips", "/tips"],
 	["about", "/about"],
 	["terms", "/terms"],
 	["privacy", "/privacy"],

@@ -5,6 +5,7 @@ import type { WorkCard } from "@cdl/contracts";
 import { core } from "../../../lib/core.ts";
 import { requireSession } from "../../../lib/session.ts";
 import { getMe } from "../../../lib/profile.ts";
+import { Tipped } from "../../tip.tsx";
 import { Callout } from "../../ui.tsx";
 import { vocabulary } from "../../../lib/vocabulary.ts";
 import { library } from "../../../lib/library.ts";
@@ -88,9 +89,11 @@ export default async function AddCopyPage({
 			{/* A pile goes faster through the member's own assistant: said on
 			    every visit, until they have one connected. */}
 			{assistantConnected ? null : (
-				<Callout>
-					{t.assistantAdd} <a href="/connect">{t.assistantHow}</a>
-				</Callout>
+				<div className="callout">
+					<Tipped id="bulk" t={t} className="" action={false}>
+						{t.assistantAdd} <a href="/connect">{t.assistantHow}</a>
+					</Tipped>
+				</div>
 			)}
 			{merged ? <Callout>{t.booksMerged}</Callout> : null}
 			{kept ? <Callout>{t.booksKeptApart}</Callout> : null}

@@ -14,6 +14,7 @@ import { requireProfile } from "../../../lib/profile.ts";
 import { moderates, shownRole } from "../../../lib/view-as.ts";
 import { AreaMap } from "../../area-map.tsx";
 import { Callout, Empty } from "../../ui.tsx";
+import { Tipped } from "../../tip.tsx";
 import { PlainCover } from "../../plain-cover.tsx";
 import { ThingFacts } from "../../thing-facts.tsx";
 import { Check } from "@phosphor-icons/react/dist/ssr/Check";
@@ -502,7 +503,9 @@ export default async function WorkPageView({
 				) : anyRequestable || ownCopy || myLoan ? null : (
 					<form action="/api/waitlist" method="post">
 						<input type="hidden" name="workId" value={work.id} />
-						<p className="muted">{t.waitlistHint}</p>
+						<Tipped id="waiting" t={t}>
+							{t.waitlistHint}
+						</Tipped>
 						<button type="submit" className="secondary">
 							{t.waitlistJoin}
 						</button>

@@ -167,6 +167,57 @@ export const things = {
 	booksFromName: (name: string) => `Things from ${name}`,
 	booksFromMember: "Things from this member",
 	otherBooksFrom: (name: string) => `More from ${name}`,
+	/** The tips, said of things. */
+	tips: {
+		bulk: {
+			title: "Add many things at once",
+			body: [
+				"The library has no assistant of its own. The one you already use, Claude, ChatGPT or another, works with it.",
+				"Connect it once. Then photograph the shed or the cupboard and say ‘add the drill and the ladder in this photo’. It names each thing and lists it for you.",
+			],
+			action: "How to connect one",
+		},
+		away: {
+			title: "Set your away days ahead",
+			body: [
+				"Give the days as soon as you know them. From then on nobody is offered a pick-up or a return on those days, so no plan has to be undone later.",
+				"Your things stay listed and can still be asked for; you meet after you are back.",
+			],
+			action: "Set your away days",
+		},
+		waiting: {
+			title: "When all of them are out",
+			body: [
+				"On the item's page, tap ‘Tell me when one is free’. When one comes back you get first dibs on it.",
+				"What you are waiting for is listed with your loans.",
+			],
+			action: "See what you are waiting for",
+		},
+		extend: {
+			title: "Keep something a little longer",
+			body: [
+				"On the loan's page, ‘Extend by a week’ pushes the return date back. You can do it twice.",
+				"If someone is waiting for it, only its owner can extend: write to them on the loan's page.",
+			],
+			action: "Go to your loans",
+		},
+		limit: {
+			title: "Lend only as much as suits you",
+			body: [
+				"In your profile, set how many things may be out at once. At your limit your things stay listed, marked as fully lent out, and nobody can ask for another.",
+				"You can also set how long your things are lent for, if the library's length does not suit you.",
+			],
+			action: "Open your profile",
+		},
+		gift: {
+			title: "Give something away",
+			body: [
+				"Something you do not want back can be listed as ‘Give it away’ in place of lending it. Whoever asks for it keeps it.",
+				"The list marks it ‘free to a good home’.",
+			],
+			action: "Go to your things",
+		},
+	},
 	/** A thing on its owner's shelf is at home, not on a shelf. */
 	stateNames: { shelved: "at its owner's" },
 } satisfies Loose<Web>;
