@@ -1,5 +1,9 @@
 name: CI
 
+# Once for each commit. A push to any branch of this repository runs it, and
+# its result shows on that branch's pull request. A pull request from a fork
+# has no push here, so it runs as a pull request; one from a branch of this
+# repository would be the same commit checked twice, and is skipped.
 on:
   push:
   pull_request:
@@ -15,6 +19,7 @@ concurrency:
 
 jobs:
   check:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -36,6 +41,7 @@ jobs:
       - run: npm test
 
   browser:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
