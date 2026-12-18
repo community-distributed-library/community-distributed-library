@@ -28,7 +28,7 @@ case "$action" in
 get)
 	# Newest first. One that was made and never marked (the second call of
 	# `set` failed) is passed over.
-	records="$(gh api "$repository/deployments?environment=released-$target&per_page=10" --jq '.[] | "\(.id) \(.sha)"')"
+	records="$(gh api "$repository/deployments?environment=released-$target&per_page=100" --jq '.[] | "\(.id) \(.sha)"')"
 	while read -r id sha; do
 		[ -n "$id" ] || continue
 		state="$(gh api "$repository/deployments/$id/statuses?per_page=1" --jq '.[0].state // empty')"

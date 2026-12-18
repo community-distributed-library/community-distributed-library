@@ -302,6 +302,11 @@ To run wrangler by hand against a library, write its config first:
 on it: to the staging library first, then to every library when the `production` environment lets it
 through. Only main is released; a branch never is.
 
+A release that fails once it has begun to deploy is undone: the workflow deploys the last release
+that worked again, and opens an issue labelled `release-failed`, which GitHub emails to you. It
+does not undo a release that changes a database; the issue says so, and
+[the runbook](runbooks/release-failed.md) says what to do.
+
 Each GitHub environment needs secrets:
 
 | Environment             | Secret                 | What                                                       |
