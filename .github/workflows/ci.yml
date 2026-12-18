@@ -4,6 +4,10 @@ name: CI
 # its result shows on that branch's pull request. A pull request from a fork
 # has no push here, so it runs as a pull request; one from a branch of this
 # repository would be the same commit checked twice, and is skipped.
+#
+# A skipped job still shows on the pull request, as skipped. Before making
+# `check` or `browser` a required status check on main, look at how GitHub
+# counts the skipped pair: no ruleset requires them by name today.
 on:
   push:
   pull_request:

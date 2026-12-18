@@ -211,7 +211,7 @@ flowchart TD
   issue -->|ops is set up| ops[ops: keep the alert,<br/>drop scanner probes]
   issue -->|no ops| direct[Cloudflare emails<br/>the library's admins]
   ops --> mail[Email to the library's admins and the operator,<br/>naming the runbook]
-  probe[GitHub: probe every library from outside] -->|a library does not answer| ghissue[GitHub issue]
+  probe[GitHub: probe every library from outside,<br/>once a day] -->|a library does not answer| ghissue[GitHub issue]
   digest[ops: weekly digest] --> mail2[Email to every admin]
   mail --> runbook[docs/runbooks/, or the handle-alert skill]
 ```
