@@ -420,7 +420,7 @@ export const web = {
 	meetingNoteHint:
 		"e.g. Please knock, don't ring — the baby sleeps. Or: it's in the box by the door.",
 	meetingPlacePrivacy:
-		"Shown only to the person you are handing a book to, and only after a time is agreed.",
+		"Shown only to the person who comes to you, and only after a time is agreed.",
 	handoffOut: "Handing it over",
 	handoffBack: "Handing it back",
 	addToCalendar: "Add to calendar:",
@@ -1417,7 +1417,7 @@ export const web = {
 			title: "How a handover is arranged",
 			body: [
 				"Tick the times you can usually meet. When a loan is agreed, the two of you pick a time from the next two weeks, and the times you both ticked are offered first.",
-				"Where you meet and your note are private: only the person you are handing a book to sees them, and only after a time is agreed.",
+				"Where you meet and your note are private: only the person who comes to you sees them, and only after a time is agreed.",
 			],
 			action: "Set when you can meet",
 		},
