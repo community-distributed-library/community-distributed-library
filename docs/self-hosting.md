@@ -310,8 +310,10 @@ Each GitHub environment needs secrets:
 | `staging`, `production` | `CDL_MANIFEST`         | The whole of `libraries.json`.                             |
 | `staging`               | `CDL_STAGING`          | The slug of the staging library, for example `our-street`. |
 
-The tags `deployed/staging` and `deployed/production` record what is live. The workflow moves them
-after each release.
+What is live is recorded after each release that deployed and answered: a GitHub deployment in the
+environment `released-staging` or `released-production`, which the repository's front page lists
+under **Deployments**. The newest one is what is live. (The tags `deployed/staging` and
+`deployed/production` held the record before; nothing moves them now.)
 
 Every answer from a library's web Worker names the release it runs in its `Server-Timing` header, for
 example `Server-Timing: Worker; dur=247; desc="2026.12.14-eef5221"`. The name is made by

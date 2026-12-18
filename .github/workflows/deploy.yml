@@ -5,10 +5,12 @@ name: Deploy
 # shared, then every library (docs/self-hosting.md#deploys-in-detail). Only
 # main is released; a branch never is.
 #
-# What is live is recorded as two tags the workflow moves, deployed/staging
-# and deployed/production. A release goes out when the commits since its tag
-# touch what is deployed, and never when the commit is older than its tag, so
-# an old run approved late cannot put old code over new.
+# What is live is recorded after each release that deployed and answered, as
+# a GitHub deployment in the environment released-staging or
+# released-production (.github/scripts/live.sh). A release goes out when the
+# commits since that record touch what is deployed, and never when the commit
+# is older than the record, so an old run approved late cannot put old code
+# over new.
 #
 # Run by hand (Actions → Deploy → Run workflow, on main) to release main's
 # tip again; tick "everything" after a change to the manifest alone.
@@ -63,6 +65,7 @@ jobs:
     permissions:
       contents: read
       actions: read
+      deployments: read # what is live
     outputs:
       staging: ${{ steps.what.outputs.staging }}
       production: ${{ steps.what.outputs.production }}
@@ -91,11 +94,13 @@ jobs:
       # shared Workers go out with production only.
       - id: what
         env:
+          GH_TOKEN: ${{ github.token }}
           EVERYTHING: ${{ inputs.everything }}
         run: |
           decide() {
             local target="$1" pattern="$2" base changed
-            if ! base="$(git rev-parse -q --verify "refs/tags/deployed/$target^{commit}")"; then
+            base="$(bash .github/scripts/live.sh get "$target")"
+            if [ -z "$base" ]; then
               echo "$target: no release recorded yet; releasing."
               echo "$target=true" >> "$GITHUB_OUTPUT"
               return
@@ -123,7 +128,8 @@ jobs:
     environment: staging
     timeout-minutes: 30
     permissions:
-      contents: write # moves the deployed/staging tag, in the last step only
+      contents: read
+      deployments: write # records what staging runs, in the last step only
     # One release at a time to the one staging library; a newer push waits.
     concurrency:
       group: deploy-staging
@@ -172,9 +178,7 @@ jobs:
       - name: Record what staging runs
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/deployed/staging" -f sha="$SHA" -F force=true > /dev/null 2>&1 ||
-            gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref=refs/tags/deployed/staging -f sha="$SHA" > /dev/null
+        run: bash .github/scripts/live.sh set staging
 
   production:
     needs: [plan, staging]
@@ -188,7 +192,8 @@ jobs:
     environment: production
     timeout-minutes: 60
     permissions:
-      contents: write # moves the deployed/production tag, in the last step only
+      contents: read
+      deployments: write # records what production runs, in the last step only
     concurrency:
       group: deploy-production
       cancel-in-progress: false
@@ -201,9 +206,11 @@ jobs:
       # Asked again here: this job may have waited days for its approval,
       # and a newer release may have gone out meanwhile.
       - name: Not older than what is live
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          if live="$(git rev-parse -q --verify "refs/tags/deployed/production^{commit}")" &&
-            [ "$live" != "$SHA" ] && ! git merge-base --is-ancestor "$live" "$SHA"; then
+          live="$(bash .github/scripts/live.sh get production)"
+          if [ -n "$live" ] && [ "$live" != "$SHA" ] && ! git merge-base --is-ancestor "$live" "$SHA"; then
             echo "::error::Production runs $live, which $SHA does not contain. An older commit is not released."
             exit 1
           fi
@@ -235,6 +242,4 @@ jobs:
       - name: Record what production runs
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/deployed/production" -f sha="$SHA" -F force=true > /dev/null 2>&1 ||
-            gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref=refs/tags/deployed/production -f sha="$SHA" > /dev/null
+        run: bash .github/scripts/live.sh set production
