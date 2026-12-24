@@ -41,7 +41,8 @@ no text and no name for it, only the library, its state now and the runbook. See
 
 The ops MCP also never gives it a library's name. To the session the libraries are `library-1`,
 `library-2` and so on, in the manifest's order, in every answer (a Worker's name too: `library-1-core`
-for the first library's core) and in what it sends. A library no longer in the manifest is named `library-gone` to it. A `slug` that is not an alias is
+for the first library's core) and in what it sends. A library no longer in the manifest is named `library-gone` to it, and its Worker `library-gone-core`
+(or the part that failed). A `slug` that is not an alias is
 answered with one sentence, `No library by that name`, whatever it was, so a guessed name cannot be
 tested. The alias order follows the manifest, so it changes when
 a library is added; a session is short. The prompt's rule, never to write a library's name, is a
