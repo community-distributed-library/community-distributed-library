@@ -771,6 +771,37 @@ describe("paths", () => {
 		}
 	});
 
+	it("refuses every file of contracts that the ops Worker runs", () => {
+		const root = `${resolve(fileURLToPath(import.meta.url), "../../../..")}/`;
+		const ops = `${root}services/ops/src`;
+		const names = new Set<string>();
+		for (const entry of readdirSync(ops))
+			if (/\.ts$/.test(entry) && !/\.test\.ts$/.test(entry))
+				for (const [, list] of readFileSync(`${ops}/${entry}`, "utf8").matchAll(
+					/import\s+(?:type\s+)?\{([^}]*)\}\s+from\s+"@cdl\/contracts"/g,
+				))
+					for (const name of list!.split(","))
+						if (name.trim()) names.add(name.replace(/^\s*type\s+/, "").trim());
+		expect(names.size).toBeGreaterThan(0);
+		const contracts = `${root}packages/contracts/src`;
+		const files = new Set(["packages/contracts/src/index.ts"]);
+		for (const name of names) {
+			const home = readdirSync(contracts).filter((entry) =>
+				new RegExp(
+					`export\\s+(?:async\\s+)?(?:function|const|type|interface|class)\\s+${name}\\b`,
+				).test(readFileSync(`${contracts}/${entry}`, "utf8")),
+			);
+			expect(home, name).toHaveLength(1);
+			files.add(`packages/contracts/src/${home[0]}`);
+		}
+		expect(files).toContain("packages/contracts/src/telemetry.ts");
+		for (const name of files) {
+			const facts = passing();
+			facts.files.push(file(name));
+			expect(judge(facts, true), name).toEqual(wait("paths"));
+		}
+	});
+
 	it("lets a repair add a return, and refuses every dot folder", () => {
 		const facts = passing();
 		facts.files[0]!.patch = "@@ -0,0 +1 @@\n+\treturn row;";

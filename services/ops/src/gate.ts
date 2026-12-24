@@ -302,7 +302,15 @@ const FORBIDDEN_PREFIXES = [
 ];
 const FORBIDDEN_FILES = [
 	"services/core/src/checks.ts",
+	// The runbook of each check, which the ops Worker also reads (tools.ts).
 	"packages/contracts/src/checks.ts",
+	// The ops Worker runs contracts as well as being fenced off itself
+	// (`services/ops/`): `log`, `runJob` and `JobState` are here, and every
+	// line it logs and every job it records goes through them.
+	"packages/contracts/src/telemetry.ts",
+	// What `@cdl/contracts` loads, in the ops Worker as everywhere: a line
+	// here decides which modules run there.
+	"packages/contracts/src/index.ts",
 ];
 const ALLOWED_ROOTS = [
 	/^services\/[^/]+\/src\//,
