@@ -20,7 +20,8 @@
 //
 // With the three --github flags, given once, a failure also becomes an issue
 // in that repository (services/ops/src/github.ts). They name a GitHub App
-// that may write issues there, and its installation; the private key GitHub
+// that may write issues there (for repairs it needs more: the rights are in
+// docs/runbooks/repair.md), and its installation; the private key GitHub
 // gave for the app goes in .keys/github-app.pem. An issue is public where
 // the repository is: it never names a library.
 //
@@ -216,7 +217,8 @@ Or add https://${host}/mcp as a custom connector in Claude (web, desktop,
 mobile): it asks for the key once, on a sign-in page.
 
 The fixer (a repair session) connects the same way, with its own key, which
-opens the reading tools and nothing that changes anything:
+opens the reading tools and repair_outcome, which ends one repair, and
+nothing else:
 
   --header "Authorization: Bearer $(cat .keys/fixer.key)"
 

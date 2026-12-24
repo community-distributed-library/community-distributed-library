@@ -133,8 +133,10 @@ job logs `job.missed` as an error, with the job as its `key`. A job with no row 
 only once jobs have been recorded for longer than its schedule allows, so a library that has just
 opened does not raise an alarm.
 
-The same state feeds `/v1/health` (see Layer 3) and the ops tools. The ops Worker records its own
-`digest` job in its own database, but nothing checks that job against a schedule.
+The same state feeds `/v1/health` (see Layer 3) and the ops tools. The ops Worker records two jobs
+of its own in its own database: `digest` (Mondays) and `repairs` (hourly, quiet: the pass of the
+merge gate, which logs `repair.waiting`, `repair.merged` and `repair.pass_failed`, and fails when
+every repair it considered failed). Nothing checks either job against a schedule.
 
 ### 1.4 Invariant checks
 
@@ -365,7 +367,8 @@ answers 503 when anything is wrong. It names parts and jobs only, never data.
 **Weekly digest.** Every Monday at 08:00 UTC, the ops Worker emails one message to every admin of
 every library, from the first library's address. For each library it lists failing parts, late jobs,
 every check with a value above 0, the week's alerts, and one line of the latest snapshot numbers. It
-adds a count of scanner probes. A quiet week says so in one line.
+adds a count of scanner probes, and a count of repairs proposed more than a day ago that the merge
+gate has not yet decided. A quiet week says so in one line.
 
 ### Alert list
 
@@ -419,9 +422,11 @@ a check, a loan, an alert), not as log rows.
   moves that repair's row and writes one fixed line on its issue.
 - **The merge gate** (`POST /github`, and an hourly pass; [runbooks/repair.md](runbooks/repair.md#the-merge-gate))
   writes only constant lines on the issue, and these events, with ids and counts only:
-  `repair.waiting` (info: repair, pull, the rule's name), `repair.merged` (info: repair, pull),
+  `repair.waiting` (info: repair, pull, the rule's name), `repair.merged` (info: repair, pull,
+  whether it went into main),
   `repair.hook_failed` (error: the event's name and the delivery's id; answered 500, so GitHub shows
-  it as failed) and `repair.pass_failed` (error: repair). The two errors are Workers Issues of the
+  it as failed) and `repair.pass_failed` (error: repair). The hourly pass is the `repairs` job; it
+  is recorded as failed when every repair it considered failed. The two errors are Workers Issues of the
   ops Worker and email as any other. A signature that does not match is answered 401 and not logged.
 
 | Tool                                     | Answers                                                                                                                       |

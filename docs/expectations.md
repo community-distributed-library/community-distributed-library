@@ -471,11 +471,14 @@ lists the rules and what each asks of a person.
 
 - **Expectation:** no repair is merged that a rule refuses: held by the tests of `judge`. A failure
   of the hook or the hourly pass is `repair.hook_failed` or `repair.pass_failed`, an error of the ops
-  Worker, so a Workers Issue and an email.
+  Worker, so a Workers Issue and an email; a pass in which every repair failed is recorded as a
+  failed run of the `repairs` job. A repair the gate has not decided for a day is counted in the
+  Monday digest.
 - **Worst thing it could newly do wrong:** merge a change that is wrong in a way a match over a diff
   cannot see (a changed constant, an early return). Held only by the other layers: CI, the second
   reading, and staging. The gate is crude on purpose and errs towards waiting. Merge by a session
-  that goes round the gate: the open question on main's ruleset, in the runbook.
+  that goes round the gate: until the owner settles the four points in the runbook ("Before this
+  is turned on, the owner decides"), the gate is advisory.
 - **Switch:** `set_repairs` off (nothing is read or written), the label `hold` on one issue, or roll
   the Worker back.
 - **Release:** not yet. **First run:** by hand, recorded here when it happens.
