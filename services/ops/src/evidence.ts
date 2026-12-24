@@ -23,6 +23,12 @@ const FACTS = [
 ];
 
 /**
+ * Most characters of a place. A place is not held to a shape, so a stranger
+ * can carry a word this long in a message: a bound, not a refusal.
+ */
+const PLACE_LIMIT = 60;
+
+/**
  * How much of an alert's text is kept. A text that reaches it may have been
  * cut, and then the real header may be gone and only a stranger's left.
  */
@@ -61,7 +67,7 @@ export function starve(text: string): string {
 					.trim()
 					.split(/\s/)[0]!
 					.replace(/[^A-Za-z0-9_./<>-]/g, "")
-					.slice(0, 120);
+					.slice(0, PLACE_LIMIT);
 	const worker = /^[a-z0-9-]{1,63}$/.test(workerText) ? workerText : "";
 
 	const head = [
