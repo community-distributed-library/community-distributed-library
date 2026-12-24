@@ -48,18 +48,58 @@ export function hide(value: unknown, libraries: Library[]): unknown {
 	return walk(value);
 }
 
-/** What the fixer sent, with a string that is exactly an alias made its slug. */
+/**
+ * What the fixer sent, with `slug` (the one argument that names a library)
+ * made a real slug when it is exactly an alias. Nothing else is read as a
+ * library: a string in any other argument is not compared with a name.
+ */
 export function reveal(
 	args: Record<string, unknown>,
 	libraries: Library[],
 ): Record<string, unknown> {
-	const slugs = new Map(
-		[...aliases(libraries)].map(([slug, alias]) => [alias, slug]),
-	);
-	return Object.fromEntries(
-		Object.entries(args).map(([key, one]) => [
-			key,
-			typeof one === "string" ? (slugs.get(one) ?? one) : one,
-		]),
-	);
+	const slug = [...aliases(libraries)].find(([, alias]) => alias === args.slug);
+	return slug ? { ...args, slug: slug[0] } : args;
+}
+
+/**
+ * After `hide`: a library the manifest no longer holds (an old row, a stored
+ * alert) is `library-gone`, in every `library` or `slug` string.
+ */
+export function gone(value: unknown, libraries: Library[]): unknown {
+	const known = new Set(aliases(libraries).values());
+	const walk = (one: unknown): unknown => {
+		if (Array.isArray(one)) return one.map(walk);
+		if (one && typeof one === "object")
+			return Object.fromEntries(
+				Object.entries(one).map(([key, inner]) => [
+					key,
+					(key === "library" || key === "slug") &&
+					typeof inner === "string" &&
+					!known.has(inner)
+						? "library-gone"
+						: walk(inner),
+				]),
+			);
+		return one;
+	};
+	return walk(value);
+}
+
+/**
+ * An error's text for the fixer: names hidden first, then every top-level
+ * string it sent (over 2 characters), in both spellings, cut out, so a
+ * fragment of a real name cannot be used to cut it before it is hidden.
+ */
+export function scrub(
+	text: string,
+	sent: Record<string, unknown>,
+	libraries: Library[],
+): string {
+	let out = String(hide(text, libraries));
+	for (const one of Object.values(sent))
+		if (typeof one === "string")
+			// As sent, and as the text now spells it (a name in it is an alias).
+			for (const form of [one, String(hide(one, libraries))])
+				if (form.length > 2) out = out.split(form).join("…");
+	return out;
 }

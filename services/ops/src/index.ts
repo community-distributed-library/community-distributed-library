@@ -1,6 +1,6 @@
 import { OAuthProvider } from "@cloudflare/workers-oauth-provider";
 import { log, runJob } from "@cdl/contracts";
-import { aliases, hide, reveal } from "./alias.ts";
+import { aliases, gone, hide, reveal, scrub } from "./alias.ts";
 import { sendDigest } from "./digest.ts";
 import { header, STORED_TEXT_LIMIT } from "./evidence.ts";
 import { libraries, type Env } from "./env.ts";
@@ -107,22 +107,25 @@ export async function answer(
 			const fixer = caller === "fixer";
 			const all = libraries(env);
 			const sent = (params.arguments ?? {}) as Record<string, unknown>;
-			// One answer to every "no such library", whatever was sent: a guessed
-			// name cannot be tested through a tool.
-			const nobody = reply(id, {
-				content: [
-					{
-						type: "text",
-						text: `No library by that name. Known: ${[...aliases(all).values()].join(", ")}`,
-					},
-				],
-				isError: true,
-			});
+			// One answer to every "no such library", whatever was sent as `slug`:
+			// a guessed name cannot be tested through a tool. Only `slug` is read
+			// as a library; no other argument is compared with a name.
+			const nobody = () =>
+				reply(id, {
+					content: [
+						{
+							type: "text",
+							text: `No library by that name. Known: ${[...aliases(all).values()].join(", ")}`,
+						},
+					],
+					isError: true,
+				});
 			if (
 				fixer &&
-				Object.values(sent).some((one) => all.some((lib) => lib.slug === one))
+				typeof sent.slug === "string" &&
+				![...aliases(all).values()].includes(sent.slug)
 			)
-				return nobody;
+				return nobody();
 			try {
 				const result = await tool.run(
 					env,
@@ -133,21 +136,20 @@ export async function answer(
 					content: [
 						{
 							type: "text",
-							text: JSON.stringify(fixer ? hide(result, all) : result, null, 2),
+							text: JSON.stringify(
+								fixer ? gone(hide(result, all), all) : result,
+								null,
+								2,
+							),
 						},
 					],
 				});
 			} catch (error) {
-				let text = error instanceof Error ? error.message : String(error);
-				if (fixer && text.startsWith("No library ")) return nobody;
-				// An error never echoes what the fixer sent.
-				if (fixer)
-					for (const one of Object.values(sent))
-						if (typeof one === "string" && one.length > 2)
-							text = text.split(one).join("…");
+				const text = error instanceof Error ? error.message : String(error);
+				if (fixer && text.startsWith("No library ")) return nobody();
 				return reply(id, {
 					content: [
-						{ type: "text", text: fixer ? String(hide(text, all)) : text },
+						{ type: "text", text: fixer ? scrub(text, sent, all) : text },
 					],
 					isError: true,
 				});

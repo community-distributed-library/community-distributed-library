@@ -1251,12 +1251,12 @@ describe("the fixer never holds a library's name", () => {
 	const SLUGS = ["our-street", "our-street-north"];
 	const HOSTS = ["our-street.example.org", "our-street-north.example.org"];
 
-	function two() {
+	function two(found = true) {
 		const { env: e } = env();
 		const statement = () => {
 			const self = {
 				bind: () => self,
-				first: async () => stored,
+				first: async () => (found ? stored : null),
 				all: async () => ({ results: [] }),
 				run: async () => ({}),
 			};
@@ -1348,11 +1348,53 @@ describe("the fixer never holds a library's name", () => {
 	});
 
 	it("never echoes what the fixer sent in another error", async () => {
-		const out = await ask(two(), "fixer", "compare_libraries", {
-			metric: "our-street-x!",
+		const out = await ask(two(false), "fixer", "explain_alert", {
+			id: "our-street-x",
 		});
 		expect(out.result.isError).toBe(true);
-		expect(out.result.content[0]!.text).not.toContain("our-street");
+		expect(out.result.content[0]!.text).toBe("No alert …");
+	});
+
+	it("does not tell a real slug from a guess in an argument that is not a library", async () => {
+		const e = two(false);
+		for (const [name, key] of [
+			["fleet_status", "x"],
+			["compare_libraries", "metric"],
+			["explain_alert", "id"],
+			["repair_outcome", "repair"],
+		] as const) {
+			const args = (value: string) => ({
+				[key]: value,
+				outcome: "nothing_to_fix",
+			});
+			expect(await ask(e, "fixer", name, args("our-street")), name).toEqual(
+				await ask(e, "fixer", name, args("zzz-street")),
+			);
+		}
+	});
+
+	it("reaches a tool with the alias it was sent in an argument that is not a library", async () => {
+		const out = await ask(two(false), "fixer", "explain_alert", {
+			id: "library-1",
+		});
+		expect(out.result.content[0]!.text).toBe("No alert …");
+	});
+
+	it("names a library that has left the manifest library-gone, for the fixer only", async () => {
+		const e = two();
+		const { TOOLS } = await import("./tools.ts");
+		const tool = TOOLS.find((one) => one.name === "compare_libraries")!;
+		const run = vi
+			.spyOn(tool, "run")
+			.mockResolvedValue([{ library: "old-lane", n: 3 }] as never);
+		const row = async (caller: "operator" | "fixer") =>
+			JSON.parse(
+				(await ask(e, caller, "compare_libraries", { metric: "members" }))
+					.result.content[0]!.text,
+			);
+		expect(await row("fixer")).toEqual([{ library: "library-gone", n: 3 }]);
+		expect(await row("operator")).toEqual([{ library: "old-lane", n: 3 }]);
+		run.mockRestore();
 	});
 
 	it("gives the operator real slugs, hosts and errors", async () => {

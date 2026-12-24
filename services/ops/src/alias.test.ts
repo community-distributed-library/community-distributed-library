@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Library } from "./env.ts";
-import { aliases, hide, reveal } from "./alias.ts";
+import { aliases, gone, hide, reveal, scrub } from "./alias.ts";
 
 const lib = (slug: string): Library => ({
 	slug,
@@ -79,30 +79,67 @@ describe("hide", () => {
 });
 
 describe("reveal", () => {
-	it("turns a string that is exactly an alias into its slug, and nothing else", () => {
+	it("turns a slug that is exactly an alias into its slug, and nothing else", () => {
 		expect(
 			reveal(
 				{
 					slug: "library-2",
 					text: "library-2",
-					other: "see library-2",
-					n: 3,
+					repair: "library-1",
 					list: ["library-1"],
+					n: 3,
 				},
 				libraries,
 			),
 		).toEqual({
 			slug: "our-street-north",
-			text: "our-street-north",
-			other: "see library-2",
-			n: 3,
+			text: "library-2",
+			repair: "library-1",
 			list: ["library-1"],
+			n: 3,
 		});
 	});
 
-	it("leaves an alias nobody has", () => {
+	it("leaves a slug that is not an alias, for the caller to refuse", () => {
 		expect(reveal({ slug: "library-9" }, libraries)).toEqual({
 			slug: "library-9",
 		});
+	});
+});
+
+describe("gone", () => {
+	it("names a library no longer in the manifest library-gone, at any depth", () => {
+		expect(
+			gone(
+				[
+					{ library: "old-lane", n: 3 },
+					{
+						deep: { slug: "old-lane", library: "library-2", other: "old-lane" },
+					},
+					{ library: null },
+				],
+				libraries,
+			),
+		).toEqual([
+			{ library: "library-gone", n: 3 },
+			{
+				deep: { slug: "library-gone", library: "library-2", other: "old-lane" },
+			},
+			{ library: null },
+		]);
+	});
+});
+
+describe("scrub", () => {
+	it("hides a name before it cuts what was sent, so a fragment cannot cut a name", () => {
+		expect(
+			scrub("No alert in our-street-core", { id: "street" }, libraries),
+		).toBe("No alert in library-1-core");
+	});
+
+	it("cuts what was sent, when longer than 2 characters", () => {
+		expect(scrub("No alert zzz-9 of ab", { id: "zzz-9", b: "ab" }, [])).toBe(
+			"No alert … of ab",
+		);
 	});
 });
