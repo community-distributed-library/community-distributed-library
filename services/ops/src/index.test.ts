@@ -955,6 +955,43 @@ describe("the repair tools", () => {
 		expect(await e.DB.prepare("SELECT 1 FROM repairs").first()).toBeNull();
 		expect(errors).not.toHaveBeenCalled();
 	});
+	it("names the failing Worker from the last header, so a message cannot relabel it", async () => {
+		const errors = quiet();
+		const { e, fires, comments } = await setup();
+		await call(e, "set_repairs", { on: true, confirm: true });
+		await post(e, "Many errors' detected in our-street-core", "cdl-ops");
+		const row = (await e.DB.prepare("SELECT name, library FROM alerts").first<{
+			name: string;
+			library: string | null;
+		}>())!;
+		expect(row.name).toBe("Many errors' detected in our-street-core (cdl-ops)");
+		expect(events()).toContain("alert.ticketed");
+		expect(fires).toHaveLength(0);
+		expect(comments).toHaveLength(0);
+		expect(await e.DB.prepare("SELECT 1 FROM repairs").first()).toBeNull();
+		expect(errors).not.toHaveBeenCalled();
+	});
+	it("keeps the Worker in the name of an Issue with a very long message", async () => {
+		quiet();
+		const { e, fires } = await setup();
+		await call(e, "set_repairs", { on: true, confirm: true });
+		await post(e, "x".repeat(400), "cdl-ops");
+		const row = (await e.DB.prepare("SELECT name FROM alerts").first<{
+			name: string;
+		}>())!;
+		expect(row.name.length).toBeLessThanOrEqual(200);
+		expect(row.name.endsWith(" (cdl-ops)")).toBe(true);
+		expect(fires).toHaveLength(0);
+	});
+	it("names an ordinary Issue as before", async () => {
+		quiet();
+		const { e } = await setup();
+		await post(e, "Many errors · at src/app.ts", "our-street-core");
+		const row = (await e.DB.prepare("SELECT name FROM alerts").first<{
+			name: string;
+		}>())!;
+		expect(row.name).toBe("Many errors · at src/app.ts (our-street-core)");
+	});
 	it("refuses to repair by hand a failure of the ops Worker", async () => {
 		const { e, fires, alert } = await setup();
 		await alert("a9", "Many errors (cdl-ops)");

@@ -1,7 +1,7 @@
 import { OAuthProvider } from "@cloudflare/workers-oauth-provider";
 import { log, runJob } from "@cdl/contracts";
 import { sendDigest } from "./digest.ts";
-import { STORED_TEXT_LIMIT } from "./evidence.ts";
+import { header, STORED_TEXT_LIMIT } from "./evidence.ts";
 import { libraries, type Env } from "./env.ts";
 import { same } from "./keys.ts";
 import { part, ticket } from "./github.ts";
@@ -152,11 +152,14 @@ async function keepAlert(
 	);
 	// Cloudflare names the webhook, not the alert, in `name`: an Issue says
 	// what failed, and where, in its text.
-	const issue = /Real-Time Issue '(.+?)' detected in ([\w-]+)/.exec(text);
+	const issue = header(text);
+	const worker = issue && /^[\w-]+$/.test(issue.worker) ? issue.worker : null;
+	// The Worker ends the name, whatever the message's length: the part that
+	// failed is read from it (src/github.ts).
 	const name = (
-		issue
-			? `${issue[1]} (${issue[2]})`
-			: String(body.name ?? body.alert_type ?? "alert")
+		issue && worker
+			? `${issue.message.replace(/\s+/g, " ").slice(0, 200 - worker.length - 3)} (${worker})`
+			: String(body.name ?? body.alert_type ?? "alert").slice(0, 200)
 	).slice(0, 200);
 	// The policies are named "CDL: <slug>: …" (scripts/observe.mjs).
 	const named = /^CDL: ([a-z][a-z0-9-]*):/.exec(name)?.[1];
@@ -174,7 +177,7 @@ async function keepAlert(
 			at - 90 * 86_400,
 		),
 	]);
-	const scanner = isScanner(issue?.[1] ?? name);
+	const scanner = isScanner(issue && worker ? issue.message : name);
 	log.info("alert.received", {
 		library,
 		alertType: body.alert_type ?? null,

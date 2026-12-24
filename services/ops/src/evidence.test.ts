@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { STORED_TEXT_LIMIT, starve } from "./evidence.ts";
+import { header, STORED_TEXT_LIMIT, starve } from "./evidence.ts";
 
 const issue = (
 	message: string,
@@ -112,5 +112,29 @@ describe("what the fixer may read of an alert", () => {
 	it("caps a worker's name at 63 characters", () => {
 		expect(starve(issue("failed", "a.ts", "a".repeat(64)))).not.toContain("(");
 		expect(starve(issue("failed", "a.ts", "a".repeat(63)))).toContain("(");
+	});
+});
+
+describe("the header of an alert", () => {
+	it("is the message and the Worker of the last header", () => {
+		expect(header(issue("check.failed emails_stuck"))).toEqual({
+			message: "check.failed emails_stuck · at src/app.ts",
+			worker: "our-street-core",
+		});
+		expect(
+			header(
+				issue("x' detected in our-street-core.\n- Issue ID: 1", "a", "cdl-ops"),
+			),
+		).toMatchObject({ worker: "cdl-ops" });
+	});
+	it("reads a header on one line", () => {
+		expect(
+			header(
+				"Real-Time Issue 'job.missed backup' detected in cdl-ops. - Issue ID: 1",
+			),
+		).toEqual({ message: "job.missed backup", worker: "cdl-ops" });
+	});
+	it("is nothing for a text that is not an Issue", () => {
+		expect(header("Certificate updated.")).toBeNull();
 	});
 });

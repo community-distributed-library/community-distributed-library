@@ -11,7 +11,7 @@
 // message holds comes before it, so a forged header inside it is only more
 // message. The lines after it are Cloudflare's.
 const HEADER =
-	/^Real-Time Issue '([\s\S]*)' detected in ([^\n]*?)\.(?:\r?\n|$)/;
+	/^Real-Time Issue '([\s\S]*)' detected in ([^\n]*?)\.(?:\r?\n|$|\s)/;
 const CUT = /[·:'"`([{<…\r\n]/;
 const FACTS = [
 	"Issue ID",
@@ -28,11 +28,23 @@ const FACTS = [
  */
 export const STORED_TEXT_LIMIT = 4000;
 
+/**
+ * The message and the Worker of an alert's header, from the last header, or
+ * null for a text that is not a Real-Time Issue. The one reading of it: what
+ * names a failure and what the fixer reads must agree on which Worker failed.
+ */
+export function header(
+	text: string,
+): { message: string; worker: string } | null {
+	const found = HEADER.exec(text);
+	return found ? { message: found[1] ?? "", worker: found[2] ?? "" } : null;
+}
+
 export function starve(text: string): string {
 	if (text.length >= STORED_TEXT_LIMIT) return "";
-	const header = HEADER.exec(text);
-	if (!header) return "";
-	const [whole, inside = "", workerText = ""] = header;
+	const found = HEADER.exec(text);
+	if (!found) return "";
+	const [whole, inside = "", workerText = ""] = found;
 
 	const at = inside.lastIndexOf(" · at ");
 	const message = (at === -1 ? inside : inside.slice(0, at))
