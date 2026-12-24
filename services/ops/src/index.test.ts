@@ -290,7 +290,6 @@ describe("the ops MCP", () => {
 			"job_runs",
 			"library_health",
 			"library_trends",
-			"query_events",
 			"recent_deploys",
 			"repair_outcome",
 			"sampling_status",
@@ -300,6 +299,7 @@ describe("the ops MCP", () => {
 			"take_backup",
 			"list_alerts",
 			"delivery_trace",
+			"query_events",
 			"set_repairs",
 			"repair_alert",
 		]) {
@@ -349,7 +349,7 @@ describe("the ops MCP", () => {
 			body: list,
 		});
 		expect(byHeader.status).toBe(200);
-		expect(await names(byHeader)).toHaveLength(10);
+		expect(await names(byHeader)).toHaveLength(9);
 		const operator = await send("/mcp", {
 			method: "POST",
 			headers: {
@@ -435,7 +435,7 @@ describe("the ops MCP", () => {
 		});
 		expect(granted.status).toBe(200);
 		const seen = await names(granted);
-		expect(seen).toHaveLength(10);
+		expect(seen).toHaveLength(9);
 		expect(seen).not.toContain("run_check");
 	});
 

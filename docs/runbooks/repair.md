@@ -105,7 +105,7 @@ needed" below, and say that no evidence was given. Read the runbook it names, an
 notes".
 
 1. Reproduce from the evidence before changing anything. Do not pull a database: counts and
-   events come from the ops MCP (query_events, library_health, job_runs). Write a failing test
+   events come from the ops MCP (library_health, job_runs). Write a failing test
    (vitest in workerd, against the migrated D1) that shows the fault.
 2. Fix at the narrowest layer. Do not widen scope.
 3. If the fault was a silent wrong outcome, add or tighten a check in services/core/src/checks.ts

@@ -357,7 +357,6 @@ export const TOOLS: Tool[] = [
 	},
 	{
 		name: "query_events",
-		fixer: true,
 		description: `Read-only SQL over ${DATASET} (every library's counts). Columns: index1 library, blob1 kind (request, domain, check, job, snapshot), blob2 name, blob3 outcome, blob4 surface, double2 ms, double3 value, double4 weight; count with SUM(double4), never COUNT(). Every query needs a time range (WHERE timestamp > NOW() - INTERVAL '1' DAY), and may not ORDER BY when it names columns with AS. At most 1000 rows.`,
 		inputSchema: {
 			type: "object",
