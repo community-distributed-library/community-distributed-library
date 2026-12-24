@@ -10,11 +10,23 @@ import type { Facts } from "./github.ts";
  *
  * The rules are public. They are not a secret; they are a bound.
  *
+ * Structure first, patterns second: a repair changes existing code files
+ * only (nothing added, removed or renamed; `.ts`, `.tsx`, `.css`), adds no
+ * import, and changes a test by name. Patterns only catch what is left.
+ *
+ * A test file is not read for reaching out (`hosts`). Source cannot import a
+ * test file (no added import at all), a test runs only in CI, and CI's `check`
+ * job holds no secret and a read-only token. A person who changes ci.yml's
+ * secrets or token must revisit this.
+ *
  * What a match on text cannot see: a changed constant (a number, a limit, a
- * time), an early return placed before a guard, a renamed variable that now means something else, an allowed value
- * moved to another file, logic that is wrong without a word the patterns
- * know. These are left to the second reading of the pull request and to
- * staging.
+ * time); an early return placed before a guard; a renamed variable that now
+ * means something else; an allowed value moved to another file; a fetch
+ * reached through an alias; navigation by `location` or a form; an `expect(`
+ * that sits in a comment; `if (1)` and other spellings of a short circuit;
+ * logic that is wrong without a word the patterns know. These are left to the
+ * second reading of the pull request, to staging, and to the stage 3
+ * self-attack.
  */
 
 /** At most this many files in one repair. */
@@ -49,22 +61,19 @@ export type Verdict =
  * purpose: it errs towards waiting.
  */
 export const ACCESS =
-	/auth|session|role|admin|moderator|member(Id|_id)|\b40[134]\b|unauthori[sz]ed|forbidden|permission|allowed|grant|token|secret|csrf|owner|member\b|viewer|borrower|lender|\bplace\b|private|visible|hidden|scope/i;
+	/auth(?!or)|authori[sz]|session|role|admin|moderator|member(Id|_id)|\b40[134]\b|unauthori[sz]ed|forbidden|permission|allowed|grant|token|secret|csrf|owner|member\b|viewer|borrower|lender|\bplace\b|private|visible|hidden|scope/i;
 
 /** An added line that makes a check pass whatever it is given. */
 const SHORT_CIRCUIT = /if\s*\(\s*(false|true)\b|\|\|\s*true\b|&&\s*false\b/;
 
-/** A call to fetch: the one reach a test may make, to an address it may name. */
-const FETCH = /fetch\s*\??\.?\(/i;
-
 /**
- * An added line that reaches out or runs what it is given: an address, a
- * socket, a script, a dynamic import, an evaluation. (Calls to fetch are
- * read apart, in `reachesOut`.)
+ * An added line of source that reaches out or runs what it is given: an
+ * address, a call, a socket, a script, an evaluation.
  */
 const HOSTS = new RegExp(
 	[
 		"https?://",
+		"fetch\\s*\\??\\.?\\(",
 		"\\.workers\\.dev",
 		"connect\\(",
 		"new\\s+WebSocket",
@@ -73,7 +82,6 @@ const HOSTS = new RegExp(
 		"sendBeacon",
 		"XMLHttpRequest",
 		"EventSource",
-		"import\\s*\\(",
 		"\\beval\\s*\\(",
 		"new\\s+Function",
 		"globalThis\\s*\\[",
@@ -83,38 +91,24 @@ const HOSTS = new RegExp(
 	"i",
 );
 
-/** An address a test may name: it goes nowhere that matters. */
-const TEST_HOSTS =
-	/https?:\/\/(example\.org|example\.com|localhost|127\.0\.0\.1)(?=[:/?#"'`)\s]|$)/gi;
-
 /**
- * Whether an added line reaches out. In a test, an address it may name
- * (example.org, example.com, localhost, 127.0.0.1) is not a reach, and a
- * call to fetch on a line that names one is a call to it.
+ * An added line of source that brings in code: an import, a require, or a
+ * re-export (`from "…"`). A repair that needs a new one waits for a reading.
  */
-function reachesOut(line: string, inTest: boolean): boolean {
-	const stripped = inTest ? line.replace(TEST_HOSTS, "") : line;
-	if (HOSTS.test(stripped)) return true;
-	return FETCH.test(stripped) && stripped === line;
-}
+const IMPORTS = /\b(import|require)\b|\bfrom\s*["'`]/;
 
-/** A specifier of an import, a re-export, a dynamic import or a require. */
-const SPECIFIER = /(?:\bfrom|\bimport|\brequire)\s*\(?\s*(["'`])([^"'`]+)\1/gi;
-
-/** An import of a test or of the browser tests: source must not take them in. */
-function importsTest(line: string): boolean {
-	return [...line.matchAll(SPECIFIER)].some(([, , specifier]) =>
-		/\.(test|spec)(\.[cm]?[jt]sx?)?$|(^|\/)e2e(\/|$)/i.test(specifier!),
-	);
-}
+/** The longest patch line that is read; a longer one is not, and waits. */
+const MAX_LINE = 2000;
 
 /** A line that checks something: a test with none tests nothing. */
 const CHECKS = /expect\(|assert/;
 
-/** A test: by its name, or by living under `apps/web/e2e/`, no other `e2e`. */
-const TEST_NAME = /\.(test|spec)\.[cm]?tsx?$/;
-const isTest = (name: string) =>
-	TEST_NAME.test(name) || name.startsWith("apps/web/e2e/");
+/** A test: by its name alone. No folder makes a file one. */
+const TEST_NAME = /\.(test|spec)\.tsx?$/;
+const isTest = (name: string) => TEST_NAME.test(name);
+
+/** Only code: a file of another kind (a picture, a manifest, notes) waits. */
+const CODE_NAME = /\.(tsx?|css)$/;
 
 /**
  * The files that decide who may sign in and who may see or change what. A
@@ -238,13 +232,25 @@ export const SIGN_IN_AND_ACCESS_FILES: readonly string[] = [
 	"packages/tools/src/moderator.ts",
 	"packages/tools/src/member.ts",
 	"packages/tools/src/tool.ts",
-	// Web: the routes that sign in, approve a grant, and hand out tokens.
-	"apps/web/app/api/auth/",
-	"apps/web/app/api/oauth/",
-	"apps/web/app/api/admin/",
-	"apps/web/app/api/me/",
-	"apps/web/app/api/v1/",
-	"apps/web/app/api/tools/",
+	// Web: every API route of the web app: sign-in, grants, tokens, the admin's
+	// calls, a member's own data, and the calls that turn a 401 into a sign-in.
+	"apps/web/app/api/",
+	// Web: how a form's answer, a 401 or a 403 reaches the reader.
+	"apps/web/lib/form-reply.ts",
+	// Web: the member's own profile, as the pages read it.
+	"apps/web/lib/profile.ts",
+	// Web: pages that send a signed-out visitor to sign in, and show a loan,
+	// an ask, a shelf or a wishlist only to those it belongs to.
+	"apps/web/app/page.tsx",
+	"apps/web/app/asks/",
+	"apps/web/app/loans/",
+	"apps/web/app/shelf/",
+	"apps/web/app/wishlist/",
+	"apps/web/app/works/",
+	// Web: the root layout, which reads the session for every page.
+	"apps/web/app/layout.tsx",
+	// Web: the service worker, which decides what a signed-out browser may keep.
+	"apps/web/app/service-worker.tsx",
 ];
 
 /** The first segment names a forbidden place, anywhere in the path. */
@@ -275,16 +281,16 @@ const ALLOWED_ROOTS = [
 
 /** Whether a repair may touch this path at all. */
 function allowed(path: string): boolean {
+	if (!CODE_NAME.test(path)) return false;
+	// In the browser tests only the specs run alone; setup, fixtures and
+	// helpers run in CI too, and wait for a person.
+	if (path.startsWith("apps/web/e2e/") && !/\.spec\.ts$/.test(path))
+		return false;
 	if (path.startsWith("/") || path.includes("\\") || path.includes("\0"))
 		return false;
 	const parts = path.split("/");
-	// An empty segment, `.`, `..`, and any dotfile or dot folder but `.well-known`.
-	if (
-		parts.some(
-			(part) => part === "" || (part.startsWith(".") && part !== ".well-known"),
-		)
-	)
-		return false;
+	// An empty segment, `.`, `..`, and any dotfile or dot folder.
+	if (parts.some((part) => part === "" || part.startsWith("."))) return false;
 	if (!ALLOWED_ROOTS.some((root) => root.test(path))) return false;
 	const lower = path.toLowerCase();
 	if (
@@ -320,23 +326,6 @@ function lines(patch: string, sign: "-" | "+"): string[] {
 		.map((line) => line.slice(1));
 }
 
-/**
- * Whether an added file may be a symbolic link. The facts carry no file mode,
- * but a link's content is its target: one line that is a path. Errs towards
- * waiting.
- */
-function maybeLink(one: Facts["files"][number]): boolean {
-	if (one.status !== "added" || one.patch === null) return false;
-	const changes = one.patch
-		.split("\n")
-		.filter((line) => line.startsWith("+") || line.startsWith("-"));
-	if (changes.length !== 1 || !changes[0]!.startsWith("+")) return false;
-	const target = changes[0]!.slice(1).trim();
-	return (
-		/^(\.{0,2}\/)/.test(target) || (!/\s/.test(target) && target.includes("/"))
-	);
-}
-
 /** Merge, wait and why, or not yet: from what GitHub says, and the switch. */
 export function judge(facts: Facts, on: boolean): Verdict {
 	const wait = (rule: Rule): Verdict => ({ decision: "wait", rule });
@@ -356,13 +345,22 @@ export function judge(facts: Facts, on: boolean): Verdict {
 	const { files } = facts;
 	for (const one of files)
 		if (
+			// A repair changes code that exists: nothing added, removed, renamed.
+			one.status !== "modified" ||
 			!allowed(one.name) ||
-			(one.previous !== null && !allowed(one.previous)) ||
-			maybeLink(one)
+			(one.previous !== null && !allowed(one.previous))
 		)
 			return wait("paths");
-	// A file GitHub gave no patch for cannot be read: a test as little as source.
-	if (files.some((one) => one.patch === null)) return wait("access");
+	// A file GitHub gave no patch for, or a line too long to read, cannot be
+	// read: a test as little as source. Checked before any pattern runs.
+	if (
+		files.some(
+			(one) =>
+				one.patch === null ||
+				one.patch.split("\n").some((line) => line.length > MAX_LINE),
+		)
+	)
+		return wait("access");
 	if (
 		!files.some(
 			(one) =>
@@ -378,9 +376,6 @@ export function judge(facts: Facts, on: boolean): Verdict {
 	);
 	if (files.length > MAX_FILES || changed > MAX_LINES) return wait("size");
 
-	// A deleted test removes a layer, and a removed line of one may be a check.
-	if (files.some((one) => isTest(one.name) && one.status === "removed"))
-		return wait("access");
 	const removed = (one: (typeof files)[number]) => lines(one.patch ?? "", "-");
 	const added = (one: (typeof files)[number]) => lines(one.patch ?? "", "+");
 	if (files.some((one) => removed(one).some((line) => ACCESS.test(line))))
@@ -388,13 +383,9 @@ export function judge(facts: Facts, on: boolean): Verdict {
 	const source = files.filter((one) => !isTest(one.name));
 	if (source.some((one) => added(one).some((line) => SHORT_CIRCUIT.test(line))))
 		return wait("access");
-	if (source.some((one) => added(one).some(importsTest)))
+	if (source.some((one) => added(one).some((line) => IMPORTS.test(line))))
 		return wait("imports");
-	if (
-		files.some((one) =>
-			added(one).some((line) => reachesOut(line, isTest(one.name))),
-		)
-	)
+	if (source.some((one) => added(one).some((line) => HOSTS.test(line))))
 		return wait("hosts");
 
 	if (!facts.checksComplete) return wait("checks");
@@ -417,7 +408,9 @@ export function judge(facts: Facts, on: boolean): Verdict {
 			(run) =>
 				run.app !== "github-actions" &&
 				run.status === "completed" &&
-				run.conclusion === "failure",
+				["failure", "timed_out", "cancelled", "action_required"].includes(
+					run.conclusion ?? "",
+				),
 		)
 	)
 		return wait("checks");

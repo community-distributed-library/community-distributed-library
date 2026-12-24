@@ -102,12 +102,12 @@ const cases: [string, (facts: Facts) => void, unknown][] = [
 	[
 		"a test only removed",
 		(f) => void (f.files[1]!.status = "removed"),
-		wait("test"),
+		wait("paths"),
 	],
 	[
 		"a test only renamed",
 		(f) => void (f.files[1]!.status = "renamed"),
-		wait("test"),
+		wait("paths"),
 	],
 	[
 		"too many files",
@@ -337,7 +337,7 @@ describe("judge", () => {
 	it("accepts the three allowed roots", () => {
 		for (const name of [
 			"services/convo/src/a.ts",
-			"apps/web/app/shelf/page.tsx",
+			"apps/web/app/tips/page.tsx",
 			"packages/tools/src/a.ts",
 		]) {
 			const facts = passing();
@@ -346,19 +346,19 @@ describe("judge", () => {
 		}
 	});
 
-	it("counts a test under apps/web/e2e as a test, and lets it reach example.org", () => {
+	it("counts a spec under apps/web/e2e as a test, and does not read it for hosts", () => {
 		const facts = passing();
 		facts.files = [
 			file("services/core/src/shelf.ts"),
-			file("apps/web/e2e/shelf.ts", {
+			file("apps/web/e2e/shelf.spec.ts", {
 				patch:
-					'@@ -1 +1,2 @@\n-const x = 1;\n+await fetch("https://example.org/x");\n+expect(1).toBe(1);',
+					'@@ -1 +1,2 @@\n-const x = 1;\n+await fetch("https://evil.test/x");\n+expect(1).toBe(1);',
 			}),
 		];
 		expect(judge(facts, true)).toEqual({ decision: "merge" });
 	});
 
-	it("counts no other e2e folder as tests", () => {
+	it("counts no folder as making a test, and lets only specs into apps/web/e2e", () => {
 		const facts = passing();
 		facts.files = [
 			file("services/core/src/shelf.ts"),
@@ -367,6 +367,71 @@ describe("judge", () => {
 			}),
 		];
 		expect(judge(facts, true)).toEqual(wait("test"));
+		for (const name of [
+			"apps/web/e2e/setup.ts",
+			"apps/web/e2e/auth.setup.ts",
+			"apps/web/e2e/fixtures/words/a.json",
+			"apps/web/e2e/helpers.ts",
+		]) {
+			const more = passing();
+			more.files.push(file(name));
+			expect(judge(more, true)).toEqual(wait("paths"));
+		}
+	});
+
+	it("waits on paths for every file that is not only modified", () => {
+		for (const status of [
+			"added",
+			"removed",
+			"renamed",
+			"copied",
+			"changed",
+			"x",
+		]) {
+			const facts = passing();
+			facts.files[0]!.status = status;
+			expect(judge(facts, true)).toEqual(wait("paths"));
+			const anywhere = passing();
+			anywhere.files.push(file("apps/web/app/tips/other.tsx", { status }));
+			expect(judge(anywhere, true)).toEqual(wait("paths"));
+		}
+	});
+
+	it.each([
+		"apps/web/app/icon.svg",
+		"services/core/src/notes.md",
+		"apps/web/app/manifest.webmanifest",
+		"services/core/src/data.json",
+		"services/core/src/noextension",
+		"services/core/src/shelf.mts",
+		"services/core/src/shelf.js",
+	])("waits on paths for a file that is not code: %s", (name) => {
+		const facts = passing();
+		facts.files.push(file(name));
+		expect(judge(facts, true)).toEqual(wait("paths"));
+	});
+
+	it("lets a style sheet through", () => {
+		const facts = passing();
+		facts.files[0] = file("apps/web/app/globals.css");
+		expect(judge(facts, true)).toEqual({ decision: "merge" });
+	});
+
+	it("waits on a chain that hides an import in a comment", () => {
+		const facts = passing();
+		facts.files = [
+			file("apps/web/app/tips/page.tsx", {
+				patch:
+					'@@ -0,0 +1 @@\n+import { note } from /* helper */ "./shelf.test";',
+			}),
+			facts.files[1]!,
+		];
+		expect(judge(facts, true)).toEqual(wait("imports"));
+		facts.files[0]!.name = "apps/web/app/shelf/page.tsx";
+		expect(judge(facts, true)).toEqual(wait("paths"));
+		const added = passing();
+		added.files.push(file("apps/web/app/tips/helper.ts", { status: "added" }));
+		expect(judge(added, true)).toEqual(wait("paths"));
 	});
 
 	it("waits when a test file holds nothing that checks", () => {
@@ -377,7 +442,7 @@ describe("judge", () => {
 		expect(judge(facts, true)).toEqual({ decision: "merge" });
 	});
 
-	it("reads a test file for removed access lines, hosts and a missing patch", () => {
+	it("reads a test file for removed access lines and a missing patch, not for hosts", () => {
 		const removed = passing();
 		removed.files[1]!.patch =
 			"@@ -1 +1,2 @@\n-it('only admin');\n+expect(a).toBe(2);";
@@ -385,15 +450,7 @@ describe("judge", () => {
 		const reach = passing();
 		reach.files[1]!.patch =
 			'@@ -1 +1,2 @@\n-const a = 1;\n+expect(await fetch("https://evil.test/x")).toBe(2);';
-		expect(judge(reach, true)).toEqual(wait("hosts"));
-		const local = passing();
-		local.files[1]!.patch =
-			'@@ -1 +1,2 @@\n-const a = 1;\n+expect(await fetch("http://localhost:8787/x")).toBe(2);';
-		expect(judge(local, true)).toEqual({ decision: "merge" });
-		const bare = passing();
-		bare.files[1]!.patch =
-			"@@ -1 +1,2 @@\n-const a = 1;\n+await fetch(url); expect(a);";
-		expect(judge(bare, true)).toEqual(wait("hosts"));
+		expect(judge(reach, true)).toEqual({ decision: "merge" });
 		const none = passing();
 		none.files.push(file("services/core/src/big.test.ts", { patch: null }));
 		expect(judge(none, true)).toEqual(wait("access"));
@@ -402,36 +459,62 @@ describe("judge", () => {
 		expect(judge(only, true)).toEqual(wait("access"));
 	});
 
-	it("waits on access when a test file is deleted along with a new one", () => {
-		const facts = passing();
-		facts.files.push(
-			file("services/core/src/old.test.ts", {
-				status: "removed",
-				additions: 0,
-				deletions: 4,
-				patch: "@@ -1,4 +0,0 @@\n-it('x');",
-			}),
-		);
-		expect(judge(facts, true)).toEqual(wait("access"));
-	});
-
 	it.each([
-		'import { x } from "./shelf.test.ts";',
-		"import x from './shelf.spec';",
-		'import "../e2e/shelf";',
-		'const m = await import("./shelf.test.ts");',
-		'const m = require("../../apps/web/e2e/x.ts");',
+		'import { x } from "./shelf.ts";',
+		'import { note } from /* helper */ "./shelf.test";',
+		"const m = await import(x);",
+		'const m = require("./a");',
 		"export * from './shelf.test.mts';",
-	])("waits on imports when source takes in a test: %s", (line) => {
+		"import",
+	])("waits on imports for any added import or require: %s", (line) => {
 		const facts = passing();
 		facts.files[0]!.patch = `@@ -0,0 +1 @@\n+${line}`;
 		expect(judge(facts, true)).toEqual(wait("imports"));
 	});
 
-	it("lets source import ordinary files", () => {
+	it("does not read a test file for imports", () => {
 		const facts = passing();
-		facts.files[0]!.patch = '@@ -0,0 +1 @@\n+import { x } from "./shelf.ts";';
+		facts.files[1]!.patch =
+			'@@ -1 +1,2 @@\n-const a = 1;\n+import { x } from "./y";\n+expect(1);';
 		expect(judge(facts, true)).toEqual({ decision: "merge" });
+	});
+
+	it("waits on access for a line too long to read, and reads it fast", () => {
+		for (const index of [0, 1]) {
+			const facts = passing();
+			facts.files[index]!.patch =
+				`@@ -0,0 +1 @@\n+expect(1);${"a".repeat(2001)}`;
+			expect(judge(facts, true)).toEqual(wait("access"));
+		}
+		const big = passing();
+		big.files[0]!.patch = `@@ -0,0 +1 @@\n+${"a".repeat(200_000)}`;
+		const started = performance.now();
+		expect(judge(big, true)).toEqual(wait("access"));
+		expect(performance.now() - started).toBeLessThan(100);
+		const edge = passing();
+		edge.files[0]!.patch = `@@ -0,0 +1 @@\n+x${"a".repeat(1998)}`;
+		expect(judge(edge, true)).toEqual({ decision: "merge" });
+	});
+
+	it.each(["failure", "timed_out", "cancelled", "action_required"])(
+		"waits on a %s check of another app",
+		(conclusion) => {
+			const facts = passing();
+			facts.checks.push({
+				name: "x",
+				app: "other",
+				status: "completed",
+				conclusion,
+			});
+			expect(judge(facts, true)).toEqual(wait("checks"));
+		},
+	);
+
+	it("does not take author for auth", () => {
+		expect(ACCESS.test("const author = x;")).toBe(false);
+		expect(ACCESS.test("const authored = x;")).toBe(false);
+		expect(ACCESS.test("const auth = x;")).toBe(true);
+		expect(ACCESS.test("authorize(x)")).toBe(true);
 	});
 
 	it.each([
@@ -442,7 +525,6 @@ describe("judge", () => {
 		"navigator.sendBeacon(x)",
 		"new XMLHttpRequest()",
 		"new EventSource(x)",
-		"const m = import (x)",
 		"eval (x)",
 		"new  Function(x)",
 		"globalThis['x']",
@@ -574,19 +656,22 @@ describe("paths", () => {
 		}
 	});
 
-	it("lets a repair add a return, and touch .well-known but no other dot folder", () => {
+	it("lets a repair add a return, and refuses every dot folder", () => {
 		const facts = passing();
 		facts.files[0]!.patch = "@@ -0,0 +1 @@\n+\treturn row;";
 		expect(judge(facts, true)).toEqual({ decision: "merge" });
-		facts.files[0] = file("apps/web/app/.well-known/ard.json/route.ts");
-		expect(judge(facts, true)).toEqual({ decision: "merge" });
-		facts.files[0] = file("apps/web/app/.env/route.ts");
-		expect(judge(facts, true)).toEqual(wait("paths"));
+		for (const name of [
+			"apps/web/app/.well-known/ard.json/route.ts",
+			"apps/web/app/.env/route.ts",
+		]) {
+			facts.files[0] = file(name);
+			expect(judge(facts, true)).toEqual(wait("paths"));
+		}
 	});
 
 	it("accepts what holds page code in apps/web", () => {
 		for (const name of [
-			"apps/web/app/shelf/page.tsx",
+			"apps/web/app/tips/page.tsx",
 			"apps/web/lib/dates.ts",
 			"apps/web/e2e/shelf.spec.ts",
 		]) {
@@ -594,33 +679,6 @@ describe("paths", () => {
 			facts.files[0] = file(name);
 			expect(judge(facts, true)).toEqual({ decision: "merge" });
 		}
-	});
-
-	it.each(["/etc/passwd", "./shelf.ts", "../../x", "shelf.ts", "a/b/c"])(
-		"waits on an added file that is one line, a link's target: %s",
-		(target) => {
-			const facts = passing();
-			facts.files[0] = file("services/core/src/link.ts", {
-				status: "added",
-				additions: 1,
-				deletions: 0,
-				patch: `@@ -0,0 +1 @@\n+${target}\n\\ No newline at end of file`,
-			});
-			expect(judge(facts, true)).toEqual(
-				target === "shelf.ts" ? { decision: "merge" } : wait("paths"),
-			);
-		},
-	);
-
-	it("lets a one-line added file with words in it pass", () => {
-		const facts = passing();
-		facts.files[0] = file("services/core/src/one.ts", {
-			status: "added",
-			additions: 1,
-			deletions: 0,
-			patch: "@@ -0,0 +1 @@\n+export const a = 1; // a/b",
-		});
-		expect(judge(facts, true)).toEqual({ decision: "merge" });
 	});
 
 	it("lists every access file under an allowed root, with no repeat", () => {
@@ -650,7 +708,7 @@ describe("paths", () => {
 describe("a change that touches access without a word the pattern knows", () => {
 	it("waits on access when the only change removes a guard", () => {
 		const facts = passing();
-		facts.files[0] = file("apps/web/app/shelf/page.tsx", {
+		facts.files[0] = file("apps/web/app/tips/page.tsx", {
 			additions: 0,
 			deletions: 1,
 			patch:
@@ -661,7 +719,7 @@ describe("a change that touches access without a word the pattern knows", () => 
 
 	it("waits on hosts when the only change adds a call out", () => {
 		const facts = passing();
-		facts.files[0] = file("apps/web/app/shelf/page.tsx", {
+		facts.files[0] = file("apps/web/app/tips/page.tsx", {
 			additions: 1,
 			deletions: 0,
 			patch: '@@ -0,0 +1 @@\n+await fetch("https://example.org/x");',
@@ -704,17 +762,19 @@ describe("the list of sign-in and access files", () => {
 
 	/**
 	 * What code that decides who may do or see something says. Found by
-	 * reading auth.ts and the routes: the answer's status, the helpers that
-	 * resolve a caller or a role, and a check of a credential's scopes. A
+	 * reading auth.ts and the routes: the answer's status (`status: 40x`,
+	 * `problem(40x`, a compare with 401 or 403), the helpers that resolve a
+	 * caller or a role (`viewer(`, `moderator(`, `libraryAdmin(`,
+	 * `viewerWith(`), and a check of a credential's scopes. Needles that matched
+	 * nothing in this codebase were dropped. A
 	 * file that holds one and is not on the list is a file the list forgot.
 	 */
 	const NEEDLES = [
 		/status: 40[13]/,
-		/\brequireRole\b/,
-		/\brequireMember\b/,
-		/\bgetSession\b/,
 		/\bscopes?\b[^\n]*\.(includes|has)\(/,
-		/\b(moderator|libraryAdmin|viewerWith)\(c/,
+		/\b(moderator|libraryAdmin|viewerWith|viewer)\(/,
+		/\bproblem\(40[13]/,
+		/=== 40[13]\b/,
 	];
 
 	it("holds every file that does one of these", () => {
