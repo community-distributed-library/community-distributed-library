@@ -897,9 +897,9 @@ describe("the repair tools", () => {
 		logged = vi.spyOn(console, "log").mockImplementation(() => {});
 		return vi.spyOn(console, "error").mockImplementation(() => {});
 	};
-	let logged: ReturnType<typeof vi.spyOn>;
+	let logged: { mock: { calls: unknown[][] } };
 	const events = () =>
-		logged.mock.calls.map((call) => (call[0] as { event: string }).event);
+		logged.mock.calls.map((args) => (args[0] as { event: string }).event);
 
 	it("starts a repair for an Issue the inbox is sent, with everything set up", async () => {
 		quiet();
