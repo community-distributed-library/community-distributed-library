@@ -24,6 +24,8 @@ export interface Tool {
 	/** Present: the fixer's key opens it too. Absent: the operator's key only. */
 	fixer?: true;
 	description: string;
+	/** What the fixer's `tools/list` says instead, where the operator's words name what it cannot use. */
+	fixerDescription?: string;
 	inputSchema: {
 		type: "object";
 		properties: Record<string, unknown>;
@@ -145,7 +147,7 @@ export const TOOLS: Tool[] = [
 		description:
 			"Every library at a glance: whether it works, failing parts, late jobs, failing checks, overdue queues and this week's alerts. Start here for 'is anything wrong?'.",
 		inputSchema: { type: "object", properties: {} },
-		async run(env) {
+		async run(env, _args, caller) {
 			const week = Math.floor(Date.now() / 1000) - 7 * 86_400;
 			const { results: alerts } = await env.DB.prepare(
 				"SELECT library, COUNT(*) AS n FROM alerts WHERE received_at > ? GROUP BY library",
@@ -158,7 +160,8 @@ export const TOOLS: Tool[] = [
 					if (!("checks" in now)) return now;
 					return {
 						library: lib.slug,
-						host: lib.host,
+						// The fixer reads in public-safe terms: no library's address.
+						...(caller === "fixer" ? {} : { host: lib.host }),
 						ok: now.ok,
 						failingParts: Object.entries(now.parts)
 							.filter(([, part]) => part !== "ok")
@@ -251,9 +254,11 @@ export const TOOLS: Tool[] = [
 		fixer: true,
 		description:
 			"One alert: what Cloudflare said, the library's failing checks and late jobs now, the runbook to read, and a fix prompt for Claude Code filled with the evidence.",
+		fixerDescription:
+			"One alert: what failed and where, with a stranger's words cut; the library's failing checks and late jobs now; the runbook to read. The id is in the text you were started with.",
 		inputSchema: {
 			type: "object",
-			properties: { id: { type: "string", description: "From list_alerts" } },
+			properties: { id: { type: "string", description: "The alert's id" } },
 			required: ["id"],
 		},
 		async run(env, args, caller) {

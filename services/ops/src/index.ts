@@ -87,11 +87,16 @@ export async function answer(
 			return reply(id, {});
 		case "tools/list":
 			return reply(id, {
-				tools: open(caller).map(({ name, description, inputSchema }) => ({
-					name,
-					description,
-					inputSchema,
-				})),
+				tools: open(caller).map(
+					({ name, description, fixerDescription, inputSchema }) => ({
+						name,
+						description:
+							caller === "fixer"
+								? (fixerDescription ?? description)
+								: description,
+						inputSchema,
+					}),
+				),
 			});
 		case "tools/call": {
 			const tool = open(caller).find((one) => one.name === params.name);

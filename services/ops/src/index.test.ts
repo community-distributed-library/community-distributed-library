@@ -318,6 +318,44 @@ describe("the ops MCP", () => {
 		}
 	});
 
+	it("describes explain_alert to the fixer without what it cannot use", async () => {
+		const { env: e } = env();
+		const described = async (caller: "operator" | "fixer") =>
+			(
+				(await answer(
+					e,
+					{ jsonrpc: "2.0", id: 1, method: "tools/list" },
+					caller,
+				)) as { result: { tools: { name: string; description: string }[] } }
+			).result.tools.find((tool) => tool.name === "explain_alert")!.description;
+		expect(await described("fixer")).toBe(
+			"One alert: what failed and where, with a stranger's words cut; the library's failing checks and late jobs now; the runbook to read. The id is in the text you were started with.",
+		);
+		expect(await described("operator")).toContain("fix prompt");
+	});
+	it("leaves every library's host out of fleet_status for the fixer", async () => {
+		const { env: e } = env();
+		const ask = async (caller: "operator" | "fixer") =>
+			JSON.parse(
+				(
+					(await answer(
+						e,
+						{
+							jsonrpc: "2.0",
+							id: 1,
+							method: "tools/call",
+							params: { name: "fleet_status", arguments: {} },
+						},
+						caller,
+					)) as { result: { content: { text: string }[] } }
+				).result.content[0]!.text,
+			)[0];
+		expect(await ask("fixer")).not.toHaveProperty("host");
+		expect(await ask("fixer")).toMatchObject({ library: "our-street" });
+		expect(await ask("operator")).toMatchObject({
+			host: "our-street.example.org",
+		});
+	});
 	it("takes a caller for the operator only when it proved it was one", () => {
 		expect(callerOf({ operator: true })).toBe("operator");
 		expect(callerOf({ fixer: true })).toBe("fixer");
@@ -870,8 +908,11 @@ describe("the repair tools", () => {
 		expect((await post(e)).status).toBe(204);
 		expect(fires).toHaveLength(1);
 		expect(
-			(await e.DB.prepare("SELECT state FROM repairs").first<{ state: string }>())
-				?.state,
+			(
+				await e.DB.prepare("SELECT state FROM repairs").first<{
+					state: string;
+				}>()
+			)?.state,
 		).toBe("fired");
 		expect(comments).toContain(LINES.fired);
 	});

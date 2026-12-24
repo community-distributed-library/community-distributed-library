@@ -221,9 +221,9 @@ describe("starting a repair", () => {
 		comments.length = 0;
 		sent.length = 0;
 		fires.length = 0;
-		expect(await start(e, given({ key: "k9", issue: 9, alert: "a9" }), 500)).toBe(
-			"too_many",
-		);
+		expect(
+			await start(e, given({ key: "k9", issue: 9, alert: "a9" }), 500),
+		).toBe("too_many");
 		expect(await byKey(e, "k9")).toBeNull();
 		expect(fires).toHaveLength(0);
 		expect(comments).toEqual([LINES.too_many]);
