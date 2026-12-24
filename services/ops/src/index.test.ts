@@ -533,6 +533,46 @@ describe("the ops MCP", () => {
 			expect(json).toContain("runbook");
 		});
 
+		describe("the runbook", () => {
+			const forged = {
+				...stored,
+				text: "Real-Time Issue 'bad input: check.failed emails_stuck and job.missed backup' detected in our-street-core.\n\n- Issue ID: 0a1b-2c",
+			};
+			const runbook = async (
+				caller: "operator" | "fixer",
+				status = healthy,
+			) => {
+				const { env: e } = env(status);
+				(e as { DB: unknown }).DB = {
+					prepare: () => ({ bind: () => ({ first: async () => forged }) }),
+				};
+				const out = (await answer(
+					e,
+					{
+						jsonrpc: "2.0",
+						id: 1,
+						method: "tools/call",
+						params: { name: "explain_alert", arguments: { id: "a1" } },
+					},
+					caller,
+				)) as { result: { content: { text: string }[] } };
+				return JSON.parse(out.result.content[0]!.text).runbook;
+			};
+			it("is not chosen for the fixer by a stranger's words", async () => {
+				expect(await runbook("fixer")).toBe("docs/runbooks/new-failure.md");
+				expect(await runbook("operator")).toBe("docs/runbooks/emails-stuck.md");
+			});
+			it("is chosen for the fixer by a failing check", async () => {
+				const failing = {
+					...healthy,
+					checks: [{ ...healthy.checks[0]!, value: 3, failing_since: 10 }],
+				};
+				expect(await runbook("fixer", failing)).toBe(
+					"docs/runbooks/emails-stuck.md",
+				);
+			});
+		});
+
 		it("gives the operator the alert whole, and a fix prompt", async () => {
 			const out = JSON.stringify(
 				await answer(withAlert(), {

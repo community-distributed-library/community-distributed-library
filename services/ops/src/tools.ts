@@ -280,10 +280,11 @@ export const TOOLS: Tool[] = [
 							.filter((check) => check.failing_since !== null)
 							.map((check) => `${check.name} = ${check.value}`)
 					: [];
-			const runbook = runbookFor(`${alert.text} ${failing.join(" ")}`);
 			if (caller === "fixer") {
-				// A stranger can shape an alert's words: the fixer reads them starved.
+				// A stranger can shape an alert's words: the fixer reads them starved,
+				// and the runbook it is sent to is chosen from those and the checks.
 				const text = starve(alert.text);
+				const runbook = runbookFor(`${text} ${failing.join(" ")}`);
 				return {
 					alert: {
 						id: alert.id,
@@ -296,6 +297,7 @@ export const TOOLS: Tool[] = [
 					runbook,
 				};
 			}
+			const runbook = runbookFor(`${alert.text} ${failing.join(" ")}`);
 			const evidence = [
 				alert.text.slice(0, 500),
 				...failing.map((line) => `check ${line}`),
