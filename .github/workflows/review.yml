@@ -127,6 +127,8 @@ jobs:
           fi
           gh pr comment "$NUMBER" --repo "$GITHUB_REPOSITORY" --body "$comment"
           verdict="$(jq -r '.verdict // "none"' <<< "$ANSWER" 2> /dev/null || echo none)"
+          # No comment means the comment above says the review did not finish.
+          if [ -z "$(jq -r '.comment // empty' <<< "$ANSWER" 2> /dev/null || true)" ]; then verdict=none; fi
           echo "Verdict: $verdict" >> "$GITHUB_STEP_SUMMARY"
           case "$verdict" in
             nothing) state=success description="Nothing found." ;;
