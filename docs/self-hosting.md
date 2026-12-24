@@ -229,9 +229,8 @@ Run `npm run ops && npm run observe` again after adding a library or an admin.
 | `.env`                    | Your Cloudflare token.                                                                                                                                                                              |
 | `.keys/ops.key`           | Opens the ops MCP. Whoever holds it can ask about every library. `.keys/alerts.key` lets Cloudflare post alerts to it.                                                                              |
 | `.keys/github-app.pem`    | Only if failures open issues: the GitHub App's private key. Whoever holds it can write issues in the repository the app is installed on.                                                            |
-
-| `.keys/fixer.key` | Opens the ops MCP's reading tools; for the repair routine alone. `npm run ops` makes it, and refuses one equal to `ops.key`. |
-| `.keys/routine.key` | Starts the repair routine. You save it from Claude Code; `npm run ops -- --routine <id>` sets it on the Worker. |
+| `.keys/fixer.key`         | Opens the ops MCP's reading tools; for the repair routine alone. `npm run ops` makes it, and refuses one equal to `ops.key`.                                                                        |
+| `.keys/routine.key`       | Starts the repair routine. You save it from Claude Code; `npm run ops -- --routine <id>` sets it on the Worker.                                                                                     |
 
 Git ignores all of them.
 

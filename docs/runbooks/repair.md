@@ -22,7 +22,11 @@ How it goes:
    ends in one of three ways: a pull request, or a comment that there is nothing in the code to
    fix, or a comment that a person is needed. It then says which, through the ops MCP
    (`repair_outcome`).
-3. The ops Worker writes one line on the issue for each step. Those lines are fixed words. They
+3. The pull request is not a draft, so CI runs on it and the Review workflow
+   (`.github/workflows/review.yml`) leaves one comment on it, from a second Claude session that
+   reads the diff. That comment is advice. CI is the gate, and the person who reads the pull
+   request decides whether to merge.
+4. The ops Worker writes one line on the issue for each step. Those lines are fixed words. They
    hold no name, no host and none of the failure's words.
 
 One failure is repaired once. The same failure after its issue was closed gets a line saying so,
@@ -136,14 +140,14 @@ workflow, a check that alerted, a runbook or AGENTS.md.
 The ops Worker writes these, and only these. The words are fixed
 (`LINES` in `services/ops/src/repair.ts`).
 
-| The issue says                                                    | It means                                                                                                                                            | What to do                                                                                                                      |
-| ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| "A repair has started: a session is reading the evidence. …"      | The routine was fired and answered with a session.                                                                                                  | Nothing. It ends in a pull request, or a line below.                                                                            |
-| "A repair could not be started. A person is needed."              | The routine did not start: its token, id or the 30 an hour, or the network. The ops Worker logs `repair.not_fired`.                                 | Read the Workers Issue for `repair.not_fired`. Fix the cause, then [fire by hand](#fire-one-by-hand), or repair it yourself.    |
-| "This failure was repaired before, and it has come again. …"      | The same failure after its issue was closed. Nothing was fired, and the operator is emailed.                                                        | Read the earlier pull request, and find why the fix did not hold. A person repairs it, or fires once by hand.                   |
-| "A repair is proposed in #N. …"                                   | The session opened pull request N and the ops Worker found it to be the repair's. The line says a second session reads it: in this stage none does. | A person reads the pull request and the tests, and merges it or closes it. Nothing merges by itself. Release as for any change. |
-| "The session found nothing in the code to fix. …"                 | The session ended with "nothing in the code to fix". Its reasons are its own comment on the issue.                                                  | Read its comment. If it is right, close the issue. If not, [fire by hand](#fire-one-by-hand) or repair it yourself.             |
-| "The session could not explain this failure. A person is needed." | The session ended with "a person is needed", and the operator is emailed. Its comment says what would help.                                         | Read its comment and the alert's runbook, and work from the [Bounds](README.md#bounds).                                         |
+| The issue says                                                    | It means                                                                                                                                                                                                                                      | What to do                                                                                                                                                         |
+| ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| "A repair has started: a session is reading the evidence. …"      | The routine was fired and answered with a session.                                                                                                                                                                                            | Nothing. It ends in a pull request, or a line below.                                                                                                               |
+| "A repair could not be started. A person is needed."              | The routine did not start: its token, id or the 30 an hour, or the network. The ops Worker logs `repair.not_fired`.                                                                                                                           | Read the Workers Issue for `repair.not_fired`. Fix the cause, then [fire by hand](#fire-one-by-hand), or repair it yourself.                                       |
+| "This failure was repaired before, and it has come again. …"      | The same failure after its issue was closed. Nothing was fired, and the operator is emailed.                                                                                                                                                  | Read the earlier pull request, and find why the fix did not hold. A person repairs it, or fires once by hand.                                                      |
+| "A repair is proposed in #N. …"                                   | The session opened pull request N and the ops Worker found it to be the repair's. The line's "read by a second session" is the Review workflow's one comment on the pull request; the ops Worker starts no second session. CI runs on it too. | A person reads the pull request and the tests, and merges it or closes it. The Review comment is advice only. Nothing merges by itself. Release as for any change. |
+| "The session found nothing in the code to fix. …"                 | The session ended with "nothing in the code to fix". Its reasons are its own comment on the issue.                                                                                                                                            | Read its comment. If it is right, close the issue. If not, [fire by hand](#fire-one-by-hand) or repair it yourself.                                                |
+| "The session could not explain this failure. A person is needed." | The session ended with "a person is needed", and the operator is emailed. Its comment says what would help.                                                                                                                                   | Read its comment and the alert's runbook, and work from the [Bounds](README.md#bounds).                                                                            |
 
 A comment from the session, which is the owner's GitHub user, is not one of these lines: it is
 the session's own words, in the public-safe form its prompt asks for. Read it as you would a
@@ -164,8 +168,9 @@ fire a repair by hand once you have seen it is safe, or close it.
   say how it ended.
 - **One session:** stop it from the session list in Claude Code. Closing the issue does not tell
   the ops Worker anything yet; it only ends your own interest in it.
-- **The whole thing:** remove the routine's token from the Worker (`.keys/routine.key`, then run
-  `npm run ops`) or delete the routine in Claude Code. With no routine, nothing is fired.
+- **The whole thing:** `set_repairs` off is the stop. Deleting the routine in Claude Code does not
+  stop the ops Worker trying: each new failure then says "A repair could not be started" and
+  logs `repair.not_fired`.
 
 ## Fire one by hand
 
