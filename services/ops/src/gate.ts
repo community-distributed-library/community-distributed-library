@@ -119,7 +119,8 @@ const isTest = (name: string) =>
 
 /**
  * The files that decide who may sign in and who may see or change what. A
- * repair never edits them alone. An entry ending in `/` is a whole folder.
+ * repair never edits them alone. An entry ending in `/` is a whole folder, one
+ * ending in `-` every file whose name starts so.
  * Found by reading the code: what mints and checks a session or a token,
  * what answers 401 or 403, what the web app does with a cookie, and what the
  * Markdown gate lets an agent read. A file listed that does not matter costs
@@ -142,40 +143,45 @@ export const SIGN_IN_AND_ACCESS_FILES: readonly string[] = [
 	"services/core/src/rate-limit.ts",
 	// Core: the routes themselves are mounted here, with what guards them.
 	"services/core/src/app.ts",
-	// Core: magic links, codes, invites and the sign-in exchange.
-	"services/core/src/routes-auth.ts",
-	// Core: the admin and moderator routes.
-	"services/core/src/routes-admin.ts",
-	// Core: a member's data export and erasure, the admin's alone.
-	"services/core/src/routes-privacy.ts",
-	// Core: tokens a member hands to an assistant.
-	"services/core/src/routes-tokens.ts",
-	// Core: reports, which only the writer and the moderators read.
-	"services/core/src/routes-reports.ts",
-	// Core: handoffs, whose meeting place only the borrower sees.
-	"services/core/src/routes-handoffs.ts",
-	// Core: who sees which loan, its messages, and a report's replies.
-	"services/core/src/routes-loan-views.ts",
-	"services/core/src/routes-loan-messages.ts",
+	// Core: every route file (sign-in, admin, privacy, tokens, reports,
+	// handoffs, loans and their messages, duplicates, places, tags, push,
+	// contact, webhooks, the catalogue, asks, copies, news, reading, the
+	// waitlist): each answers who may see or change what, and a new one will too.
+	"services/core/src/routes-",
 	// Core: who is on a loan and who may read or change it.
 	"services/core/src/loan-parties.ts",
-	// Core: duplicates, places, tags, push, contact and webhooks answer 401/403.
-	"services/core/src/routes-duplicates.ts",
-	"services/core/src/routes-places.ts",
-	"services/core/src/routes-tags.ts",
-	"services/core/src/routes-push.ts",
-	"services/core/src/routes-contact.ts",
-	"services/core/src/routes-webhooks.ts",
 	// Core: where a webhook may be sent, which keeps a Worker from calling in.
 	"services/core/src/webhook-target.ts",
 	// Core: what an assistant's token may do and how often.
 	"services/core/src/assistant-limits.ts",
+	// Core: the Worker's entry, where the routes and their guards are wired.
+	"services/core/src/index.ts",
+	// Core: the operator's calls, which only the operator's key opens.
+	"services/core/src/ops.ts",
+	// Core: invites, who may bring someone in.
+	"services/core/src/invites.ts",
+	// Core: the public listing, which must show a guest nothing of a member's.
+	"services/core/src/routes-public.ts",
+	// Core: the moderation log of who did what.
+	"services/core/src/audit.ts",
+	// Core: listings, which leave out what a viewer may not see.
+	"services/core/src/listings.ts",
+	// Core: the community catalogue, shared across members.
+	"services/core/src/community-catalogue.ts",
+	// Core: how a report is filed, and to whom it goes.
+	"services/core/src/report-filing.ts",
+	// Core: what a member has not read, which is theirs alone.
+	"services/core/src/unread.ts",
 	// MCP: the grant handling and what runs behind the OAuth gate.
 	"services/mcp/src/index.ts",
 	// MCP: the consent handshake that ends in a grant.
 	"services/mcp/src/consent.ts",
 	// MCP: calls core as the member, with their token, and drops a revoked grant.
 	"services/mcp/src/core-client.ts",
+	// MCP: the tools an assistant may call, and for whom.
+	"services/mcp/src/tools.ts",
+	// MCP: the Worker's bindings, among them the grant's storage.
+	"services/mcp/src/env.ts",
 	// MCP: what an assistant is told about who decides.
 	"services/mcp/src/safety.ts",
 	// MCP: the moderator's tools.
@@ -189,6 +195,10 @@ export const SIGN_IN_AND_ACCESS_FILES: readonly string[] = [
 	"apps/web/lib/session.ts",
 	// Web: the cookies a browser keeps while it waits for a sign-in email.
 	"apps/web/lib/sign-in.ts",
+	// Web: the consent a member gives an assistant.
+	"apps/web/lib/consent.ts",
+	// Web: which tools a page offers, and to whom.
+	"apps/web/lib/page-tools.ts",
 	// Web: the cookie that carries a secret shown once.
 	"apps/web/lib/shown-once-cookie.ts",
 	"apps/web/lib/shown-once.ts",
@@ -214,6 +224,21 @@ export const SIGN_IN_AND_ACCESS_FILES: readonly string[] = [
 	"apps/web/app/view-as/",
 	"apps/web/app/welcome/",
 	"apps/web/app/auth.md/",
+	// Web: connecting an assistant, linking a device, and joining by invite.
+	"apps/web/app/connect/",
+	"apps/web/app/device/",
+	"apps/web/app/join/",
+	// Web: the wall in front of what only members see.
+	"apps/web/app/members-only.tsx",
+	// Contracts: the shapes of tokens, sign-in and admin calls.
+	"packages/contracts/src/tokens.ts",
+	"packages/contracts/src/auth.ts",
+	"packages/contracts/src/admin.ts",
+	// Tools: the assistant tools by who may use them, and what a tool is.
+	"packages/tools/src/admin.ts",
+	"packages/tools/src/moderator.ts",
+	"packages/tools/src/member.ts",
+	"packages/tools/src/tool.ts",
 	// Web: the routes that sign in, approve a grant, and hand out tokens.
 	"apps/web/app/api/auth/",
 	"apps/web/app/api/oauth/",
@@ -269,8 +294,13 @@ function allowed(path: string): boolean {
 	if (FORBIDDEN_PREFIXES.some((prefix) => lower.startsWith(prefix)))
 		return false;
 	if (FORBIDDEN_FILES.includes(lower)) return false;
-	return !SIGN_IN_AND_ACCESS_FILES.some((entry) =>
-		entry.endsWith("/") ? lower.startsWith(entry) : lower === entry,
+	return !listed(lower);
+}
+
+/** Whether a path is one of the sign-in and access files (lower case). */
+export function listed(path: string): boolean {
+	return SIGN_IN_AND_ACCESS_FILES.some((entry) =>
+		/[/-]$/.test(entry) ? path.startsWith(entry) : path === entry,
 	);
 }
 

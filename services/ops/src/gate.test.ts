@@ -1,3 +1,5 @@
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import type { Facts } from "./github.ts";
 import {
@@ -7,6 +9,7 @@ import {
 	RULES,
 	SIGN_IN_AND_ACCESS_FILES,
 	judge,
+	listed,
 } from "./gate.ts";
 
 type File = Facts["files"][number];
@@ -553,7 +556,7 @@ describe("paths", () => {
 		"services/core/src/.hidden.ts",
 		"packages/tools/src/.well-known/x.ts",
 		...SIGN_IN_AND_ACCESS_FILES.map((entry) =>
-			entry.endsWith("/") ? `${entry}guard.ts` : entry,
+			/[/-]$/.test(entry) ? `${entry}guard.ts` : entry,
 		),
 	];
 
@@ -652,5 +655,84 @@ describe("a change that touches access without a word the pattern knows", () => 
 			patch: '@@ -0,0 +1 @@\n+await fetch("https://example.org/x");',
 		});
 		expect(judge(facts, true)).toEqual(wait("hosts"));
+	});
+});
+
+describe("the list of sign-in and access files", () => {
+	const root = fileURLToPath(new URL("../../../", import.meta.url));
+
+	/** Every non-test code file under the folders a repair may touch. */
+	function sources(): string[] {
+		const found: string[] = [];
+		const walk = (folder: string) => {
+			if (!existsSync(`${root}${folder}`)) return;
+			for (const entry of readdirSync(`${root}${folder}`)) {
+				const path = `${folder}/${entry}`;
+				if (statSync(`${root}${path}`).isDirectory()) {
+					if (entry !== "node_modules" && !entry.startsWith(".")) walk(path);
+				} else if (
+					/\.tsx?$/.test(entry) &&
+					!/\.(test|spec)\.[cm]?tsx?$/.test(entry) &&
+					!/\.d\.ts$/.test(entry)
+				)
+					found.push(path);
+			}
+		};
+		const under = (parent: string) =>
+			readdirSync(`${root}${parent}`).filter((entry) =>
+				statSync(`${root}${parent}/${entry}`).isDirectory(),
+			);
+		for (const service of under("services"))
+			if (service !== "ops") walk(`services/${service}/src`);
+		for (const pack of under("packages")) walk(`packages/${pack}/src`);
+		walk("apps/web/lib");
+		walk("apps/web/app");
+		return found;
+	}
+
+	/**
+	 * What code that decides who may do or see something says. Found by
+	 * reading auth.ts and the routes: the answer's status, the helpers that
+	 * resolve a caller or a role, and a check of a credential's scopes. A
+	 * file that holds one and is not on the list is a file the list forgot.
+	 */
+	const NEEDLES = [
+		/status: 40[13]/,
+		/\brequireRole\b/,
+		/\brequireMember\b/,
+		/\bgetSession\b/,
+		/\bscopes?\b[^\n]*\.(includes|has)\(/,
+		/\b(moderator|libraryAdmin|viewerWith)\(c/,
+	];
+
+	it("holds every file that does one of these", () => {
+		const missing = sources().filter(
+			(path) =>
+				NEEDLES.some((needle) =>
+					needle.test(readFileSync(`${root}${path}`, "utf8")),
+				) && !listed(path),
+		);
+		expect(missing).toEqual([]);
+	});
+
+	it("is a list a person can read", () => {
+		expect(SIGN_IN_AND_ACCESS_FILES.length).toBeLessThanOrEqual(80);
+	});
+
+	it("names only files and folders that exist", () => {
+		for (const entry of SIGN_IN_AND_ACCESS_FILES) {
+			const at = entry.lastIndexOf("/") + 1;
+			const folder = entry.slice(0, at);
+			const files = readdirSync(`${root}${folder}`);
+			const name = entry.slice(at);
+			expect(
+				files.some((file) =>
+					entry.endsWith("/") || entry.endsWith("-")
+						? file.startsWith(name)
+						: file === name,
+				),
+				entry,
+			).toBe(true);
+		}
 	});
 });
