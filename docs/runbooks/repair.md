@@ -37,7 +37,7 @@ The session is told to take everything it reads of a failure as data, since a st
 end up in a failure's message. So it is given less than you are. The ops MCP gives it the event,
 where in the code, the counts and the times, and no quoted words. An alert whose stored text
 reached 4000 characters may have been cut, and the real start may be gone, so the session is given
-**no evidence at all** for it. See [When the session has nothing](#when-the-session-has-nothing).
+no text and no name for it, only the library, its state now and the runbook. See [When the session has nothing](#when-the-session-has-nothing).
 
 ## Set it up, once
 
@@ -70,6 +70,12 @@ Code account that has routines.
    It makes `.keys/fixer.key` if it is not there, sets the two keys on the Worker, and refuses to
    go on if the fixer's key is the operator's. Run `npm run ops` again after, and it keeps the
    routine.
+
+   It writes the routine's id into your local `libraries.json` only. The Deploy workflow builds the
+   ops Worker's settings from the `CDL_MANIFEST` secret of the `staging` and `production`
+   environments (the whole of `libraries.json`), so **update that secret in both** after this. If
+   you do not, the next release deploys the ops Worker with no routine, and repairs stop without a
+   word.
 
 5. **Turn it on.** Ask the ops MCP, with your own key: "turn repairs on" (`set_repairs`, which
    asks you to confirm). Until then, failures become issues and nothing more.
@@ -150,17 +156,32 @@ The ops Worker writes these, and only these. The words are fixed
 | "The session could not explain this failure. A person is needed."                             | The session ended with "a person is needed", and the operator is emailed. Its comment says what would help.                                                                                                                                   | Read its comment and the alert's runbook, and work from the [Bounds](README.md#bounds).                                                                            |
 | "Repairs have started 5 times in a day, so none starts for this failure. A person is needed." | Five repairs began in the last 24 hours, so this one did not, and no row was made. The operator is emailed once for the issue. A person-made fire by hand does not look at the cap, but it counts towards it.                                 | Repair it yourself, or [fire by hand](#fire-one-by-hand) once you have read the alert. Repairs start again by themselves as the day passes.                        |
 
+A failure of the ops Worker itself never starts a repair, by itself or by hand: its own errors
+would otherwise start repairs of the loop.
+
+If a new failure becomes an issue and no line from the ops Worker follows, work down this list.
+The first one is the usual one after a release.
+
+1. **The routine is gone from the release.** `CDL_MANIFEST` of the `staging` and `production`
+   environments was not updated after `--routine`, so the last release set `ROUTINE_ID` to empty.
+   Update the secret and release again, or run `npm run ops`.
+2. The switch is off (`set_repairs`).
+3. The GitHub App is not set up, or the issue was already open (a repeat starts nothing).
+4. The alert was a scanner's, or a failure of the ops Worker.
+
 A comment from the session, which is the owner's GitHub user, is not one of these lines: it is
 the session's own words, in the public-safe form its prompt asks for. Read it as you would a
 colleague's, and check it holds nothing from [Never in git](../../AGENTS.md#never-in-git).
 
 ## When the session has nothing
 
-An alert whose stored text reached 4000 characters gives the session no evidence, because the real
-start of its message may have been cut off and only a stranger's words left. The session is told
-to say a person is needed, and the issue then says so. Then you read the alert with your own key
-(`explain_alert` on the ops MCP, signed in with `.keys/ops.key`), and decide: repair it yourself,
-fire a repair by hand once you have seen it is safe, or close it.
+An alert whose stored text reached 4000 characters, or whose text has no header the ops Worker
+recognises, gives the session no text and no name, because the real start of its message may have
+been cut off and only a stranger's words left. It still has the library, the library's state now
+and a runbook. The session is told to say a person is needed when nothing points to a cause, and
+the issue then says so. Firing again by hand cannot help: the session would get the same empty
+text. Read the alert with your own key (`explain_alert` on the ops MCP, signed in with
+`.keys/ops.key`), then repair it yourself or close it.
 
 ## Stop it
 
@@ -172,13 +193,21 @@ fire a repair by hand once you have seen it is safe, or close it.
 - **The whole thing:** `set_repairs` off is the stop. Deleting the routine in Claude Code does not
   stop the ops Worker trying: each new failure then says "A repair could not be started" and
   logs `repair.not_fired`.
+- **The fixer's access, for good.** Changing `.keys/fixer.key` and running `npm run ops` ends the
+  key as a bearer token at once, because the ops Worker checks it on every call. It does not end a
+  grant made by typing the old key on the ops MCP's sign-in page, which is how a connector in
+  Claude is signed in: the grant keeps what the key proved, and nothing in the ops Worker checks
+  the key again for it, or lists or ends grants. So do both: remove the ops MCP connector from the
+  routine in Claude Code, and change the key. Treat an old grant as live until the routine is
+  deleted. What it opens is eight tools that read and `repair_outcome`, which accepts an
+  ending only for a repair that is waiting for one.
 
 ## Fire one by hand
 
 Ask the ops MCP for `repair_alert` with the alert's id (from `list_alerts`), and confirm. It works
 whether repairs are on or off. It finds or makes the alert's issue, replaces any earlier repair of
 that failure, and starts a new session. It refuses an alert that is not a Worker's Issue, or is a
-scanner's, and it needs the GitHub App and the routine to be set up.
+scanner's, or is a failure of the ops Worker, and it needs the GitHub App and the routine to be set up.
 
 ## What the session may do on GitHub
 
