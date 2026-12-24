@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { Env } from "./env.ts";
-import { comment, part, ticket, ticketBody } from "./github.ts";
+import { comment, facts, merge, part, ticket, ticketBody } from "./github.ts";
 
 /** An app's key, made for the tests: PKCS#8 in PEM, as scripts/ops.mjs sets it. */
 let privateKey = "";
@@ -156,5 +156,236 @@ describe("an issue for a failure", () => {
 		const calls = github();
 		expect(await ticket(env(db(), { GITHUB_APP_KEY: "" }), alert)).toBeNull();
 		expect(calls).toHaveLength(0);
+	});
+});
+
+/** GitHub, answering each path from a table; returns every call made. */
+function answering(
+	table: Record<string, unknown | (() => Response)>,
+): { method: string; url: string; body: string }[] {
+	const calls: { method: string; url: string; body: string }[] = [];
+	vi.stubGlobal(
+		"fetch",
+		vi.fn(async (url: string, init: RequestInit) => {
+			calls.push({
+				method: String(init.method),
+				url,
+				body: String(init.body ?? ""),
+			});
+			if (url.endsWith("/access_tokens"))
+				return Response.json({ token: "a pass" });
+			const path = url.replace(
+				"https://api.github.com/repos/example/library",
+				"",
+			);
+			const found = table[path];
+			if (found === undefined) return Response.json({}, { status: 404 });
+			return typeof found === "function"
+				? (found as () => Response)()
+				: Response.json(found);
+		}),
+	);
+	return calls;
+}
+
+const file = (name: string, extra: Record<string, unknown> = {}) => ({
+	filename: name,
+	status: "modified",
+	additions: 2,
+	deletions: 1,
+	patch: "@@ -1 +1 @@",
+	...extra,
+});
+
+const pullAnswer = (extra: Record<string, unknown> = {}) => ({
+	state: "open",
+	draft: false,
+	merged: false,
+	merge_commit_sha: "not-merged",
+	changed_files: 2,
+	head: {
+		ref: "fix/core",
+		sha: "abc123",
+		repo: { full_name: "example/library" },
+	},
+	...extra,
+});
+
+const settled = {
+	"/issues/7": {
+		state: "open",
+		labels: [{ name: "alert" }, { name: "claude" }],
+	},
+	"/commits/abc123/check-runs?per_page=100": {
+		check_runs: [
+			{
+				name: "check",
+				app: { slug: "github-actions" },
+				status: "completed",
+				conclusion: "success",
+			},
+		],
+	},
+	"/commits/abc123/statuses?per_page=100": [
+		{
+			context: "review/verdict",
+			state: "success",
+			creator: { login: "github-actions[bot]" },
+		},
+	],
+};
+
+describe("the facts of a pull request", () => {
+	it("maps what GitHub says, signed in as the app", async () => {
+		const calls = answering({
+			"/pulls/5": pullAnswer(),
+			"/pulls/5/files?per_page=100&page=1": [
+				file("services/core/src/a.ts"),
+				file("services/core/src/b.ts", {
+					status: "renamed",
+					previous_filename: "services/core/src/old.ts",
+					patch: undefined,
+				}),
+			],
+			...settled,
+		});
+		expect(await facts(env(db()), 5, 7, 1000)).toEqual({
+			number: 5,
+			open: true,
+			draft: false,
+			ours: true,
+			branch: "fix/core",
+			head: "abc123",
+			merged: false,
+			mergeSha: null,
+			files: [
+				{
+					name: "services/core/src/a.ts",
+					previous: null,
+					status: "modified",
+					additions: 2,
+					deletions: 1,
+					patch: "@@ -1 +1 @@",
+				},
+				{
+					name: "services/core/src/b.ts",
+					previous: "services/core/src/old.ts",
+					status: "renamed",
+					additions: 2,
+					deletions: 1,
+					patch: null,
+				},
+			],
+			filesComplete: true,
+			checks: [
+				{
+					name: "check",
+					app: "github-actions",
+					status: "completed",
+					conclusion: "success",
+				},
+			],
+			statuses: [
+				{
+					context: "review/verdict",
+					state: "success",
+					creator: "github-actions[bot]",
+				},
+			],
+			issue: { open: true, labels: ["alert", "claude"] },
+		});
+		expect(calls[0]?.url).toBe(
+			"https://api.github.com/app/installations/34/access_tokens",
+		);
+		expect(calls.slice(1).every((call) => call.method === "GET")).toBe(true);
+	});
+
+	it("is not ours when the head is in another repository, and gives the merge commit once merged", async () => {
+		answering({
+			"/pulls/5": pullAnswer({
+				state: "closed",
+				draft: true,
+				merged: true,
+				merge_commit_sha: "def456",
+				head: { ref: "x", sha: "abc123", repo: { full_name: "someone/else" } },
+			}),
+			"/pulls/5/files?per_page=100&page=1": [file("a.ts")],
+			...settled,
+			"/issues/7": { state: "closed", labels: [] },
+		});
+		expect(await facts(env(db()), 5, 7, 1000)).toMatchObject({
+			open: false,
+			draft: true,
+			ours: false,
+			merged: true,
+			mergeSha: "def456",
+			issue: { open: false, labels: [] },
+		});
+	});
+
+	it("reads three pages of files at most, and says when that was not all", async () => {
+		const page = (n: number) =>
+			Array.from({ length: 100 }, (_, i) => file(`f${n}-${i}.ts`));
+		const calls = answering({
+			"/pulls/5": pullAnswer({ changed_files: 301 }),
+			"/pulls/5/files?per_page=100&page=1": page(1),
+			"/pulls/5/files?per_page=100&page=2": page(2),
+			"/pulls/5/files?per_page=100&page=3": page(3),
+			"/pulls/5/files?per_page=100&page=4": page(4),
+			...settled,
+		});
+		const found = await facts(env(db()), 5, 7, 1000);
+		expect(found.files).toHaveLength(300);
+		expect(found.filesComplete).toBe(false);
+		expect(calls.some((call) => call.url.includes("page=4"))).toBe(false);
+	});
+
+	it("stops paging at a short page", async () => {
+		const calls = answering({
+			"/pulls/5": pullAnswer({ changed_files: 101 }),
+			"/pulls/5/files?per_page=100&page=1": Array.from(
+				{ length: 100 },
+				(_, i) => file(`f${i}.ts`),
+			),
+			"/pulls/5/files?per_page=100&page=2": [file("last.ts")],
+			...settled,
+		});
+		const found = await facts(env(db()), 5, 7, 1000);
+		expect(found.files).toHaveLength(101);
+		expect(found.filesComplete).toBe(true);
+		expect(calls.some((call) => call.url.includes("page=3"))).toBe(false);
+	});
+});
+
+describe("merging a pull request", () => {
+	const merging = (answer: () => Response) =>
+		answering({ "/pulls/5/merge": answer });
+
+	it("squashes, naming the head it was judged on", async () => {
+		const calls = merging(() => Response.json({ merged: true, sha: "def456" }));
+		expect(await merge(env(db()), 5, "abc123", 1000)).toEqual({
+			merged: true,
+			sha: "def456",
+		});
+		expect(calls[1]?.method).toBe("PUT");
+		expect(calls[1]?.body).toBe('{"merge_method":"squash","sha":"abc123"}');
+	});
+
+	it.each([405, 409])(
+		"is not an error when GitHub answers %i",
+		async (status) => {
+			merging(() => Response.json({ message: "no" }, { status }));
+			expect(await merge(env(db()), 5, "abc123", 1000)).toEqual({
+				merged: false,
+				status,
+			});
+		},
+	);
+
+	it("throws on anything else", async () => {
+		merging(() => Response.json({}, { status: 500 }));
+		await expect(merge(env(db()), 5, "abc123", 1000)).rejects.toThrow(
+			"GitHub answered 500",
+		);
 	});
 });
