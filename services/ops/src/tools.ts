@@ -1,8 +1,8 @@
 import { CHECK_RUNBOOKS } from "@cdl/contracts";
 import { starve } from "./evidence.ts";
 import { configured, part, ticket } from "./github.ts";
-import { again, end, ENDINGS, type Ending } from "./repair.ts";
-import { turn } from "./repairs.ts";
+import { again, end } from "./repair.ts";
+import { ENDINGS, turn, type Ending } from "./repairs.ts";
 import { isScanner } from "./relay.ts";
 import { core, libraries, type Env, type Library } from "./env.ts";
 

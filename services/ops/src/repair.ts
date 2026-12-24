@@ -4,6 +4,7 @@ import { comment, pull } from "./github.ts";
 import { mailEach } from "./relay.ts";
 import { fire } from "./routine.ts";
 import {
+	ENDINGS,
 	begin,
 	restart,
 	byId,
@@ -11,6 +12,7 @@ import {
 	firedSince,
 	isOn,
 	move,
+	type Ending,
 	type Repair,
 	type RepairState,
 } from "./repairs.ts";
@@ -35,14 +37,6 @@ export const LINES = {
 	too_many:
 		"Repairs have started 5 times in a day, so none starts for this failure. A person is needed.",
 } as const;
-
-/** How a fixer's session ended. */
-export type Ending = "pull_request" | "nothing_to_fix" | "person_needed";
-export const ENDINGS: Ending[] = [
-	"pull_request",
-	"nothing_to_fix",
-	"person_needed",
-];
 
 /** A second alert this soon after the first is a race between the two, not a recurrence. */
 const RACE = 300;

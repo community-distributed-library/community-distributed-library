@@ -10,6 +10,14 @@ export type RepairState =
 	| "closed"
 	| "stopped";
 
+/** How a fixer's session ended. */
+export type Ending = "pull_request" | "nothing_to_fix" | "person_needed";
+export const ENDINGS: Ending[] = [
+	"pull_request",
+	"nothing_to_fix",
+	"person_needed",
+];
+
 /** The repair of one failure: at most one row for each ticket key. */
 export interface Repair {
 	/** The ticket's key: the failure. */
