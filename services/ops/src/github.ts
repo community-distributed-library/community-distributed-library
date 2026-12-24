@@ -144,15 +144,31 @@ export function ticketBody(alert: {
 	].join("\n");
 }
 
+/** A line on an issue; where no app is set up, nothing. */
+export async function comment(
+	env: Env,
+	issue: number,
+	body: string,
+	now = Math.floor(Date.now() / 1000),
+): Promise<void> {
+	if (!configured(env)) return;
+	const ask = await github(env, now);
+	await ask("POST", `/issues/${issue}/comments`, { body });
+}
+
 /**
  * One alert: a new issue, or a line on the issue that is still open for the
- * same failure. Returns the issue's number, or null where no app is set up.
+ * same failure. Returns the issue's number and the failure's key, and
+ * whether the issue is new; or null where no app is set up. `says: false`
+ * finds or makes the issue and writes no "came again" line: for a repair
+ * the owner starts by hand, when nothing came again.
  */
 export async function ticket(
 	env: Env,
 	alert: { id: string; name: string; text: string },
 	now = Math.floor(Date.now() / 1000),
-): Promise<number | null> {
+	says = true,
+): Promise<{ issue: number; key: string; fresh: boolean } | null> {
 	if (!configured(env)) return null;
 	const key = await ticketKey(alert.name);
 	const known = await env.DB.prepare("SELECT issue FROM tickets WHERE key = ?")
@@ -160,10 +176,11 @@ export async function ticket(
 		.first<{ issue: number }>();
 	const ask = await github(env, now);
 	if (known && (await ask("GET", `/issues/${known.issue}`)).state === "open") {
-		await ask("POST", `/issues/${known.issue}/comments`, {
-			body: `It came again: alert \`${alert.id}\`.`,
-		});
-		return known.issue;
+		if (says)
+			await ask("POST", `/issues/${known.issue}/comments`, {
+				body: `It came again: alert \`${alert.id}\`.`,
+			});
+		return { issue: known.issue, key, fresh: false };
 	}
 	const failed = part(alert.name);
 	const made = await ask("POST", "/issues", {
@@ -177,5 +194,43 @@ export async function ticket(
 	)
 		.bind(key, issue, now)
 		.run();
-	return issue;
+	return { issue, key, fresh: true };
+}
+
+/**
+ * What the gate needs to know of a pull request, asked of GitHub. The app
+ * needs `Pull requests: read` for it.
+ */
+export async function pull(
+	env: Env,
+	number: number,
+	now = Math.floor(Date.now() / 1000),
+): Promise<{
+	open: boolean;
+	ours: boolean;
+	branch: string;
+	body: string;
+	openedAt: number;
+}> {
+	if (!configured(env)) throw new Error("No GitHub App is set up.");
+	const ask = await github(env, now);
+	const found = (await ask("GET", `/pulls/${number}`).catch(
+		(error: unknown) => {
+			if (error instanceof Error && error.message.endsWith("403"))
+				throw new Error("The GitHub App may not read pull requests.");
+			throw error;
+		},
+	)) as {
+		state?: string;
+		head?: { ref?: string; repo?: { full_name?: string } | null };
+		body?: string | null;
+		created_at?: string;
+	};
+	return {
+		open: found.state === "open",
+		ours: found.head?.repo?.full_name === env.GITHUB_REPOSITORY,
+		branch: String(found.head?.ref ?? ""),
+		body: String(found.body ?? ""),
+		openedAt: Math.floor(Date.parse(String(found.created_at)) / 1000),
+	};
 }

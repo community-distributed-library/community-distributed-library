@@ -52,6 +52,8 @@ export interface Env {
 	ALERTS_EMAIL?: string;
 	/** Secret: the bearer token MCP clients send (.keys/ops.key). */
 	OPS_TOKEN?: string;
+	/** Secret: the fixer's bearer token (.keys/fixer.key). Opens reading tools only. */
+	FIXER_TOKEN?: string;
 	/** Secret: what Cloudflare's alert webhook sends in cf-webhook-auth. */
 	ALERTS_SECRET?: string;
 	/**
@@ -64,6 +66,10 @@ export interface Env {
 	GITHUB_INSTALLATION?: string;
 	/** Secret: the app's private key, PKCS#8 in PEM (.keys/github-app.pem). */
 	GITHUB_APP_KEY?: string;
+	/** The routine that repairs (docs/runbooks/repair.md); a deploy writes its id. May be empty. */
+	ROUTINE_ID?: string;
+	/** Secret: that routine's own token (.keys/routine.key). */
+	ROUTINE_TOKEN?: string;
 	/** Grants and client registrations of MCP clients that sign in. */
 	OAUTH_KV: KVNamespace;
 	OAUTH_PROVIDER: OAuthHelpers;

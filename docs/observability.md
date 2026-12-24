@@ -391,14 +391,18 @@ The operator needs to ask things like "is anything wrong with our-street?", "did
 this week?", "why did Dana not get the request email yesterday?", "which library is growing?".
 
 `cdl-ops` is a shared Worker, `services/ops`, at `ops.<domain>/mcp`. `npm run ops` makes its
-database and its two keys, and deploys it. It answers in the terms of the product (a library, a job,
+database and its keys, and deploys it. It answers in the terms of the product (a library, a job,
 a check, a loan, an alert), not as log rows.
 
-- **Auth:** operator only, by the key in `.keys/ops.key`, which is separate from every member and
+- **Auth:** the operator, by the key in `.keys/ops.key`, which is separate from every member and
   moderator token. An MCP client sends it as the bearer token, or, if it connects with OAuth
   (Claude on the web, desktop and mobile), the operator types it once on the ops host's sign-in
   page (`services/ops/src/signin.ts`) and the client gets a grant. An `admin` scope on a library is
-  not operator access.
+  not operator access. A second key, `.keys/fixer.key`, is for the repair session
+  ([runbooks/repair.md](runbooks/repair.md)), which a stranger's words could reach: it opens the
+  eight tools listed below and `repair_outcome`, and nothing else. It is checked the same way, as a
+  bearer token or on the sign-in page, and the grant remembers which key it was made with. Ops'
+  `fixer.key` is never `ops.key`; `npm run ops` refuses that.
 - **Reads from:**
   - `cdl_events`, through the Analytics SQL binding (`ANALYTICS_SQL`), which needs no API token in
     the Worker.
@@ -407,25 +411,38 @@ a check, a loan, an alert), not as log rows.
     `services/core/src/ops.ts`: counts, ids and statuses, and the admins' addresses for the digest
     only.
   - Its own D1, `cdl-ops`: the alerts that Cloudflare posted, for 90 days.
-- **Writes:** none to any library, except `run_check` and `take_backup`. Both are safe, and both
-  need `confirm: true`, which an assistant sets only after the operator agrees. No tool changes
-  member data or deploys.
+- **Writes:** none to member data and none that deploys. `run_check` and `take_backup` act on a
+  library and are safe. `set_repairs` turns the repair switch in the ops database, and
+  `repair_alert` starts a repair by hand: it makes or finds the alert's GitHub issue, writes the
+  Worker's own fixed line on it, and fires the routine. Those four need `confirm: true`, which an
+  assistant sets only after the operator agrees. The fixer's `repair_outcome` ends one repair: it
+  moves that repair's row and writes one fixed line on its issue.
 
-| Tool                                | Answers                                                                                                                       |
-| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `fleet_status()`                    | Each library: whether it works, failing parts, late jobs, failing checks, overdue queues, alerts this week                    |
-| `library_health(slug)`              | One library in depth: parts, every check and job, delivery queues, and the last day's requests by outcome and slowest routes  |
-| `list_alerts(days?, slug?)`         | The alerts Cloudflare sent, newest first                                                                                      |
-| `explain_alert(id)`                 | The alert, the library's failing checks and late jobs now, the runbook, and the filled fix prompt                             |
-| `job_runs(slug, job?, days?)`       | "Did every backup run this week?"                                                                                             |
-| `delivery_trace(slug, loan_id)`     | "Why did this owner not hear of the loan?": the loan's events, held notice and webhook deliveries, by ids, times and statuses |
-| `query_events(sql)`                 | One read-only `SELECT` over `cdl_events`, at most 1000 rows                                                                   |
-| `library_trends(slug?, weeks?)`     | Members, items, loans, requests, answer time, invites and asks, week by week, from the snapshot                               |
-| `compare_libraries(metric, weeks?)` | Which library is growing or slowing, for one snapshot metric                                                                  |
-| `recent_deploys()`                  | When each library's core was last deployed                                                                                    |
-| `sampling_status()`                 | Each library's configured rates, and its points per day by kind with the share kept in full                                   |
-| `run_check(slug, check?, confirm?)` | Runs one check, or all, now, and keeps the result                                                                             |
-| `take_backup(slug, confirm?)`       | Takes a database snapshot now, kept beside the nightly one, which it never replaces                                           |
+| Tool                                     | Answers                                                                                                                       |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `fleet_status()`                         | Each library: whether it works, failing parts, late jobs, failing checks, overdue queues, alerts this week                    |
+| `library_health(slug)`                   | One library in depth: parts, every check and job, delivery queues, and the last day's requests by outcome and slowest routes  |
+| `list_alerts(days?, slug?)`              | The alerts Cloudflare sent, newest first                                                                                      |
+| `explain_alert(id)`                      | The alert, the library's failing checks and late jobs now, the runbook, and the filled fix prompt                             |
+| `job_runs(slug, job?, days?)`            | "Did every backup run this week?"                                                                                             |
+| `delivery_trace(slug, loan_id)`          | "Why did this owner not hear of the loan?": the loan's events, held notice and webhook deliveries, by ids, times and statuses |
+| `query_events(sql)`                      | One read-only `SELECT` over `cdl_events`, at most 1000 rows                                                                   |
+| `library_trends(slug?, weeks?)`          | Members, items, loans, requests, answer time, invites and asks, week by week, from the snapshot                               |
+| `compare_libraries(metric, weeks?)`      | Which library is growing or slowing, for one snapshot metric                                                                  |
+| `recent_deploys()`                       | When each library's core was last deployed                                                                                    |
+| `sampling_status()`                      | Each library's configured rates, and its points per day by kind with the share kept in full                                   |
+| `run_check(slug, check?, confirm?)`      | Runs one check, or all, now, and keeps the result                                                                             |
+| `set_repairs(on, confirm?)`              | Turns the repair loop on or off                                                                                               |
+| `repair_alert(id, confirm?)`             | Starts a repair for one alert by hand, whatever the switch says                                                               |
+| `repair_outcome(repair, outcome, pull?)` | The fixer's only write: how its session ended (a pull request, nothing to fix, a person needed)                               |
+| `take_backup(slug, confirm?)`            | Takes a database snapshot now, kept beside the nightly one, which it never replaces                                           |
+
+The fixer's key opens `fleet_status` (without each library's host), `library_health`,
+`explain_alert` (the alert's words cut down to what a stranger cannot steer), `job_runs`,
+`library_trends`, `compare_libraries`, `recent_deploys`, `sampling_status` and `repair_outcome`.
+`query_events` is the operator's alone. The fixer is never given a library's name either: every
+answer to it names the libraries `library-1`, `library-2` and so on, in the manifest's order, and a
+real slug sent to a tool is refused (`services/ops/src/alias.ts`).
 
 `delivery_trace` takes a loan id, never an email address, so an assistant can follow one loan's
 notification path without the telemetry ever holding the person.

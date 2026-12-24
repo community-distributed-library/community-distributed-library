@@ -150,7 +150,14 @@ export const signIn = {
 			const caller = request.headers.get("cf-connecting-ip") ?? "unknown";
 			const { success } = await env.SIGNIN_LIMIT.limit({ key: caller });
 			if (!success) return local("Too many tries. Wait a minute.", 429);
-			if (!(await same(String(form?.get("key") ?? ""), env.OPS_TOKEN ?? ""))) {
+			// The operator's key first, then the fixer's: each opens its own view.
+			const given = String(form?.get("key") ?? "");
+			const props = (await same(given, env.OPS_TOKEN ?? ""))
+				? { operator: true }
+				: (await same(given, env.FIXER_TOKEN ?? ""))
+					? { fixer: true }
+					: null;
+			if (!props) {
 				// The handle stays unused: going back asks again.
 				return local("That is not the key. Go back and try again.", 401);
 			}
@@ -162,10 +169,10 @@ export const signIn = {
 			}
 			const { redirectTo } = await env.OAUTH_PROVIDER.completeAuthorization({
 				request: approved.request,
-				userId: "operator",
+				userId: "operator" in props ? "operator" : "fixer",
 				metadata: {},
 				scope: approved.request.scope,
-				props: { operator: true },
+				props,
 			});
 			const headers = new Headers(approved.headers);
 			headers.set("location", redirectTo);

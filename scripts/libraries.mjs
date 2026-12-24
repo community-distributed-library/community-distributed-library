@@ -299,7 +299,7 @@ export const opsBinding = (slug) =>
  * The ops Worker reaches each library's core through its Internal
  * entrypoint (services/core/src/ops.ts), never the public API.
  */
-function opsConfig(config, data) {
+export function opsConfig(config, data) {
 	const ops = data.shared?.ops ?? {};
 	if (!ops.oauthKv) throw new Error("shared.ops.oauthKv is missing");
 	config.kv_namespaces = config.kv_namespaces.map((namespace) =>
@@ -337,7 +337,23 @@ function opsConfig(config, data) {
 		GITHUB_REPOSITORY: ops.github?.repository ?? "",
 		GITHUB_APP_ID: String(ops.github?.appId ?? ""),
 		GITHUB_INSTALLATION: String(ops.github?.installation ?? ""),
+		// The Claude Code routine a failure starts (scripts/ops.mjs --routine);
+		// without it, no repair session.
+		ROUTINE_ID: ops.routine ?? "",
 	};
+}
+
+/** The fixer's key opens less than the operator's: never the same value. */
+export function checkFixerKey(operatorKey, fixerKey) {
+	if (operatorKey === fixerKey)
+		throw new Error("The fixer's key must differ from the operator's key.");
+}
+
+/** The routine's token from .keys/routine.key: never an empty one. */
+export function routineToken(text) {
+	const token = text.trim();
+	if (!token) throw new Error("Put the routine's token in .keys/routine.key.");
+	return token;
 }
 
 /** A shared Worker's config; returns the file's path. */
