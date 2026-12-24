@@ -151,7 +151,10 @@ describe("the GitHub webhook", () => {
 	});
 	it("does not parse a body whose signature fails", async () => {
 		const parse = vi.spyOn(JSON, "parse");
-		await send("pull_request", null, { body: "{", signature: "sha256=00" });
+		await send("pull_request", null, {
+			body: "{",
+			signature: await sign("{", "another secret"),
+		});
 		expect(parse).not.toHaveBeenCalled();
 		parse.mockRestore();
 	});
@@ -172,6 +175,54 @@ describe("the GitHub webhook", () => {
 		).toBe(413);
 		expect(verify).not.toHaveBeenCalled();
 		verify.mockRestore();
+	});
+	it("stops reading a body with no content-length at the cap", async () => {
+		let sent = 0;
+		const chunk = new Uint8Array(64 * 1024);
+		const stream = new ReadableStream<Uint8Array>({
+			pull(controller) {
+				sent += chunk.length;
+				controller.enqueue(chunk);
+				if (sent >= 2 * 1024 * 1024) controller.close();
+			},
+		});
+		const verify = vi.spyOn(crypto.subtle, "verify");
+		const answer = await hook(
+			new Request("https://ops.test/github", {
+				method: "POST",
+				headers: {
+					"x-github-event": "ping",
+					"x-hub-signature-256": await sign("x"),
+				},
+				body: stream,
+				duplex: "half",
+			} as RequestInit),
+			e,
+			500,
+		);
+		expect(answer.status).toBe(413);
+		expect(sent).toBeLessThan(2 * 1024 * 1024);
+		expect(verify).not.toHaveBeenCalled();
+		verify.mockRestore();
+	});
+	it("ignores a content-length that is not a number", async () => {
+		await repair("k1", 12);
+		const body = JSON.stringify({ pull_request: { number: 12 } });
+		const answer = await hook(
+			new Request("https://ops.test/github", {
+				method: "POST",
+				headers: {
+					"content-length": "abc",
+					"x-github-event": "pull_request",
+					"x-hub-signature-256": await sign(body),
+				},
+				body,
+			}),
+			e,
+			500,
+		);
+		expect(answer.status).toBe(204);
+		expect(pulls()).toEqual([12]);
 	});
 	it("answers 500 and logs when the gate throws", async () => {
 		await repair("k1", 12);
@@ -215,7 +266,8 @@ describe("the pass on the schedule", () => {
 			return "left";
 		});
 		const log = vi.spyOn(console, "error").mockImplementation(() => {});
-		await pass(e, 600);
+		const done = await pass(e, 600);
+		expect(done).toEqual({ considered: 3, failed: 1 });
 		expect(pulls()).toEqual([12, 13, 14]);
 		const logged = JSON.stringify(log.mock.calls);
 		expect(logged).toContain("repair.pass_failed");

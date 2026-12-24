@@ -6,6 +6,30 @@ import { byPull, proposed, type Repair } from "./repairs.ts";
 /** GitHub's own limit on a delivery is 25 MiB; nothing the loop needs is near this. */
 const MOST_BYTES = 1024 * 1024;
 
+/** The body, or null as soon as it passes the cap: never more than the cap plus one chunk is held. */
+async function read(request: Request): Promise<Uint8Array | null> {
+	const parts: Uint8Array[] = [];
+	let total = 0;
+	const reader = request.body?.getReader();
+	while (reader) {
+		const { done, value } = await reader.read();
+		if (done) break;
+		total += value.byteLength;
+		if (total > MOST_BYTES) {
+			await reader.cancel();
+			return null;
+		}
+		parts.push(value);
+	}
+	const body = new Uint8Array(total);
+	let at = 0;
+	for (const part of parts) {
+		body.set(part, at);
+		at += part.byteLength;
+	}
+	return body;
+}
+
 /** Whether `signature` (`sha256=<hex>`) is the HMAC of `body` under `secret`, compared in constant time. */
 async function signed(
 	secret: string,
@@ -69,11 +93,8 @@ export async function hook(
 	const signature = request.headers.get("x-hub-signature-256");
 	if (!secret || !signature)
 		return new Response("Not allowed", { status: 401 });
-	const length = Number(request.headers.get("content-length") ?? 0);
-	if (length > MOST_BYTES) return new Response("Too large", { status: 413 });
-	const body = new Uint8Array(await request.arrayBuffer());
-	if (body.byteLength > MOST_BYTES)
-		return new Response("Too large", { status: 413 });
+	const body = await read(request);
+	if (!body) return new Response("Too large", { status: 413 });
 	if (!(await signed(secret, signature, body)))
 		return new Response("Not allowed", { status: 401 });
 	let payload: unknown;
@@ -106,12 +127,19 @@ export async function hook(
  * On the schedule: consider every repair that waits for the gate, so that a
  * lost message is a delay. One repair's failure does not stop the others.
  */
-export async function pass(env: Env, now: number): Promise<void> {
-	for (const row of await proposed(env)) {
+export async function pass(
+	env: Env,
+	now: number,
+): Promise<{ considered: number; failed: number }> {
+	const rows = await proposed(env);
+	let failed = 0;
+	for (const row of rows) {
 		try {
 			await consider(env, row, now);
 		} catch (error) {
+			failed += 1;
 			log.error("repair.pass_failed", { repair: row.id }, error);
 		}
 	}
+	return { considered: rows.length, failed };
 }

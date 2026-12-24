@@ -357,6 +357,16 @@ export default {
 					sent: await sendDigest(env),
 				})),
 			);
-		else ctx.waitUntil(pass(env, Math.floor(Date.now() / 1000)));
+		else
+			ctx.waitUntil(
+				runJob(
+					env.DB,
+					"repairs",
+					() => pass(env, Math.floor(Date.now() / 1000)),
+					{
+						quiet: true,
+					},
+				),
+			);
 	},
 };

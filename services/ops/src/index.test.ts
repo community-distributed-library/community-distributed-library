@@ -1491,6 +1491,10 @@ describe("GitHub's webhook and the hourly pass", () => {
 			return db.kept.map((entry) => String(entry[0]));
 		};
 		expect((await run("0 8 * * 1")).join()).toContain("job_runs");
-		expect((await run("0 * * * *")).join()).not.toContain("job_runs");
+		const hourly = (await run("0 * * * *")).join();
+		expect(hourly).not.toContain("job_runs");
+		// Recorded as a job of its own, so a pass that stops is seen.
+		expect(hourly).toContain("job_status");
+		expect(db.kept.some((entry) => entry.includes("repairs"))).toBe(true);
 	});
 });
