@@ -459,6 +459,27 @@ ends at a pull request a person merges: nothing merges or releases by itself.
 - **Switch:** `set_repairs` on the ops MCP; with it off, failures become issues and nothing more.
 - **Release:** not yet. **First run:** not yet.
 
+### 2026-12-24: a repair's pull request may be merged by rules, to staging only (ops)
+
+`services/ops/src/gate.ts` (`judge`), `hook.ts`, `repair.ts` (`consider`). GitHub tells the ops
+Worker (`POST /github`, signed) when a repair's pull request or its checks change, and an hourly
+pass catches what a lost message missed. When every rule holds (a small change to ordinary source,
+with a test that checks something, no access code, no reach outwards, `check` and the second
+reading's `review/verdict` green), the ops Worker merges it. A merge reaches the staging library
+through the Deploy workflow; production waits for the owner. [runbooks/repair.md](runbooks/repair.md)
+lists the rules and what each asks of a person.
+
+- **Expectation:** no repair is merged that a rule refuses: held by the tests of `judge`. A failure
+  of the hook or the hourly pass is `repair.hook_failed` or `repair.pass_failed`, an error of the ops
+  Worker, so a Workers Issue and an email.
+- **Worst thing it could newly do wrong:** merge a change that is wrong in a way a match over a diff
+  cannot see (a changed constant, an early return). Held only by the other layers: CI, the second
+  reading, and staging. The gate is crude on purpose and errs towards waiting. Merge by a session
+  that goes round the gate: the open question on main's ruleset, in the runbook.
+- **Switch:** `set_repairs` off (nothing is read or written), the label `hold` on one issue, or roll
+  the Worker back.
+- **Release:** not yet. **First run:** by hand, recorded here when it happens.
+
 ## Open decisions
 
 1. **On call.** Nobody is on call: alerts are email to the library's admins and the operator, read

@@ -417,6 +417,12 @@ a check, a loan, an alert), not as log rows.
   Worker's own fixed line on it, and fires the routine. Those four need `confirm: true`, which an
   assistant sets only after the operator agrees. The fixer's `repair_outcome` ends one repair: it
   moves that repair's row and writes one fixed line on its issue.
+- **The merge gate** (`POST /github`, and an hourly pass; [runbooks/repair.md](runbooks/repair.md#the-merge-gate))
+  writes only constant lines on the issue, and these events, with ids and counts only:
+  `repair.waiting` (info: repair, pull, the rule's name), `repair.merged` (info: repair, pull),
+  `repair.hook_failed` (error: the event's name and the delivery's id; answered 500, so GitHub shows
+  it as failed) and `repair.pass_failed` (error: repair). The two errors are Workers Issues of the
+  ops Worker and email as any other. A signature that does not match is answered 401 and not logged.
 
 | Tool                                     | Answers                                                                                                                       |
 | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
