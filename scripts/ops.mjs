@@ -4,6 +4,7 @@
 //
 //   node scripts/ops.mjs [--host ops.example.org] [--dry-run]
 //     [--github-repository owner/name --github-app <id> --github-installation <id>]
+//     [--routine <id>]
 //
 // The address defaults to ops.<the first library's domain>. Run it again
 // after adding or removing a library, so the ops Worker reaches each one;
@@ -11,19 +12,25 @@
 //
 // Keys, in .keys/ (git ignores it): ops.key is what an MCP client sends as
 // its bearer token, or what the operator types on its sign-in page;
-// alerts.key is what Cloudflare's alert webhook sends.
-// Neither is ever printed.
+// alerts.key is what Cloudflare's alert webhook sends; fixer.key is what the
+// repair session (the fixer) reads the operator's MCP with, and it opens
+// less than ops.key does. None is ever printed.
 //
 // With the three --github flags, given once, a failure also becomes an issue
 // in that repository (services/ops/src/github.ts). They name a GitHub App
 // that may write issues there, and its installation; the private key GitHub
 // gave for the app goes in .keys/github-app.pem. An issue is public where
 // the repository is: it never names a library.
+//
+// With --routine <id>, given once, that failure also starts a private repair
+// session: a Claude Code routine. The operator makes the routine in Claude
+// Code and saves its token in .keys/routine.key; this script does not make it.
 import { spawnSync } from "node:child_process";
 import { createPrivateKey, randomBytes } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import {
+	checkFixerKey,
 	manifest,
 	manifestPath,
 	npx,
@@ -38,6 +45,7 @@ const { values } = parseArgs({
 		"github-repository": { type: "string" },
 		"github-app": { type: "string" },
 		"github-installation": { type: "string" },
+		routine: { type: "string" },
 	},
 });
 const dry = values["dry-run"];
@@ -121,15 +129,33 @@ if (github && !(github.appId && github.installation))
 const appKeyPath = `${root}.keys/github-app.pem`;
 if (github && !dry && !existsSync(appKeyPath))
 	fail("Put the GitHub App's private key in .keys/github-app.pem.");
+// The routine a failure starts: kept from the last run, or given now.
+const routine = values.routine ?? data.shared?.ops?.routine;
+const routineKeyPath = `${root}.keys/routine.key`;
+if (values.routine && !dry && !existsSync(routineKeyPath))
+	fail("Put the routine's token in .keys/routine.key.");
 data.shared = {
 	...data.shared,
-	ops: { host, zone, databaseId, oauthKv, ...(github ? { github } : {}) },
+	ops: {
+		host,
+		zone,
+		databaseId,
+		oauthKv,
+		...(github ? { github } : {}),
+		...(routine ? { routine } : {}),
+	},
 };
 if (!dry) writeFileSync(manifestPath(), `${JSON.stringify(data, null, 2)}\n`);
 console.log(`✓ ${host}, database cdl-ops, namespace cdl-ops-oauth`);
 
 const token = key("ops.key");
 const alerts = key("alerts.key");
+const fixer = key("fixer.key");
+try {
+	checkFixerKey(token, fixer);
+} catch (error) {
+	fail(error.message);
+}
 
 const deploy = dry
 	? { status: 0 }
@@ -143,6 +169,11 @@ const config = dry ? "<config>" : sharedConfigFor(manifest(), "ops");
 for (const [name, value] of [
 	["OPS_TOKEN", token],
 	["ALERTS_SECRET", alerts],
+	["FIXER_TOKEN", fixer],
+	// Saved from Claude Code, not made here.
+	...(existsSync(routineKeyPath)
+		? [["ROUTINE_TOKEN", readFileSync(routineKeyPath, "utf8").trim()]]
+		: []),
 	// In the one form a Worker can read, whichever GitHub gave.
 	...(github && !dry
 		? [
@@ -168,5 +199,10 @@ Connect an MCP client (the key is never printed; this reads it):
 
 Or add https://${host}/mcp as a custom connector in Claude (web, desktop,
 mobile): it asks for the key once, on a sign-in page.
+
+The fixer (a repair session) connects the same way, with its own key, which
+opens the reading tools and nothing that changes anything:
+
+  --header "Authorization: Bearer $(cat .keys/fixer.key)"
 
 Then run npm run observe, so every alert reaches it too.`);
