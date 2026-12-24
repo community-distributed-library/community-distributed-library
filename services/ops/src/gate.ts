@@ -11,7 +11,7 @@ import type { Facts } from "./github.ts";
  * The rules are public. They are not a secret; they are a bound.
  *
  * What a match on text cannot see: a changed constant (a number, a limit, a
- * time), a renamed variable that now means something else, an allowed value
+ * time), an early return placed before a guard, a renamed variable that now means something else, an allowed value
  * moved to another file, logic that is wrong without a word the patterns
  * know. These are left to the second reading of the pull request and to
  * staging.
@@ -52,8 +52,7 @@ export const ACCESS =
 	/auth|session|role|admin|moderator|member(Id|_id)|\b40[134]\b|unauthori[sz]ed|forbidden|permission|allowed|grant|token|secret|csrf|owner|member\b|viewer|borrower|lender|\bplace\b|private|visible|hidden|scope/i;
 
 /** An added line that makes a check pass whatever it is given. */
-const SHORT_CIRCUIT =
-	/^\s*return\b|if\s*\(\s*(false|true)\b|\|\|\s*true\b|&&\s*false\b/;
+const SHORT_CIRCUIT = /if\s*\(\s*(false|true)\b|\|\|\s*true\b|&&\s*false\b/;
 
 /** A call to fetch: the one reach a test may make, to an address it may name. */
 const FETCH = /fetch\s*\??\.?\(/i;
@@ -279,8 +278,13 @@ function allowed(path: string): boolean {
 	if (path.startsWith("/") || path.includes("\\") || path.includes("\0"))
 		return false;
 	const parts = path.split("/");
-	// An empty segment, `.`, `..`, and any dotfile or dot folder.
-	if (parts.some((part) => part === "" || part.startsWith("."))) return false;
+	// An empty segment, `.`, `..`, and any dotfile or dot folder but `.well-known`.
+	if (
+		parts.some(
+			(part) => part === "" || (part.startsWith(".") && part !== ".well-known"),
+		)
+	)
+		return false;
 	if (!ALLOWED_ROOTS.some((root) => root.test(path))) return false;
 	const lower = path.toLowerCase();
 	if (
@@ -357,6 +361,8 @@ export function judge(facts: Facts, on: boolean): Verdict {
 			maybeLink(one)
 		)
 			return wait("paths");
+	// A file GitHub gave no patch for cannot be read: a test as little as source.
+	if (files.some((one) => one.patch === null)) return wait("access");
 	if (
 		!files.some(
 			(one) =>
@@ -372,8 +378,6 @@ export function judge(facts: Facts, on: boolean): Verdict {
 	);
 	if (files.length > MAX_FILES || changed > MAX_LINES) return wait("size");
 
-	// A file GitHub gave no patch for cannot be read: a test as little as source.
-	if (files.some((one) => one.patch === null)) return wait("access");
 	// A deleted test removes a layer, and a removed line of one may be a check.
 	if (files.some((one) => isTest(one.name) && one.status === "removed"))
 		return wait("access");

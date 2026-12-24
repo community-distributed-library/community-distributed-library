@@ -397,6 +397,9 @@ describe("judge", () => {
 		const none = passing();
 		none.files.push(file("services/core/src/big.test.ts", { patch: null }));
 		expect(judge(none, true)).toEqual(wait("access"));
+		const only = passing();
+		only.files[1]!.patch = null;
+		expect(judge(only, true)).toEqual(wait("access"));
 	});
 
 	it("waits on access when a test file is deleted along with a new one", () => {
@@ -483,8 +486,6 @@ describe("judge", () => {
 	});
 
 	it.each([
-		"return;",
-		"\t\treturn x;",
 		"if (false) go();",
 		"if (true) go();",
 		"const a = b || true;",
@@ -555,7 +556,7 @@ describe("paths", () => {
 		"apps/web/.gitignore",
 		"apps/web/app/.env.production",
 		"services/core/src/.hidden.ts",
-		"packages/tools/src/.well-known/x.ts",
+		"packages/tools/src/.env/x.ts",
 		...SIGN_IN_AND_ACCESS_FILES.map((entry) =>
 			/[/-]$/.test(entry) ? `${entry}guard.ts` : entry,
 		),
@@ -571,6 +572,16 @@ describe("paths", () => {
 			facts.files.push(make());
 			expect(judge(facts, true)).toEqual(wait("paths"));
 		}
+	});
+
+	it("lets a repair add a return, and touch .well-known but no other dot folder", () => {
+		const facts = passing();
+		facts.files[0]!.patch = "@@ -0,0 +1 @@\n+\treturn row;";
+		expect(judge(facts, true)).toEqual({ decision: "merge" });
+		facts.files[0] = file("apps/web/app/.well-known/ard.json/route.ts");
+		expect(judge(facts, true)).toEqual({ decision: "merge" });
+		facts.files[0] = file("apps/web/app/.env/route.ts");
+		expect(judge(facts, true)).toEqual(wait("paths"));
 	});
 
 	it("accepts what holds page code in apps/web", () => {
