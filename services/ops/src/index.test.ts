@@ -1463,3 +1463,34 @@ describe("the fixer never holds a library's name", () => {
 		expect(JSON.parse(alert).alert.library).toBe("our-street");
 	});
 });
+
+describe("GitHub's webhook and the hourly pass", () => {
+	it("answers /github outside the OAuth gate: 401 without a signature, nothing read", async () => {
+		const { env: e, db } = env();
+		const prepare = vi.spyOn(db, "prepare");
+		const answered = await worker.fetch(
+			new Request("https://ops.test/github", { method: "POST", body: "{}" }),
+			e,
+			ctx,
+		);
+		expect(answered.status).toBe(401);
+		expect(prepare).not.toHaveBeenCalled();
+	});
+	it("sends the digest on Mondays and considers repairs on the hour", async () => {
+		const { env: e, db } = env();
+		const waited: Promise<unknown>[] = [];
+		const run = async (cron: string) => {
+			db.kept.length = 0;
+			const at = { waitUntil: (p: Promise<unknown>) => waited.push(p) };
+			await worker.scheduled(
+				{ cron } as ScheduledEvent,
+				e,
+				at as unknown as ExecutionContext,
+			);
+			await Promise.all(waited);
+			return db.kept.map((entry) => String(entry[0]));
+		};
+		expect((await run("0 8 * * 1")).join()).toContain("job_runs");
+		expect((await run("0 * * * *")).join()).not.toContain("job_runs");
+	});
+});

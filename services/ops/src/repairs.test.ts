@@ -1,7 +1,17 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { database } from "../test/d1";
 import type { Env } from "./env";
-import { begin, byId, byKey, isOn, move, restart, turn } from "./repairs";
+import {
+	begin,
+	byId,
+	byKey,
+	byPull,
+	isOn,
+	move,
+	proposed,
+	restart,
+	turn,
+} from "./repairs";
 
 let e: Env;
 beforeEach(() => {
@@ -86,5 +96,25 @@ describe("repairs", () => {
 	it("answers null for what it does not hold", async () => {
 		expect(await byId(e, "nope")).toBeNull();
 		expect(await byKey(e, "nope")).toBeNull();
+	});
+});
+
+describe("finding repairs for a pull request", () => {
+	it("finds the repair of a pull request, and none for another", async () => {
+		const row = (await begin(e, { key: "k1", issue: 7, alert: "a1" }, 100))!;
+		await move(e, row.id, ["fired"], "proposed", { pull: 12 }, 110);
+		expect((await byPull(e, 12))!.id).toBe(row.id);
+		expect(await byPull(e, 13)).toBeNull();
+	});
+	it("lists the proposed repairs only, oldest first", async () => {
+		const one = (await begin(e, { key: "k1", issue: 7, alert: "a1" }, 100))!;
+		const two = (await begin(e, { key: "k2", issue: 8, alert: "a2" }, 90))!;
+		const three = (await begin(e, { key: "k3", issue: 9, alert: "a3" }, 95))!;
+		await begin(e, { key: "k4", issue: 10, alert: "a4" }, 80);
+		await move(e, one.id, ["fired"], "proposed", { pull: 12 }, 110);
+		await move(e, two.id, ["fired"], "proposed", { pull: 13 }, 110);
+		await move(e, three.id, ["fired"], "proposed", { pull: 14 }, 110);
+		await move(e, three.id, ["proposed"], "waiting", { reason: "r" }, 120);
+		expect((await proposed(e)).map((row) => row.id)).toEqual([two.id, one.id]);
 	});
 });

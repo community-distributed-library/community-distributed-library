@@ -51,8 +51,9 @@
   "analytics": { "binding": "ANALYTICS_SQL" },
   // The weekly digest, and the failure alerts it relays (src/relay.ts).
   "send_email": [{ "name": "EMAIL" }],
-  // Mondays, 08:00 UTC: the weekly digest (src/digest.ts).
-  "triggers": { "crons": ["0 8 * * 1"] },
+  // Mondays, 08:00 UTC: the weekly digest (src/digest.ts). Every hour: the
+  // pass over repairs that wait for the gate (src/hook.ts).
+  "triggers": { "crons": ["0 8 * * 1", "0 * * * *"] },
   "vars": {
     // This Worker's public origin; a deploy writes https://<ops host>.
     "SELF_URL": "http://localhost:8789",
