@@ -42,11 +42,11 @@ test("a weight above one counts as one, and never outbids HTML", () => {
 
 test("a very long run of spaces after q= is read quickly", () => {
 	const spaces = " ".repeat(200_000);
-	const started = performance.now();
+	const started = Date.now();
 	expect(prefersMarkdown(`text/markdown;q=${spaces}x`)).toBe(false);
 	expect(prefersMarkdown(`text/markdown;q=1${spaces}`)).toBe(true);
 	expect(prefersMarkdown(`text/markdown;q=${spaces}`)).toBe(false);
-	expect(performance.now() - started).toBeLessThan(500);
+	expect(Date.now() - started).toBeLessThan(500);
 });
 
 test("a line break inside a weight still makes it no weight", () => {
