@@ -48,9 +48,18 @@ jobs:
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    # The browser tests are the long part of CI: a quarter of an hour in one
+    # row. They run as five jobs side by side, each with its own database and
+    # its own dev stack, so none sees what another left behind: the files of
+    # the phone and desktop runs dealt into four hands, and the library of
+    # things by itself. One hand failing does not stop the others, so a red
+    # run names every failure at once.
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, things]
     steps:
-      # The browser tests are the long part of CI, a quarter of an hour. A
-      # push that changes only what no page is made of (docs, the plugin, the
+      # A push that changes only what no page is made of (docs, the plugin, the
       # landing page, the release scripts and the tests of scripts, workflows
       # other than this one) does not run them. A branch is measured against
       # main; main is measured against what it was before the push, which
@@ -94,11 +103,15 @@ jobs:
       # them and waits.
       - if: steps.pages.outputs.run
         run: npm run db:migrate && npm run db:seed
-      - if: steps.pages.outputs.run
-        run: npm run test:e2e -w @cdl/web
+      - if: steps.pages.outputs.run && matrix.part != 'things'
+        run: npm run test:e2e -w @cdl/web -- --project=phone --project=desktop --shard=${{ matrix.part }}/4
+      - if: steps.pages.outputs.run && matrix.part == 'things'
+        run: npm run test:e2e -w @cdl/web -- --project=things
+        env:
+          E2E_THINGS_ALONE: "1"
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.part }}
           path: apps/web/playwright-report/
           retention-days: 7

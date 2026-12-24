@@ -41,12 +41,15 @@ export default defineConfig({
 			testIgnore: /things\.spec\.ts/,
 		},
 		// The same library, switched to lending things, after everything else:
-		// while it runs every page speaks of things.
+		// while it runs every page speaks of things. CI gives it a library of
+		// its own (E2E_THINGS_ALONE), so there it waits for sign-in only.
 		{
 			name: "things",
 			testMatch: /things\.spec\.ts/,
 			use: { ...devices["Pixel 7"], storageState: "e2e/.auth/borrower.json" },
-			dependencies: ["phone", "desktop"],
+			dependencies: process.env.E2E_THINGS_ALONE
+				? ["setup"]
+				: ["phone", "desktop"],
 		},
 	],
 	webServer: {
