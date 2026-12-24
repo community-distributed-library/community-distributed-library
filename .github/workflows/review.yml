@@ -3,8 +3,11 @@ name: Review
 # A second reader for every pull request: a Claude session that did not write
 # the change reads the diff against .github/review.md and leaves one comment.
 # It reads what tests cannot judge: secrets, who may see what, words a member
-# reads, and parts the change did not need. It is advice. CI is still the
-# gate, and merging is still a person's decision.
+# reads, and parts the change did not need. It is advice to a person, and
+# merging is still a person's decision. Its verdict is also written as a commit
+# status, `review/verdict`, on the commit it read: one of the facts the ops
+# Worker asks GitHub for before it merges a repair. A pull request that this
+# file changes is not reviewed, so it has no such status.
 #
 # Claude can do nothing but read: it has no shell, only the tools that read
 # and search files. The workflow hands it the diff as a file and posts its
@@ -49,6 +52,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: write
+      statuses: write # the verdict, as a status on the commit
       id-token: write # exchanged for the Claude GitHub App's token
     env:
       NUMBER: ${{ github.event.pull_request.number || inputs.number }}
@@ -105,7 +109,9 @@ jobs:
             --json-schema '{"type":"object","properties":{"verdict":{"type":"string","enum":["nothing","read","stop"]},"comment":{"type":"string"}},"required":["verdict","comment"]}'
 
       # Always a comment when Claude ran, so that silence never passes for
-      # "nothing found". The action skips itself, with no conclusion, on a pull
+      # "nothing found". The verdict is then written as a status, by the job's
+      # own token, so that its creator is github-actions[bot]; only "nothing"
+      # is success. The action skips itself, with no conclusion, on a pull
       # request that changes this file: then there is nothing to post.
       - name: Post the review
         if: always() && steps.claude.outputs.conclusion != ''
@@ -120,4 +126,16 @@ jobs:
             comment="$(printf 'The review did not finish, so this pull request has not had its second reading. [The run](%s/%s/actions/runs/%s) says why.' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID")"
           fi
           gh pr comment "$NUMBER" --repo "$GITHUB_REPOSITORY" --body "$comment"
-          echo "Verdict: $(jq -r '.verdict // "none"' <<< "$ANSWER" 2> /dev/null || echo none)" >> "$GITHUB_STEP_SUMMARY"
+          verdict="$(jq -r '.verdict // "none"' <<< "$ANSWER" 2> /dev/null || echo none)"
+          echo "Verdict: $verdict" >> "$GITHUB_STEP_SUMMARY"
+          case "$verdict" in
+            nothing) state=success description="Nothing found." ;;
+            read) state=failure description="Read before merging." ;;
+            stop) state=failure description="Do not merge yet." ;;
+            *) state=failure description="The review did not finish." ;;
+          esac
+          gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$HEAD_SHA" \
+            -f context=review/verdict \
+            -f state="$state" \
+            -f description="$description" \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > /dev/null
