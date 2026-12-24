@@ -1,6 +1,6 @@
 import { CHECK_RUNBOOKS } from "@cdl/contracts";
 import { starve } from "./evidence.ts";
-import { configured, ticket } from "./github.ts";
+import { configured, part, ticket } from "./github.ts";
 import { again, end, ENDINGS, type Ending } from "./repair.ts";
 import { turn } from "./repairs.ts";
 import { isScanner } from "./relay.ts";
@@ -624,6 +624,10 @@ export const TOOLS: Tool[] = [
 				isScanner(alert.name)
 			)
 				throw new Error("That is not an alert a repair can start from.");
+			if (part(alert.name) === "ops")
+				throw new Error(
+					"A failure of the ops Worker is not repaired by itself.",
+				);
 			if (!configured(env)) throw new Error("No GitHub App is set up.");
 			if (!env.ROUTINE_ID || !env.ROUTINE_TOKEN)
 				throw new Error("No routine is set up.");

@@ -856,9 +856,12 @@ describe("the repair tools", () => {
 			e,
 		);
 	const quiet = () => {
-		vi.spyOn(console, "log").mockImplementation(() => {});
+		logged = vi.spyOn(console, "log").mockImplementation(() => {});
 		return vi.spyOn(console, "error").mockImplementation(() => {});
 	};
+	let logged: ReturnType<typeof vi.spyOn>;
+	const events = () =>
+		logged.mock.calls.map((call) => (call[0] as { event: string }).event);
 
 	it("starts a repair for an Issue the inbox is sent, with everything set up", async () => {
 		quiet();
@@ -889,6 +892,38 @@ describe("the repair tools", () => {
 		expect(fires).toHaveLength(0);
 		expect(await e.DB.prepare("SELECT 1 FROM repairs").first()).toBeNull();
 		expect(errors).not.toHaveBeenCalled();
+	});
+	it("logs repair.started only when something was done", async () => {
+		quiet();
+		const off = await setup();
+		await post(off.e);
+		expect(events()).toContain("alert.ticketed");
+		expect(events()).not.toContain("repair.started");
+		await call(off.e, "set_repairs", { on: true, confirm: true });
+		await post(off.e, "Another failure");
+		expect(events()).toContain("repair.started");
+	});
+	it("starts no repair for a failure of the ops Worker itself", async () => {
+		const errors = quiet();
+		const { e, fires, comments } = await setup();
+		await call(e, "set_repairs", { on: true, confirm: true });
+		await post(e, "Many errors", "cdl-ops");
+		expect(events()).toContain("alert.ticketed");
+		expect(fires).toHaveLength(0);
+		expect(comments).toHaveLength(0);
+		expect(await e.DB.prepare("SELECT 1 FROM repairs").first()).toBeNull();
+		expect(errors).not.toHaveBeenCalled();
+	});
+	it("refuses to repair by hand a failure of the ops Worker", async () => {
+		const { e, fires, alert } = await setup();
+		await alert("a9", "Many errors (cdl-ops)");
+		const reply = (await call(e, "repair_alert", { id: "a9", confirm: true }))
+			.result;
+		expect(reply.isError).toBe(true);
+		expect(reply.content[0]!.text).toBe(
+			"A failure of the ops Worker is not repaired by itself.",
+		);
+		expect(fires).toHaveLength(0);
 	});
 	it("starts nothing for a scanner's Issue", async () => {
 		quiet();

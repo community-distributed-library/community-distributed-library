@@ -4,7 +4,7 @@ import { sendDigest } from "./digest.ts";
 import { STORED_TEXT_LIMIT } from "./evidence.ts";
 import { libraries, type Env } from "./env.ts";
 import { same } from "./keys.ts";
-import { ticket } from "./github.ts";
+import { part, ticket } from "./github.ts";
 import { start } from "./repair.ts";
 import { isScanner, relay } from "./relay.ts";
 import { signIn } from "./signin.ts";
@@ -188,14 +188,16 @@ async function keepAlert(
 				async (made) => {
 					log.info("alert.ticketed", { issue: made?.issue ?? null });
 					if (!made) return;
-					// And a repair, when the loop is on (src/repair.ts).
+					// And a repair, when the loop is on (src/repair.ts), but never of
+					// this Worker: its own errors would start repairs of the loop.
+					if (part(name) === "ops") return;
 					const outcome = await start(env, { ...made, alert: id }, at).catch(
 						(error: unknown) => (
 							log.error("repair.not_started", {}, error),
 							null
 						),
 					);
-					if (outcome)
+					if (outcome && outcome !== "nothing")
 						log.info("repair.started", { issue: made.issue, outcome });
 				},
 				(error: unknown) => log.error("alert.not_ticketed", {}, error),
