@@ -33,6 +33,8 @@ function passing(): Facts {
 		draft: false,
 		ours: true,
 		branch: "claude/fix-the-thing",
+		base: "main",
+		fork: false,
 		head: "abc123",
 		merged: false,
 		mergeSha: null,
@@ -86,6 +88,12 @@ const cases: [string, (facts: Facts) => void, unknown][] = [
 		(f) => void (f.branch = "x/claude/fix"),
 		wait("pull_request"),
 	],
+	[
+		"a base that is not main",
+		(f) => void (f.base = "release"),
+		wait("pull_request"),
+	],
+	["from a fork", (f) => void (f.fork = true), wait("pull_request")],
 	[
 		"files not all listed",
 		(f) => void (f.filesComplete = false),

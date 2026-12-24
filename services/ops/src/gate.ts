@@ -372,6 +372,8 @@ export function judge(facts: Facts, on: boolean): Verdict {
 		facts.draft ||
 		!facts.ours ||
 		!facts.branch.startsWith("claude/") ||
+		facts.base !== "main" ||
+		facts.fork ||
 		!facts.filesComplete
 	)
 		return wait("pull_request");

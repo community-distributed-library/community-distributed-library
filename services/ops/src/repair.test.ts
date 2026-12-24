@@ -60,6 +60,10 @@ const said = (body: string) =>
 		[/^A repair is proposed in #(\d+)\./, LINES.proposed],
 		[/^Pull request #(\d+) was merged by the repair rules/, LINES.merged],
 		[/^Pull request #(\d+) was merged by a person/, LINES.merged_by_hand],
+		[
+			/^Pull request #(\d+) was merged by the repair rules, but not into main/,
+			LINES.merged_elsewhere,
+		],
 		[/^Pull request #(\d+) was closed/, LINES.closed],
 	].some(([pattern, line]) => {
 		const number = (pattern as RegExp).exec(body)?.[1];
@@ -495,6 +499,7 @@ describe("the gate acts", () => {
 			ref: "claude/fix-it",
 			repo: { full_name: "example/library" },
 		},
+		base: { ref: "main", repo: { full_name: "example/library" } },
 	});
 	const proposedRepair = async () => {
 		await start(e, given(), 100);
@@ -709,6 +714,24 @@ describe("the gate acts", () => {
 		expect(comments).toEqual([LINES.merged(12)]);
 		expect(sent).toHaveLength(1);
 	});
+	it("says nothing of the staging library for a merge by the rules that did not go into main", async () => {
+		const row = await proposedRepair();
+		await e.DB.prepare("UPDATE repairs SET reason = 'merging' WHERE id = ?")
+			.bind(row.id)
+			.run();
+		pulls = {
+			...good(),
+			state: "closed",
+			merged: true,
+			merge_commit_sha: "merge-sha",
+			base: { ref: "release", repo: { full_name: "example/library" } },
+		};
+		expect(await consider(e, row, 300)).toBe("merged");
+		expect(comments).toEqual([LINES.merged_elsewhere(12)]);
+		expect(comments[0]).not.toContain("staging");
+		expect(sent).toHaveLength(1);
+		expect(sent[0]!.text).not.toContain("staging");
+	});
 	it("clears the claim when GitHub says not yet", async () => {
 		const row = await proposedRepair();
 		mergeAnswer = () => Response.json({}, { status: 409 });
@@ -781,7 +804,11 @@ describe("the lines of the gate", () => {
 			expect(line).toMatch(/^[A-Za-z0-9 #.,:`_'-]+$/);
 			expect(line.toLowerCase()).not.toContain("our-street");
 		}
-		for (const line of [LINES.merged_by_hand(12), LINES.closed(12)])
+		for (const line of [
+			LINES.merged_by_hand(12),
+			LINES.closed(12),
+			LINES.merged_elsewhere(12),
+		])
 			expect(line).toMatch(/^[A-Za-z0-9 #.,:`_'-]+$/);
 		expect(LINES.merged(12)).toMatch(/^[A-Za-z0-9 #.,:;`_'-]+$/);
 	});

@@ -41,6 +41,8 @@ export const LINES = {
 		"Repairs have started 5 times in a day, so none starts for this failure. A person is needed.",
 	merged: (pull: number) =>
 		`Pull request #${pull} was merged by the repair rules. It goes to the staging library; production waits for the owner.`,
+	merged_elsewhere: (pull: number) =>
+		`Pull request #${pull} was merged by the repair rules, but not into main. A person is needed.`,
 	merged_by_hand: (pull: number) =>
 		`Pull request #${pull} was merged by a person.`,
 	closed: (pull: number) =>
@@ -289,7 +291,7 @@ export async function consider(
 			now,
 		);
 		if (!moved) return "left";
-		if (claimed(row)) await merged(env, row, number, now);
+		if (claimed(row)) await merged(env, row, number, found.base, now);
 		else await say(env, repair.issue, LINES.merged_by_hand(number), now);
 		return "merged";
 	}
@@ -346,26 +348,40 @@ export async function consider(
 		now,
 	);
 	if (!moved) return "left";
-	await merged(env, repair, number, now);
+	await merged(env, repair, number, found.base, now);
 	return "merged";
 }
 
-/** What a merge by the rules says and does, once its row has moved. */
+/**
+ * What a merge by the rules says and does, once its row has moved. Only a
+ * merge into main goes to the staging library; the gate merges into nothing
+ * else, so any other is said to need a person. The base's name is never
+ * written: a stranger can name a branch.
+ */
 async function merged(
 	env: Env,
 	repair: Repair,
 	number: number,
+	base: string,
 	now: number,
 ): Promise<void> {
-	log.info("repair.merged", { repair: repair.id, pull: number });
-	await say(env, repair.issue, LINES.merged(number), now);
+	const main = base === "main";
+	log.info("repair.merged", { repair: repair.id, pull: number, main });
+	await say(
+		env,
+		repair.issue,
+		main ? LINES.merged(number) : LINES.merged_elsewhere(number),
+		now,
+	);
 	if (env.ALERTS_EMAIL)
 		await mailEach(
 			env,
 			[env.ALERTS_EMAIL],
 			{
 				subject: "A repair was merged by the rules",
-				text: `Pull request #${number} for issue #${repair.issue} was merged by the repair rules. It goes to the staging library; production waits for you.`,
+				text: main
+					? `Pull request #${number} for issue #${repair.issue} was merged by the repair rules. It goes to the staging library; production waits for you.`
+					: `Pull request #${number} for issue #${repair.issue} was merged by the repair rules, but not into main. A person is needed.`,
 			},
 			"repair.not_mailed",
 		);

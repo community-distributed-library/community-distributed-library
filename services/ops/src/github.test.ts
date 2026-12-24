@@ -208,6 +208,7 @@ const pullAnswer = (extra: Record<string, unknown> = {}) => ({
 		sha: "abc123",
 		repo: { full_name: "example/library" },
 	},
+	base: { ref: "main", repo: { full_name: "example/library" } },
 	...extra,
 });
 
@@ -263,6 +264,8 @@ describe("the facts of a pull request", () => {
 			draft: false,
 			ours: true,
 			branch: "fix/core",
+			base: "main",
+			fork: false,
 			head: "abc123",
 			merged: false,
 			mergeSha: null,
@@ -333,6 +336,7 @@ describe("the facts of a pull request", () => {
 			open: false,
 			draft: true,
 			ours: false,
+			fork: true,
 			merged: true,
 			mergeSha: "def456",
 			issue: { open: false, labels: [] },
@@ -536,13 +540,23 @@ describe("a pull request with parts missing reads as the safe side", () => {
 		expect((await facts(env(db()), 5, 7, 1000)).filesComplete).toBe(false);
 	});
 
-	it("is not ours when the head repository is gone", async () => {
+	it("is not ours, and is a fork, when the head repository is gone", async () => {
 		answers(
 			pullAnswer({ head: { ref: "x", sha: "abc123", repo: null } }),
 			bare,
 			{ context: "c", state: "success" },
 		);
-		expect((await facts(env(db()), 5, 7, 1000)).ours).toBe(false);
+		const found = await facts(env(db()), 5, 7, 1000);
+		expect(found.ours).toBe(false);
+		expect(found.fork).toBe(true);
+	});
+
+	it("gives no base, and a fork, when GitHub names no base", async () => {
+		const { base: _, ...pulled } = pullAnswer();
+		answers(pulled, bare, { context: "c", state: "success" });
+		const found = await facts(env(db()), 5, 7, 1000);
+		expect(found.base).toBe("");
+		expect(found.fork).toBe(true);
 	});
 });
 

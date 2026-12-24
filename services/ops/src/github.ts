@@ -291,6 +291,10 @@ export interface Facts {
 	/** The head repository is this repository. */
 	ours: boolean;
 	branch: string;
+	/** The branch it would merge into. */
+	base: string;
+	/** The head repository is not the base's, or GitHub names none. */
+	fork: boolean;
 	/** The head commit. */
 	head: string;
 	merged: boolean;
@@ -410,6 +414,10 @@ export async function facts(
 		draft: found.draft === true,
 		ours: found.head?.repo?.full_name === env.GITHUB_REPOSITORY,
 		branch: String(found.head?.ref ?? ""),
+		base: String(found.base?.ref ?? ""),
+		fork:
+			!found.head?.repo?.full_name ||
+			found.head.repo.full_name !== found.base?.repo?.full_name,
 		head,
 		merged,
 		mergeSha: merged ? String(found.merge_commit_sha ?? "") || null : null,
