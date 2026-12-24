@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { database } from "../test/d1";
-import { byKey, isOn, byId } from "./repairs.ts";
+import { byKey, isOn, byId, turn } from "./repairs.ts";
 import { LINES } from "./repair.ts";
 import { digest, sendDigest } from "./digest.ts";
 import type { Env, LibraryStatus } from "./env.ts";
@@ -1066,6 +1066,7 @@ describe("the repair tools", () => {
 		const row = (await e.DB.prepare("SELECT id FROM repairs").first<{
 			id: string;
 		}>())!;
+		await turn(e, true);
 		const reply = (await answer(
 			e,
 			{

@@ -368,6 +368,21 @@ describe("ending a repair", () => {
 		expect((await byId(e, second))!.pull).toBeNull();
 		expect(comments).toHaveLength(0);
 	});
+	it("stops where it is while the switch is off: nothing is moved, said or sent", async () => {
+		const id = await fired();
+		await turn(e, false);
+		for (const ending of [
+			"pull_request",
+			"nothing_to_fix",
+			"person_needed",
+		] as const)
+			await expect(end(e, { id, ending, pull: 12 }, 200)).rejects.toThrow(
+				"Repairs are off.",
+			);
+		expect(await byId(e, id)).toMatchObject({ state: "fired", pull: null });
+		expect(comments).toHaveLength(0);
+		expect(sent).toHaveLength(0);
+	});
 	it("refuses an id it does not know, and one that has ended, in the same words", async () => {
 		const id = await fired();
 		const unknown = await end(

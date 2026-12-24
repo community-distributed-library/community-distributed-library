@@ -186,6 +186,8 @@ export async function end(
 	now: number,
 ): Promise<{ state: RepairState }> {
 	if (!ENDINGS.includes(given.ending)) throw new Error("Unknown ending.");
+	// A repair in flight stops where it is when the switch goes off.
+	if (!(await isOn(env))) throw new Error("Repairs are off.");
 	// An id it does not know and one that has ended are refused alike.
 	const row = await byId(env, given.id);
 	if (!row || row.state !== "fired") throw new Error(REFUSED);

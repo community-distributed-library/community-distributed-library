@@ -186,8 +186,9 @@ text. Read the alert with your own key (`explain_alert` on the ops MCP, signed i
 ## Stop it
 
 - **All repairs:** ask the ops MCP to turn repairs off (`set_repairs`, `on: false`, and confirm).
-  No new failure starts a session. A session already started is not stopped by this and may still
-  say how it ended.
+  No new failure starts a session, and a session already started is refused when it says how it
+  ended ("Repairs are off."): nothing is moved or written. It is not stopped, and its row stays
+  `fired`; turn repairs on again before it ends, or stop the session itself.
 - **One session:** stop it from the session list in Claude Code. Closing the issue does not tell
   the ops Worker anything yet; it only ends your own interest in it.
 - **The whole thing:** `set_repairs` off is the stop. Deleting the routine in Claude Code does not
