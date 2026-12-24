@@ -34,7 +34,9 @@ function passing(): Facts {
 		mergeSha: null,
 		files: [
 			file("services/core/src/shelf.ts"),
-			file("services/core/src/shelf.test.ts"),
+			file("services/core/src/shelf.test.ts", {
+				patch: "@@ -1 +1 @@\n-const a = 1;\n+expect(a).toBe(2);",
+			}),
 		],
 		filesComplete: true,
 		checks: [
@@ -132,6 +134,13 @@ const cases: [string, (facts: Facts) => void, unknown][] = [
 		"a removed line in a different spelling",
 		(f) => void (f.files[0]!.patch = "@@ -1 +0,0 @@\n-const isAdmin = true;"),
 		wait("access"),
+	],
+	[
+		"source that imports a test",
+		(f) =>
+			void (f.files[0]!.patch =
+				'@@ -0,0 +1 @@\n+import { x } from "./shelf.test.ts";'),
+		wait("imports"),
 	],
 	[
 		"an added call out",
@@ -333,16 +342,110 @@ describe("judge", () => {
 		}
 	});
 
-	it("counts a test under e2e as a test, and reads no access rule into it", () => {
+	it("counts a test under apps/web/e2e as a test, and lets it reach example.org", () => {
 		const facts = passing();
 		facts.files = [
 			file("services/core/src/shelf.ts"),
 			file("apps/web/e2e/shelf.ts", {
 				patch:
-					'@@ -1 +1 @@\n-const role = "admin";\n+await fetch("https://example.org/x");',
+					'@@ -1 +1,2 @@\n-const x = 1;\n+await fetch("https://example.org/x");\n+expect(1).toBe(1);',
 			}),
 		];
 		expect(judge(facts, true)).toEqual({ decision: "merge" });
+	});
+
+	it("counts no other e2e folder as tests", () => {
+		const facts = passing();
+		facts.files = [
+			file("services/core/src/shelf.ts"),
+			file("packages/tools/src/e2e/x.ts", {
+				patch: "@@ -0,0 +1 @@\n+expect(1)",
+			}),
+		];
+		expect(judge(facts, true)).toEqual(wait("test"));
+	});
+
+	it("waits when a test file holds nothing that checks", () => {
+		const facts = passing();
+		facts.files[1]!.patch = "@@ -1 +1 @@\n-const a = 1;\n+const a = 2;";
+		expect(judge(facts, true)).toEqual(wait("test"));
+		facts.files[1]!.patch = "@@ -1 +1 @@\n-const a = 1;\n+assert.equal(a, 2);";
+		expect(judge(facts, true)).toEqual({ decision: "merge" });
+	});
+
+	it("reads a test file for removed access lines, hosts and a missing patch", () => {
+		const removed = passing();
+		removed.files[1]!.patch =
+			"@@ -1 +1,2 @@\n-it('only admin');\n+expect(a).toBe(2);";
+		expect(judge(removed, true)).toEqual(wait("access"));
+		const reach = passing();
+		reach.files[1]!.patch =
+			'@@ -1 +1,2 @@\n-const a = 1;\n+expect(await fetch("https://evil.test/x")).toBe(2);';
+		expect(judge(reach, true)).toEqual(wait("hosts"));
+		const local = passing();
+		local.files[1]!.patch =
+			'@@ -1 +1,2 @@\n-const a = 1;\n+expect(await fetch("http://localhost:8787/x")).toBe(2);';
+		expect(judge(local, true)).toEqual({ decision: "merge" });
+		const bare = passing();
+		bare.files[1]!.patch =
+			"@@ -1 +1,2 @@\n-const a = 1;\n+await fetch(url); expect(a);";
+		expect(judge(bare, true)).toEqual(wait("hosts"));
+		const none = passing();
+		none.files.push(file("services/core/src/big.test.ts", { patch: null }));
+		expect(judge(none, true)).toEqual(wait("access"));
+	});
+
+	it("waits on access when a test file is deleted along with a new one", () => {
+		const facts = passing();
+		facts.files.push(
+			file("services/core/src/old.test.ts", {
+				status: "removed",
+				additions: 0,
+				deletions: 4,
+				patch: "@@ -1,4 +0,0 @@\n-it('x');",
+			}),
+		);
+		expect(judge(facts, true)).toEqual(wait("access"));
+	});
+
+	it.each([
+		'import { x } from "./shelf.test.ts";',
+		"import x from './shelf.spec';",
+		'import "../e2e/shelf";',
+		'const m = await import("./shelf.test.ts");',
+		'const m = require("../../apps/web/e2e/x.ts");',
+		"export * from './shelf.test.mts';",
+	])("waits on imports when source takes in a test: %s", (line) => {
+		const facts = passing();
+		facts.files[0]!.patch = `@@ -0,0 +1 @@\n+${line}`;
+		expect(judge(facts, true)).toEqual(wait("imports"));
+	});
+
+	it("lets source import ordinary files", () => {
+		const facts = passing();
+		facts.files[0]!.patch = '@@ -0,0 +1 @@\n+import { x } from "./shelf.ts";';
+		expect(judge(facts, true)).toEqual({ decision: "merge" });
+	});
+
+	it.each([
+		"FETCH(x)",
+		"fetch ?.(x)",
+		"fetch?.(x)",
+		'const u = "//evil.test/x"',
+		"navigator.sendBeacon(x)",
+		"new XMLHttpRequest()",
+		"new EventSource(x)",
+		"const m = import (x)",
+		"eval (x)",
+		"new  Function(x)",
+		"globalThis['x']",
+		"el.innerHTML = '<script>'",
+		"img.src = x",
+		"HTTPS://a.b",
+	])("waits on hosts for an added line: %s", (line) => {
+		const facts = passing();
+		facts.files[0]!.patch = `@@ -0,0 +1 @@\n+${line}`;
+		expect(judge(facts, true)).toEqual(wait("hosts"));
 	});
 
 	it("reads a source file for its access rule even when a test goes with it", () => {

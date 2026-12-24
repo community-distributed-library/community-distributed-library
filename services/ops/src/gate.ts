@@ -34,6 +34,7 @@ export const RULES = [
 	"test",
 	"size",
 	"access",
+	"imports",
 	"hosts",
 ] as const;
 export type Rule = (typeof RULES)[number];
@@ -54,13 +55,67 @@ export const ACCESS =
 const SHORT_CIRCUIT =
 	/^\s*return\b|if\s*\(\s*(false|true)\b|\|\|\s*true\b|&&\s*false\b/;
 
-/** An added line that reaches out: an address, a call, a socket. */
-const HOSTS = /https?:\/\/|fetch\(|\.workers\.dev|connect\(|new WebSocket/;
+/** A call to fetch: the one reach a test may make, to an address it may name. */
+const FETCH = /fetch\s*\??\.?\(/i;
 
-/** A test: by its name, or by living under an `e2e` folder. */
+/**
+ * An added line that reaches out or runs what it is given: an address, a
+ * socket, a script, a dynamic import, an evaluation. (Calls to fetch are
+ * read apart, in `reachesOut`.)
+ */
+const HOSTS = new RegExp(
+	[
+		"https?://",
+		"\\.workers\\.dev",
+		"connect\\(",
+		"new\\s+WebSocket",
+		// A protocol-relative address: a quote, then two slashes and a name.
+		"[\"'`]//[a-z0-9]",
+		"sendBeacon",
+		"XMLHttpRequest",
+		"EventSource",
+		"import\\s*\\(",
+		"\\beval\\s*\\(",
+		"new\\s+Function",
+		"globalThis\\s*\\[",
+		"<script",
+		"\\bsrc\\s*=",
+	].join("|"),
+	"i",
+);
+
+/** An address a test may name: it goes nowhere that matters. */
+const TEST_HOSTS =
+	/https?:\/\/(example\.org|example\.com|localhost|127\.0\.0\.1)(?=[:/?#"'`)\s]|$)/gi;
+
+/**
+ * Whether an added line reaches out. In a test, an address it may name
+ * (example.org, example.com, localhost, 127.0.0.1) is not a reach, and a
+ * call to fetch on a line that names one is a call to it.
+ */
+function reachesOut(line: string, inTest: boolean): boolean {
+	const stripped = inTest ? line.replace(TEST_HOSTS, "") : line;
+	if (HOSTS.test(stripped)) return true;
+	return FETCH.test(stripped) && stripped === line;
+}
+
+/** A specifier of an import, a re-export, a dynamic import or a require. */
+const SPECIFIER = /(?:\bfrom|\bimport|\brequire)\s*\(?\s*(["'`])([^"'`]+)\1/gi;
+
+/** An import of a test or of the browser tests: source must not take them in. */
+function importsTest(line: string): boolean {
+	return [...line.matchAll(SPECIFIER)].some(([, , specifier]) =>
+		/\.(test|spec)(\.[cm]?[jt]sx?)?$|(^|\/)e2e(\/|$)/i.test(specifier!),
+	);
+}
+
+/** A line that checks something: a test with none tests nothing. */
+const CHECKS = /expect\(|assert/;
+
+/** A test: by its name, or by living under `apps/web/e2e/`, no other `e2e`. */
 const TEST_NAME = /\.(test|spec)\.[cm]?tsx?$/;
 const isTest = (name: string) =>
-	TEST_NAME.test(name) || name.split("/").slice(0, -1).includes("e2e");
+	TEST_NAME.test(name) || name.startsWith("apps/web/e2e/");
 
 /**
  * The files that decide who may sign in and who may see or change what. A
@@ -254,7 +309,8 @@ export function judge(facts: Facts, on: boolean): Verdict {
 		!files.some(
 			(one) =>
 				isTest(one.name) &&
-				(one.status === "added" || one.status === "modified"),
+				(one.status === "added" || one.status === "modified") &&
+				lines(one.patch ?? "", "+").some((line) => CHECKS.test(line)),
 		)
 	)
 		return wait("test");
@@ -264,23 +320,23 @@ export function judge(facts: Facts, on: boolean): Verdict {
 	);
 	if (files.length > MAX_FILES || changed > MAX_LINES) return wait("size");
 
+	// A file GitHub gave no patch for cannot be read: a test as little as source.
+	if (files.some((one) => one.patch === null)) return wait("access");
+	// A deleted test removes a layer, and a removed line of one may be a check.
+	if (files.some((one) => isTest(one.name) && one.status === "removed"))
+		return wait("access");
+	const removed = (one: (typeof files)[number]) => lines(one.patch ?? "", "-");
+	const added = (one: (typeof files)[number]) => lines(one.patch ?? "", "+");
+	if (files.some((one) => removed(one).some((line) => ACCESS.test(line))))
+		return wait("access");
 	const source = files.filter((one) => !isTest(one.name));
-	if (source.some((one) => one.patch === null)) return wait("access");
-	if (
-		source.some((one) =>
-			lines(one.patch ?? "", "-").some((line) => ACCESS.test(line)),
-		)
-	)
+	if (source.some((one) => added(one).some((line) => SHORT_CIRCUIT.test(line))))
 		return wait("access");
+	if (source.some((one) => added(one).some(importsTest)))
+		return wait("imports");
 	if (
-		source.some((one) =>
-			lines(one.patch ?? "", "+").some((line) => SHORT_CIRCUIT.test(line)),
-		)
-	)
-		return wait("access");
-	if (
-		source.some((one) =>
-			lines(one.patch ?? "", "+").some((line) => HOSTS.test(line)),
+		files.some((one) =>
+			added(one).some((line) => reachesOut(line, isTest(one.name))),
 		)
 	)
 		return wait("hosts");
