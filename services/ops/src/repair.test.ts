@@ -540,7 +540,7 @@ describe("the gate acts", () => {
 							status: "modified",
 							additions: 5,
 							deletions: 0,
-							patch: "@@\n+it();",
+							patch: "@@\n+expect(a).toBe(2);",
 						},
 					]);
 				if (path.endsWith("/check-runs"))
