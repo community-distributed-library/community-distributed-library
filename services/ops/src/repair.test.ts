@@ -352,6 +352,22 @@ describe("ending a repair", () => {
 		).rejects.toThrow();
 		expect((await byId(e, id))!.state).toBe("fired");
 	});
+	it("takes a pull request for one repair only, whichever names it second", async () => {
+		const first = await fired();
+		await start(e, given({ key: "k2", issue: 8, alert: "a2" }), 100);
+		const second = (await byKey(e, "k2"))!.id;
+		expect(
+			await end(e, { id: first, ending: "pull_request", pull: 12 }, 200),
+		).toEqual({ state: "proposed" });
+		comments.length = 0;
+		repairId = second;
+		await expect(
+			end(e, { id: second, ending: "pull_request", pull: 12 }, 201),
+		).rejects.toThrow("That pull request is not this repair's.");
+		expect((await byId(e, second))!.state).toBe("fired");
+		expect((await byId(e, second))!.pull).toBeNull();
+		expect(comments).toHaveLength(0);
+	});
 	it("refuses an id it does not know, and one that has ended, in the same words", async () => {
 		const id = await fired();
 		const unknown = await end(

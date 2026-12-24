@@ -16,6 +16,10 @@ CREATE TABLE repairs (
 	changed_at INTEGER NOT NULL
 );
 
+-- A pull request is one repair's: a second repair that names it is refused
+-- by the table, not by a read that two sessions could pass together.
+CREATE UNIQUE INDEX repairs_pull ON repairs (pull) WHERE pull IS NOT NULL;
+
 -- Switches the operator sets by name. The repair loop's is "repair": "on".
 -- No row means off.
 CREATE TABLE settings (

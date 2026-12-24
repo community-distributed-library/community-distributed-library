@@ -194,13 +194,7 @@ export async function end(
 		if (!Number.isInteger(number) || number === undefined || number < 1)
 			throw new Error(NOT_OURS);
 		const found = await pull(env, number, now);
-		const taken = await env.DB.prepare(
-			"SELECT 1 AS taken FROM repairs WHERE pull = ? AND id != ?",
-		)
-			.bind(number, row.id)
-			.first();
 		if (
-			taken ||
 			!found.open ||
 			!found.ours ||
 			!found.branch.startsWith("claude/") ||
@@ -208,10 +202,21 @@ export async function end(
 			!found.body.includes(`Repair ${row.id}`)
 		)
 			throw new Error(NOT_OURS);
-		if (
-			!(await move(env, row.id, ["fired"], "proposed", { pull: number }, now))
-		)
-			throw new Error(REFUSED);
+		// One pull request is one repair's: the table holds it to that, so two
+		// repairs naming one at once cannot both be proposed.
+		const moved = await move(
+			env,
+			row.id,
+			["fired"],
+			"proposed",
+			{ pull: number },
+			now,
+		).catch((error: unknown) => {
+			if (/UNIQUE constraint/i.test(String((error as Error)?.message)))
+				throw new Error(NOT_OURS);
+			throw error;
+		});
+		if (!moved) throw new Error(REFUSED);
 		await say(env, row.issue, LINES.proposed(number), now);
 		return { state: "proposed" };
 	}
