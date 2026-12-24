@@ -137,6 +137,20 @@ export function byId(env: Env, id: string): Promise<Repair | null> {
 		.first<Repair>();
 }
 
+export function byPull(env: Env, pull: number): Promise<Repair | null> {
+	return env.DB.prepare("SELECT * FROM repairs WHERE pull = ?")
+		.bind(pull)
+		.first<Repair>();
+}
+
+/** Every repair whose pull request waits for the gate. */
+export async function proposed(env: Env): Promise<Repair[]> {
+	const { results } = await env.DB.prepare(
+		"SELECT * FROM repairs WHERE state = 'proposed' AND pull IS NOT NULL ORDER BY fired_at",
+	).all<Repair>();
+	return results;
+}
+
 export function byKey(env: Env, key: string): Promise<Repair | null> {
 	return env.DB.prepare("SELECT * FROM repairs WHERE key = ?")
 		.bind(key)
@@ -149,13 +163,19 @@ export async function move(
 	id: string,
 	from: RepairState[],
 	to: RepairState,
-	more: { reason?: string; session?: string; pull?: number },
+	more: {
+		reason?: string;
+		session?: string;
+		pull?: number;
+		merged_sha?: string | undefined;
+	},
 	now: number,
 ): Promise<boolean> {
 	const { meta } = await env.DB.prepare(
 		`UPDATE repairs
 		 SET state = ?, reason = COALESCE(?, reason), session = COALESCE(?, session),
-		     pull = COALESCE(?, pull), changed_at = ?
+		     pull = COALESCE(?, pull), merged_sha = COALESCE(?, merged_sha),
+		     changed_at = ?
 		 WHERE id = ? AND state IN (${from.map(() => "?").join(", ")})`,
 	)
 		.bind(
@@ -163,6 +183,7 @@ export async function move(
 			more.reason ?? null,
 			more.session ?? null,
 			more.pull ?? null,
+			more.merged_sha ?? null,
 			now,
 			id,
 			...from,
