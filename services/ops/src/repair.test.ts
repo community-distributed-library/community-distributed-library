@@ -9,7 +9,7 @@ import {
 } from "vitest";
 import { database } from "../test/d1";
 import type { Env } from "./env.ts";
-import { end, LINES, start } from "./repair.ts";
+import { DAILY_FIRES, end, LINES, start } from "./repair.ts";
 import { begin, byId, byKey, turn } from "./repairs.ts";
 
 let privateKey = "";
@@ -205,12 +205,53 @@ describe("starting a repair", () => {
 		expect(await start(e, given(), 100)).toBe("fired");
 		expect((await byKey(e, "k1"))!.state).toBe("fired");
 	});
+	it("fires nothing for a sixth failure in a day, and says so on its issue and to the operator", async () => {
+		for (let n = 1; n <= DAILY_FIRES; n++)
+			expect(await start(e, given({ key: `k${n}`, issue: n }), 100 + n)).toBe(
+				"fired",
+			);
+		comments.length = 0;
+		sent.length = 0;
+		fires.length = 0;
+		expect(await start(e, given({ key: "k9", issue: 9, alert: "a9" }), 500)).toBe(
+			"too_many",
+		);
+		expect(await byKey(e, "k9")).toBeNull();
+		expect(fires).toHaveLength(0);
+		expect(comments).toEqual([LINES.too_many]);
+		expect(sent).toEqual([
+			{
+				to: "operator@example.org",
+				from: expect.anything(),
+				subject: "Repairs are paused for a day: a person is needed",
+				text: expect.stringContaining("#9"),
+			},
+		]);
+		expect(sent[0]?.text).not.toContain("a9");
+	});
+	it("starts again once the day has passed", async () => {
+		for (let n = 1; n <= DAILY_FIRES; n++)
+			await start(e, given({ key: `k${n}`, issue: n }), 100);
+		fires.length = 0;
+		expect(await start(e, given({ key: "k9", issue: 9 }), 100 + 86_399)).toBe(
+			"too_many",
+		);
+		expect(await start(e, given({ key: "k9", issue: 9 }), 100 + 86_400)).toBe(
+			"fired",
+		);
+		expect(fires).toHaveLength(1);
+	});
 	it("writes nothing to GitHub but its own sentences", async () => {
 		await start(e, given({ key: "k1", alert: "name-of-an-alert" }), 100);
 		routine = "refuses";
 		await start(e, given({ key: "k2", alert: "name-of-an-alert" }), 100);
 		await start(e, given({ key: "k1", issue: 9 }), 1000);
-		expect(comments).toHaveLength(3);
+		routine = "ok";
+		for (let n = 3; n <= DAILY_FIRES + 1; n++)
+			await start(e, given({ key: `k${n}`, alert: "name-of-an-alert" }), 100);
+		await start(e, given({ key: "k99", alert: "name-of-an-alert" }), 100);
+		expect(comments.at(-1)).toBe(LINES.too_many);
+		expect(comments.length).toBeGreaterThan(5);
 		for (const body of comments) expect(said(body)).toBe(true);
 	});
 });

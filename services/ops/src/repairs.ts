@@ -93,6 +93,20 @@ export async function restart(
 	return (await byId(env, id))!;
 }
 
+/** How many repairs began in the last `span` seconds, by hand or not. */
+export async function firedSince(
+	env: Env,
+	now: number,
+	span: number,
+): Promise<number> {
+	const row = await env.DB.prepare(
+		"SELECT COUNT(*) AS n FROM repairs WHERE fired_at > ?",
+	)
+		.bind(now - span)
+		.first<{ n: number }>();
+	return row?.n ?? 0;
+}
+
 export function byId(env: Env, id: string): Promise<Repair | null> {
 	return env.DB.prepare("SELECT * FROM repairs WHERE id = ?")
 		.bind(id)

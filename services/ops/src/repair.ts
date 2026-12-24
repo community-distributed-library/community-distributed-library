@@ -8,6 +8,7 @@ import {
 	restart,
 	byId,
 	byKey,
+	firedSince,
 	isOn,
 	move,
 	type Repair,
@@ -31,6 +32,8 @@ export const LINES = {
 		"The session found nothing in the code to fix. Its reasons are in its own comment. A person closes this, or asks again.",
 	person_needed:
 		"The session could not explain this failure. A person is needed.",
+	too_many:
+		"Repairs have started 5 times in a day, so none starts for this failure. A person is needed.",
 } as const;
 
 /** How a fixer's session ended. */
@@ -44,7 +47,15 @@ export const ENDINGS: Ending[] = [
 /** A second alert this soon after the first is a race between the two, not a recurrence. */
 const RACE = 300;
 
-type Outcome = "fired" | "not_fired" | "before" | "nothing";
+/**
+ * Most repairs that start in one day. A stranger can vary a failure's words
+ * and so make a new failure each time: this is the Worker's own cap on
+ * sessions, whatever the routine's.
+ */
+export const DAILY_FIRES = 5;
+const DAY = 86_400;
+
+type Outcome = "fired" | "not_fired" | "before" | "too_many" | "nothing";
 
 /** Says a line on the issue; one that cannot be written changes nothing else. */
 async function say(
@@ -72,6 +83,24 @@ export async function start(
 	// An issue that was already open is a repeat: its repair has begun, or the
 	// loop was off when it opened.
 	if (!given.fresh) return "nothing";
+	// A failure that has a row is not new, and is told apart below.
+	if (
+		(await firedSince(env, now, DAY)) >= DAILY_FIRES &&
+		!(await byKey(env, given.key))
+	) {
+		await say(env, given.issue, LINES.too_many, now);
+		if (env.ALERTS_EMAIL)
+			await mailEach(
+				env,
+				[env.ALERTS_EMAIL],
+				{
+					subject: "Repairs are paused for a day: a person is needed",
+					text: `Repairs have started ${DAILY_FIRES} times in a day, so none starts for issue #${given.issue}. A person is needed.`,
+				},
+				"repair.not_mailed",
+			);
+		return "too_many";
+	}
 	const repair = await begin(env, given, now);
 	if (!repair) {
 		const held = await byKey(env, given.key);

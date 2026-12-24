@@ -453,7 +453,9 @@ ends at a pull request a person merges: nothing merges or releases by itself.
 - **Worst thing it could newly do wrong:** write something private in public: held by the test
   that every line the Worker writes is a constant, and by the fixer's key, which reads an alert with
   its quoted words cut. Start sessions without end: held by one row for each failure (one failure is
-  repaired once) and the routine's limit of 30 an hour.
+  repaired once), by the Worker's own cap of 5 repairs in 24 hours (a stranger who varies a
+  failure's words makes a new failure each time; the 6th says so on its issue, emails the
+  operator, and starts nothing), and the routine's limit of 30 an hour.
 - **Switch:** `set_repairs` on the ops MCP; with it off, failures become issues and nothing more.
 - **Release:** not yet. **First run:** not yet.
 
