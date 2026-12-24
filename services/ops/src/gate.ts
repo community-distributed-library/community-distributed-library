@@ -11,7 +11,7 @@ import type { Facts } from "./github.ts";
  * The rules are public. They are not a secret; they are a bound.
  *
  * Structure first, patterns second: a repair changes existing code files
- * only (nothing added, removed or renamed; `.ts`, `.tsx`, `.css`), adds no
+ * only (nothing added, removed or renamed; `.ts`, `.tsx`; no style sheet), adds no
  * import, and changes a test by name. Patterns only catch what is left.
  *
  * A test file is not read for reaching out (`hosts`). Source cannot import a
@@ -22,7 +22,8 @@ import type { Facts } from "./github.ts";
  * What a match on text cannot see: a changed constant (a number, a limit, a
  * time); an early return placed before a guard; a renamed variable that now
  * means something else; an allowed value moved to another file; a fetch
- * reached through an alias; navigation by `location` or a form; an `expect(`
+ * reached through an alias; a host built by joining strings and passed to a
+ * fetch wrapper the file already imports; navigation by `location` or a form; an `expect(`
  * that sits in a comment; `if (1)` and other spellings of a short circuit;
  * logic that is wrong without a word the patterns know. These are left to the
  * second reading of the pull request, to staging, and to the stage 3
@@ -86,6 +87,9 @@ const HOSTS = new RegExp(
 		"new\\s+Function",
 		"globalThis\\s*\\[",
 		"<script",
+		// Style strings in `.tsx`: a url() or an @import fetches by itself.
+		"\\burl\\s*\\(",
+		"@import",
 		"\\bsrc\\s*=",
 	].join("|"),
 	"i",
@@ -108,7 +112,7 @@ const TEST_NAME = /\.(test|spec)\.tsx?$/;
 const isTest = (name: string) => TEST_NAME.test(name);
 
 /** Only code: a file of another kind (a picture, a manifest, notes) waits. */
-const CODE_NAME = /\.(tsx?|css)$/;
+const CODE_NAME = /\.tsx?$/;
 
 /**
  * The files that decide who may sign in and who may see or change what. A
