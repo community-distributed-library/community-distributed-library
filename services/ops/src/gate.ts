@@ -23,7 +23,9 @@ import type { Facts } from "./github.ts";
  * time); an early return placed before a guard; a renamed variable that now
  * means something else; an allowed value moved to another file; a fetch
  * reached through an alias; a host built by joining strings and passed to a
- * fetch wrapper the file already imports; navigation by `location` or a form; an `expect(`
+ * fetch wrapper the file already imports; a name made from character codes
+ * (`String.fromCharCode`, `atob`) and looked up on an object that is not a
+ * global one; navigation by a form; an `expect(`
  * that sits in a comment; `if (1)` and other spellings of a short circuit;
  * logic that is wrong without a word the patterns know. These are left to the
  * second reading of the pull request, to staging, and to the stage 3
@@ -83,7 +85,8 @@ const HOSTS = new RegExp(
 		"sendBeacon",
 		"XMLHttpRequest",
 		"EventSource",
-		"\\beval\\s*\\(",
+		// Any evaluation, called or passed on: `(0, eval)(x)` holds no `eval(`.
+		"\\beval\\b",
 		"new\\s+Function",
 		"globalThis\\s*\\[",
 		"<script",
@@ -91,8 +94,25 @@ const HOSTS = new RegExp(
 		"\\burl\\s*\\(",
 		"@import",
 		"\\bsrc\\s*=",
+		// An escape of the `\u` or `\x` kind: a name or an address spelled so
+		// that no word above can see it (`\u0066etch`, `https\x3a\x2f\x2f`).
+		"\\\\[ux]",
 	].join("|"),
 	"i",
+);
+
+/**
+ * The same, where case decides: the constructor `Function` (not the keyword
+ * `function`), a global object read by its parts, and a member whose name is
+ * built from pieces (`self["fe" + "tch"]`, `` x[`fe${y}`] ``).
+ */
+const REACH = new RegExp(
+	[
+		"\\bFunction\\b",
+		"\\b(globalThis|self|window|navigator|document|location)\\s*[[.]",
+		"\\[\\s*[\"'`][^\\]]*\\+",
+		"\\[[^\\]]*\\$\\{",
+	].join("|"),
 );
 
 /**
@@ -389,7 +409,11 @@ export function judge(facts: Facts, on: boolean): Verdict {
 		return wait("access");
 	if (source.some((one) => added(one).some((line) => IMPORTS.test(line))))
 		return wait("imports");
-	if (source.some((one) => added(one).some((line) => HOSTS.test(line))))
+	if (
+		source.some((one) =>
+			added(one).some((line) => HOSTS.test(line) || REACH.test(line)),
+		)
+	)
 		return wait("hosts");
 
 	if (!facts.checksComplete) return wait("checks");
