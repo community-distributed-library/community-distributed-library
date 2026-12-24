@@ -249,3 +249,20 @@ describe("the Deploy workflow", () => {
 		assert.equal(off.length, setups.length);
 	});
 });
+
+describe("the Review workflow", () => {
+	// The Claude workflow opens a pull request with the workflow's own token,
+	// which starts no workflow, so it asks for the review by number. That run's
+	// actor is GitHub Actions, and the review must not refuse it.
+	test("accepts a run the Claude workflow asked for", () => {
+		assert.match(
+			read(".github/workflows/claude.yml"),
+			/gh workflow run review\.yml/,
+		);
+		const allowed = read(".github/workflows/review.yml")
+			.match(/allowed_bots: (.+)/)[1]
+			.split(",")
+			.map((name) => name.trim());
+		assert.ok(allowed.includes("github-actions"));
+	});
+});

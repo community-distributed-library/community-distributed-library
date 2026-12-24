@@ -84,8 +84,9 @@ jobs:
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           # Claude's own pull requests are reviewed too: its pushes come from
-          # the Claude GitHub App.
-          allowed_bots: claude
+          # the Claude GitHub App. The Claude workflow asks for this one with
+          # the workflow's own token, so that run's actor is GitHub Actions.
+          allowed_bots: claude,github-actions
           # Only the number goes in: the title and the description are the
           # author's words, and Claude reads them as what it reviews.
           prompt: |
