@@ -21,7 +21,18 @@ import { runbookFor } from "./tools.ts";
 const API = "https://api.github.com";
 
 /** The parts of a library, as the folders of this repository name them. */
-const PART = /(?:^|-)(core|web|mcp|notify|convo|metadata|reports|ops|landing)$/;
+export const PARTS = [
+	"core",
+	"web",
+	"mcp",
+	"notify",
+	"convo",
+	"metadata",
+	"reports",
+	"ops",
+	"landing",
+];
+const PART = new RegExp(`(?:^|-)(${PARTS.join("|")})$`);
 
 /** Which part failed, from the Worker's name; never the library's. */
 export function part(alertName: string): string | null {

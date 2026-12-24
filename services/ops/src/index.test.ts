@@ -1251,7 +1251,7 @@ describe("the fixer never holds a library's name", () => {
 	const SLUGS = ["our-street", "our-street-north"];
 	const HOSTS = ["our-street.example.org", "our-street-north.example.org"];
 
-	function two(found = true, row: typeof stored = stored) {
+	function two(found = true, row: typeof stored = stored, only = SLUGS.length) {
 		const { env: e } = env();
 		const statement = () => {
 			const self = {
@@ -1271,7 +1271,7 @@ describe("the fixer never holds a library's name", () => {
 			...(e as object),
 			DB: { prepare: statement, batch: async () => [] },
 			LIBRARIES: JSON.stringify(
-				SLUGS.map((slug, i) => ({
+				SLUGS.slice(0, only).map((slug, i) => ({
 					slug,
 					host: HOSTS[i],
 					binding: `LIBRARY_${i}`,
@@ -1352,6 +1352,29 @@ describe("the fixer never holds a library's name", () => {
 		expect(await worker("old-lane-core", "operator")).toContain(
 			"old-lane-core",
 		);
+	});
+
+	it("shows a Worker only as exactly a library's slug and a part, or a shared Worker", async () => {
+		const worker = async (name: string, only: number) => {
+			const row = {
+				...stored,
+				library: null as unknown as string,
+				name: `Real-Time Issue 'boom' detected in ${name}.`,
+				text: `Real-Time Issue 'boom · at src/app.ts' detected in ${name}.\n\n- Issue ID: 0a1b-2c`,
+			};
+			return (
+				await ask(two(true, row, only), "fixer", "explain_alert", { id: "a1" })
+			).result.content[0]!.text;
+		};
+		const alone = await worker("our-street-north-core", 1);
+		expect(alone).toContain("(library-gone-core)");
+		expect(alone).not.toContain("north");
+		expect(await worker("our-street-north-core", 2)).toContain(
+			"(library-2-core)",
+		);
+		expect(await worker("our-street-core", 2)).toContain("(library-1-core)");
+		expect(await worker("our-street-core", 1)).toContain("(library-1-core)");
+		expect(await worker("cdl-ops", 1)).toContain("(cdl-ops)");
 	});
 
 	it("takes an alias as the library", async () => {
