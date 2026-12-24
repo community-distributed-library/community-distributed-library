@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { Env } from "./env.ts";
-import { part, ticket, ticketBody } from "./github.ts";
+import { comment, part, ticket, ticketBody } from "./github.ts";
 
 /** An app's key, made for the tests: PKCS#8 in PEM, as scripts/ops.mjs sets it. */
 let privateKey = "";
@@ -92,7 +92,11 @@ describe("an issue for a failure", () => {
 	it("is opened once, signed in as the app, and remembered", async () => {
 		const calls = github();
 		const database = db();
-		expect(await ticket(env(database), alert, 1000)).toBe(7);
+		expect(await ticket(env(database), alert, 1000)).toEqual({
+			issue: 7,
+			key: expect.stringMatching(/^[0-9a-f]{16}$/),
+			fresh: true,
+		});
 		expect(calls.map((call) => `${call.method} ${call.url}`)).toEqual([
 			"POST https://api.github.com/app/installations/34/access_tokens",
 			"POST https://api.github.com/repos/example/library/issues",
@@ -107,7 +111,10 @@ describe("an issue for a failure", () => {
 	it("is added to while it is open, when the failure comes again", async () => {
 		const calls = github("open");
 		const database = db(7);
-		expect(await ticket(env(database), alert, 1000)).toBe(7);
+		expect(await ticket(env(database), alert, 1000)).toMatchObject({
+			issue: 7,
+			fresh: false,
+		});
 		expect(calls.map((call) => `${call.method} ${call.url}`).slice(1)).toEqual([
 			"GET https://api.github.com/repos/example/library/issues/7",
 			"POST https://api.github.com/repos/example/library/issues/7/comments",
@@ -119,11 +126,30 @@ describe("an issue for a failure", () => {
 	it("is opened anew when the one before was closed", async () => {
 		const calls = github("closed");
 		const database = db(3);
-		expect(await ticket(env(database), alert, 1000)).toBe(7);
+		expect(await ticket(env(database), alert, 1000)).toMatchObject({
+			issue: 7,
+			fresh: true,
+		});
 		expect(calls.at(-1)?.url).toBe(
 			"https://api.github.com/repos/example/library/issues",
 		);
 		expect(database.kept).toHaveLength(1);
+	});
+
+	it("takes a line on an issue, signed in as the app", async () => {
+		const calls = github();
+		await comment(env(db()), 7, "A line.", 1000);
+		expect(calls.map((call) => `${call.method} ${call.url}`)).toEqual([
+			"POST https://api.github.com/app/installations/34/access_tokens",
+			"POST https://api.github.com/repos/example/library/issues/7/comments",
+		]);
+		expect(JSON.parse(calls[1]?.body ?? "{}")).toEqual({ body: "A line." });
+	});
+
+	it("says nothing where no app is set up", async () => {
+		const calls = github();
+		await comment(env(db(), { GITHUB_APP_KEY: "" }), 7, "A line.");
+		expect(calls).toHaveLength(0);
 	});
 
 	it("is not opened where no app is set up", async () => {

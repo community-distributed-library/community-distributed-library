@@ -144,15 +144,28 @@ export function ticketBody(alert: {
 	].join("\n");
 }
 
+/** A line on an issue; where no app is set up, nothing. */
+export async function comment(
+	env: Env,
+	issue: number,
+	body: string,
+	now = Math.floor(Date.now() / 1000),
+): Promise<void> {
+	if (!configured(env)) return;
+	const ask = await github(env, now);
+	await ask("POST", `/issues/${issue}/comments`, { body });
+}
+
 /**
  * One alert: a new issue, or a line on the issue that is still open for the
- * same failure. Returns the issue's number, or null where no app is set up.
+ * same failure. Returns the issue's number and the failure's key, and
+ * whether the issue is new; or null where no app is set up.
  */
 export async function ticket(
 	env: Env,
 	alert: { id: string; name: string; text: string },
 	now = Math.floor(Date.now() / 1000),
-): Promise<number | null> {
+): Promise<{ issue: number; key: string; fresh: boolean } | null> {
 	if (!configured(env)) return null;
 	const key = await ticketKey(alert.name);
 	const known = await env.DB.prepare("SELECT issue FROM tickets WHERE key = ?")
@@ -163,7 +176,7 @@ export async function ticket(
 		await ask("POST", `/issues/${known.issue}/comments`, {
 			body: `It came again: alert \`${alert.id}\`.`,
 		});
-		return known.issue;
+		return { issue: known.issue, key, fresh: false };
 	}
 	const failed = part(alert.name);
 	const made = await ask("POST", "/issues", {
@@ -177,5 +190,5 @@ export async function ticket(
 	)
 		.bind(key, issue, now)
 		.run();
-	return issue;
+	return { issue, key, fresh: true };
 }

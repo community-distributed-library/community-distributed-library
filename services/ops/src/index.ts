@@ -5,6 +5,7 @@ import { STORED_TEXT_LIMIT } from "./evidence.ts";
 import { libraries, type Env } from "./env.ts";
 import { same } from "./keys.ts";
 import { ticket } from "./github.ts";
+import { start } from "./repair.ts";
 import { isScanner, relay } from "./relay.ts";
 import { signIn } from "./signin.ts";
 import { TOOLS, type Caller } from "./tools.ts";
@@ -180,7 +181,19 @@ async function keepAlert(
 			// And an issue in the project's repository, which never names the
 			// library (src/github.ts).
 			ticket(env, { id, name, text }).then(
-				(issue) => log.info("alert.ticketed", { issue }),
+				async (made) => {
+					log.info("alert.ticketed", { issue: made?.issue ?? null });
+					if (!made) return;
+					// And a repair, when the loop is on (src/repair.ts).
+					const outcome = await start(env, { ...made, alert: id }, at).catch(
+						(error: unknown) => (
+							log.error("repair.not_started", {}, error),
+							null
+						),
+					);
+					if (outcome)
+						log.info("repair.started", { issue: made.issue, outcome });
+				},
 				(error: unknown) => log.error("alert.not_ticketed", {}, error),
 			),
 		]);
