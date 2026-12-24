@@ -66,15 +66,45 @@ export async function begin(
 	given: Given,
 	now: number,
 ): Promise<Repair | null> {
+	const made = await beginWithin(env, given, now, {
+		span: 0,
+		most: Number.MAX_SAFE_INTEGER,
+	});
+	return typeof made === "string" ? null : made;
+}
+
+/**
+ * As `begin`, but only while fewer than `most` repairs began in the last
+ * `span` seconds. The count and the insert are one statement, so two alerts
+ * at the same moment cannot both pass the last place. When there is no new
+ * row, says why: the failure `held` one already, or the day is `full`.
+ */
+export async function beginWithin(
+	env: Env,
+	given: Given,
+	now: number,
+	cap: { span: number; most: number },
+): Promise<Repair | "held" | "full"> {
 	const id = crypto.randomUUID();
 	const { meta } = await env.DB.prepare(
 		`INSERT INTO repairs (key, id, issue, alert, state, fired_at, changed_at)
-		 VALUES (?, ?, ?, ?, 'fired', ?, ?)
+		 SELECT ?, ?, ?, ?, 'fired', ?, ?
+		 WHERE (SELECT COUNT(*) FROM repairs WHERE fired_at > ?) < ?
 		 ON CONFLICT (key) DO NOTHING`,
 	)
-		.bind(given.key, id, given.issue, given.alert, now, now)
+		.bind(
+			given.key,
+			id,
+			given.issue,
+			given.alert,
+			now,
+			now,
+			now - cap.span,
+			cap.most,
+		)
 		.run();
-	return meta.changes === 1 ? byId(env, id) : null;
+	if (meta.changes === 1) return (await byId(env, id))!;
+	return (await byKey(env, given.key)) ? "held" : "full";
 }
 
 /**
@@ -99,20 +129,6 @@ export async function restart(
 		.bind(given.key, id, given.issue, given.alert, now, now)
 		.run();
 	return (await byId(env, id))!;
-}
-
-/** How many repairs began in the last `span` seconds, by hand or not. */
-export async function firedSince(
-	env: Env,
-	now: number,
-	span: number,
-): Promise<number> {
-	const row = await env.DB.prepare(
-		"SELECT COUNT(*) AS n FROM repairs WHERE fired_at > ?",
-	)
-		.bind(now - span)
-		.first<{ n: number }>();
-	return row?.n ?? 0;
 }
 
 export function byId(env: Env, id: string): Promise<Repair | null> {

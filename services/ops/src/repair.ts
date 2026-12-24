@@ -5,11 +5,10 @@ import { mailEach } from "./relay.ts";
 import { fire } from "./routine.ts";
 import {
 	ENDINGS,
-	begin,
+	beginWithin,
 	restart,
 	byId,
 	byKey,
-	firedSince,
 	isOn,
 	move,
 	type Ending,
@@ -77,11 +76,13 @@ export async function start(
 	// An issue that was already open is a repeat: its repair has begun, or the
 	// loop was off when it opened.
 	if (!given.fresh) return "nothing";
-	// A failure that has a row is not new, and is told apart below.
-	if (
-		(await firedSince(env, now, DAY)) >= DAILY_FIRES &&
-		!(await byKey(env, given.key))
-	) {
+	// The daily cap and the insert are one statement: a failure that has a row
+	// is not new (`held`), and is told apart from a day that is full.
+	const made = await beginWithin(env, given, now, {
+		span: DAY,
+		most: DAILY_FIRES,
+	});
+	if (made === "full") {
 		await say(env, given.issue, LINES.too_many, now);
 		if (env.ALERTS_EMAIL)
 			await mailEach(
@@ -95,8 +96,7 @@ export async function start(
 			);
 		return "too_many";
 	}
-	const repair = await begin(env, given, now);
-	if (!repair) {
+	if (made === "held") {
 		const held = await byKey(env, given.key);
 		// Two alerts of one failure, a moment apart: the first one's repair is
 		// the repair; the second says nothing.
@@ -114,6 +114,7 @@ export async function start(
 			);
 		return "before";
 	}
+	const repair = made;
 	return launch(env, repair, given, now);
 }
 

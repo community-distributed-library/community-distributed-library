@@ -237,6 +237,22 @@ describe("starting a repair", () => {
 		]);
 		expect(sent[0]?.text).not.toContain("a9");
 	});
+	it("fires once, and says too many once, when two failures arrive at the last place together", async () => {
+		for (let n = 1; n < DAILY_FIRES; n++)
+			await start(e, given({ key: `k${n}`, issue: n }), 100 + n);
+		fires.length = 0;
+		const both = await Promise.all([
+			start(e, given({ key: "k8", issue: 8, alert: "a8" }), 500),
+			start(e, given({ key: "k9", issue: 9, alert: "a9" }), 500),
+		]);
+		expect(both.sort()).toEqual(["fired", "too_many"]);
+		expect(fires).toHaveLength(1);
+		expect(
+			(await e.DB.prepare("SELECT COUNT(*) AS n FROM repairs").first<{
+				n: number;
+			}>())!.n,
+		).toBe(DAILY_FIRES);
+	});
 	it("starts again once the day has passed", async () => {
 		for (let n = 1; n <= DAILY_FIRES; n++)
 			await start(e, given({ key: `k${n}`, issue: n }), 100);
