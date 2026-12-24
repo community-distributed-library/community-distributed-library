@@ -234,3 +234,35 @@ describe("the fix prompt", () => {
 		assert.deepEqual(coded, written);
 	});
 });
+
+describe("the Deploy workflow", () => {
+	// A release job holds the keys to every library. A cache is shared with
+	// runs that hold none, so what one of them saved must never be restored
+	// into a release.
+	test("restores no cache into a job that releases", () => {
+		const workflow = read(".github/workflows/deploy.yml");
+		assert.doesNotMatch(workflow, /^\s*cache:/m);
+		assert.doesNotMatch(workflow, /actions\/cache/);
+		const setups = workflow.match(/uses: actions\/setup-node@/g) ?? [];
+		const off = workflow.match(/package-manager-cache: false/g) ?? [];
+		assert.ok(setups.length > 0);
+		assert.equal(off.length, setups.length);
+	});
+});
+
+describe("the Review workflow", () => {
+	// The Claude workflow opens a pull request with the workflow's own token,
+	// which starts no workflow, so it asks for the review by number. That run's
+	// actor is GitHub Actions, and the review must not refuse it.
+	test("accepts a run the Claude workflow asked for", () => {
+		assert.match(
+			read(".github/workflows/claude.yml"),
+			/gh workflow run review\.yml/,
+		);
+		const allowed = read(".github/workflows/review.yml")
+			.match(/allowed_bots: (.+)/)[1]
+			.split(",")
+			.map((name) => name.trim());
+		assert.ok(allowed.includes("github-actions"));
+	});
+});

@@ -98,7 +98,8 @@ Say the simpler way when you see one.
 ## The comment
 
 Your answer has two parts: `verdict` (`nothing`, `read` or `stop`) and `comment`, the Markdown the
-workflow posts on the pull request. Write as you would to a colleague: plain sentences, file and
+workflow posts on the pull request. The workflow also records the verdict as a
+status on the commit you read, and only `nothing` passes. Write as you would to a colleague: plain sentences, file and
 line for every finding.
 
 Keep it short. A finding earns its place with one of two things: an example of how it goes wrong

@@ -20,8 +20,9 @@ function answer(stubs: [RegExp | string, unknown][]) {
 	const real = globalThis.fetch;
 	vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
 		const url = String(input instanceof Request ? input.url : input);
-		if (!url.startsWith(API)) return real(input, init);
-		const path = url.slice(API.length);
+		const parsed = new URL(url);
+		if (parsed.origin !== API) return real(input, init);
+		const path = parsed.pathname + parsed.search;
 		const hit = stubs.find(([match]) =>
 			typeof match === "string" ? path === match : match.test(path),
 		);
@@ -90,9 +91,9 @@ describe("places", () => {
 		const real = globalThis.fetch;
 		vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
 			const request = new Request(input, init);
-			if (request.url.startsWith(API))
-				return Response.json({ status: 200, result: null });
-			if (request.url.startsWith("https://nominatim.openstreetmap.org/")) {
+			const { origin } = new URL(request.url);
+			if (origin === API) return Response.json({ status: 200, result: null });
+			if (origin === "https://nominatim.openstreetmap.org") {
 				asked.push(request);
 				return Response.json({
 					address: { road: "Golda Meir", suburb: "Ramot", city: "Jerusalem" },
@@ -171,7 +172,7 @@ describe("postcodes.io being down", () => {
 		const real = globalThis.fetch;
 		vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
 			const url = String(input instanceof Request ? input.url : input);
-			return url.startsWith(API)
+			return new URL(url).origin === API
 				? new Response("down", { status: 503 })
 				: real(input, init);
 		});

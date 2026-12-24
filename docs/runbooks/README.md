@@ -26,6 +26,7 @@ follows [restore.md](restore.md).
 | Delivery degraded             | Weekly digest (`emails_given_up`, `webhooks_failing`, …)              | [delivery-degraded.md](delivery-degraded.md)       |
 | Members' messages unanswered  | Weekly digest (`reports_unanswered`)                                  | [reports-unanswered.md](reports-unanswered.md)     |
 | A handover on an away day     | Weekly digest (`handoff_while_away`)                                  | [handoff-while-away.md](handoff-while-away.md)     |
+| A repair starts by itself     | Lines on the `alert` issue, from the ops Worker                       | [repair.md](repair.md)                             |
 | A certificate needs attention | Email from Cloudflare                                                 | [certificate.md](certificate.md)                   |
 | Data lost or damaged          | A person, after a mistake or a bad release                            | [restore.md](restore.md)                           |
 
@@ -87,7 +88,7 @@ Recent log events: {{the last 20 matching events, fields only}}.
 3. If the fault was a silent wrong outcome, add or tighten a check in services/core/src/checks.ts
    so it is caught next time.
 4. Run npm run typecheck, npm t and npm run format.
-5. Open a draft PR that names the evidence. Do not deploy.
+5. Open a draft PR that names the alert's id, and nothing else of the evidence: the repository is public. Do not deploy.
 If the evidence does not point to a cause, stop and say so. Do not guess a fix.
 ```
 
@@ -96,8 +97,13 @@ rather than guesses.
 
 ## Sending Issues to Claude Code
 
-Workers Issues can hand a new Issue to a Claude Code routine, which gets the issue summary and its
-diagnostic context. It needs a routine of yours, so it is set up by hand:
+The way is [repair.md](repair.md): the ops Worker starts a private routine for each new `alert`
+issue, and the routine reads the evidence through the ops MCP instead of being sent it. It needs
+the ops Worker's GitHub App.
+
+The other way, for an operator without the GitHub App: Workers Issues can hand a new Issue to a
+Claude Code routine, which gets the issue summary and its diagnostic context. It needs a routine of
+yours, so it is set up by hand:
 
 1. Make a routine in Claude Code with an API trigger
    ([how](https://code.claude.com/docs/en/routines#add-an-api-trigger)), on this repository, with

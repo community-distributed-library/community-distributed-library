@@ -5,7 +5,8 @@ import { DATASET } from "./tools.ts";
 /**
  * The Monday email (docs/observability.md, layer 3): for each library,
  * what is failing now, the week's alerts, and the week's numbers, to every
- * admin of every library. A quiet week says so in one line. Counts only.
+ * admin of every library; and how many repairs have waited a day for the
+ * merge gate. A quiet week says so in one line. Counts only.
  */
 export async function digest(env: Env, at = Date.now()): Promise<string> {
 	const week = Math.floor(at / 1000) - 7 * 86_400;
@@ -53,6 +54,22 @@ export async function digest(env: Env, at = Date.now()): Promise<string> {
 				"Shared Workers and certificates",
 				...shared.map((alert) => `- alert: ${alert.name} (${alert.n} times)`),
 			].join("\n"),
+		);
+	}
+	// A repair the gate has not decided for a day: a check that never came,
+	// a verdict that does not count, or GitHub not answering. A count only.
+	const stale = await env.DB.prepare(
+		"SELECT COUNT(*) AS n FROM repairs WHERE state = 'proposed' AND changed_at < ?",
+	)
+		.bind(Math.floor(at / 1000) - 86_400)
+		.first<{ n: number }>();
+	const waiting = Number(stale?.n ?? 0);
+	if (waiting) {
+		quiet = false;
+		sections.push(
+			waiting === 1
+				? "1 repair was proposed more than a day ago and is still waiting for the merge gate: see docs/runbooks/repair.md."
+				: `${waiting} repairs were proposed more than a day ago and are still waiting for the merge gate: see docs/runbooks/repair.md.`,
 		);
 	}
 	if (probes)

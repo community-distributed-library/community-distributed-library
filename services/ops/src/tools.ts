@@ -1,4 +1,9 @@
 import { CHECK_RUNBOOKS } from "@cdl/contracts";
+import { starve } from "./evidence.ts";
+import { configured, part, ticket } from "./github.ts";
+import { again, end } from "./repair.ts";
+import { ENDINGS, turn, type Ending } from "./repairs.ts";
+import { isScanner } from "./relay.ts";
 import { core, libraries, type Env, type Library } from "./env.ts";
 
 /**
@@ -8,15 +13,29 @@ import { core, libraries, type Env, type Library } from "./env.ts";
  * once the operator has said yes.
  */
 
+/**
+ * Who is asking: the operator, by the OPS_TOKEN key, or the fixer, by the
+ * FIXER_TOKEN key, which opens the tools that read and nothing else.
+ */
+export type Caller = "operator" | "fixer";
+
 export interface Tool {
 	name: string;
+	/** Present: the fixer's key opens it too. Absent: the operator's key only. */
+	fixer?: true;
 	description: string;
+	/** What the fixer's `tools/list` says instead, where the operator's words name what it cannot use. */
+	fixerDescription?: string;
 	inputSchema: {
 		type: "object";
 		properties: Record<string, unknown>;
 		required?: string[];
 	};
-	run(env: Env, args: Record<string, unknown>): Promise<unknown>;
+	run(
+		env: Env,
+		args: Record<string, unknown>,
+		caller: Caller,
+	): Promise<unknown>;
 }
 
 /**
@@ -116,7 +135,7 @@ export function fixPrompt(fields: {
 		"3. If the fault was a silent wrong outcome, add or tighten a check in services/core/src/checks.ts",
 		"   so it is caught next time.",
 		"4. Run npm run typecheck, npm t and npm run format.",
-		"5. Open a draft PR that names the evidence. Do not deploy.",
+		"5. Open a draft PR that names the alert's id, and nothing else of the evidence: the repository is public. Do not deploy.",
 		"If the evidence does not point to a cause, stop and say so. Do not guess a fix.",
 	].join("\n");
 }
@@ -124,10 +143,11 @@ export function fixPrompt(fields: {
 export const TOOLS: Tool[] = [
 	{
 		name: "fleet_status",
+		fixer: true,
 		description:
 			"Every library at a glance: whether it works, failing parts, late jobs, failing checks, overdue queues and this week's alerts. Start here for 'is anything wrong?'.",
 		inputSchema: { type: "object", properties: {} },
-		async run(env) {
+		async run(env, _args, caller) {
 			const week = Math.floor(Date.now() / 1000) - 7 * 86_400;
 			const { results: alerts } = await env.DB.prepare(
 				"SELECT library, COUNT(*) AS n FROM alerts WHERE received_at > ? GROUP BY library",
@@ -140,7 +160,8 @@ export const TOOLS: Tool[] = [
 					if (!("checks" in now)) return now;
 					return {
 						library: lib.slug,
-						host: lib.host,
+						// The fixer reads in public-safe terms: no library's address.
+						...(caller === "fixer" ? {} : { host: lib.host }),
 						ok: now.ok,
 						failingParts: Object.entries(now.parts)
 							.filter(([, part]) => part !== "ok")
@@ -167,6 +188,7 @@ export const TOOLS: Tool[] = [
 	},
 	{
 		name: "library_health",
+		fixer: true,
 		description:
 			"One library in depth: its parts, every check and job, its delivery queues, and its last day of requests (counts by outcome, slowest routes).",
 		inputSchema: {
@@ -229,14 +251,17 @@ export const TOOLS: Tool[] = [
 	},
 	{
 		name: "explain_alert",
+		fixer: true,
 		description:
 			"One alert: what Cloudflare said, the library's failing checks and late jobs now, the runbook to read, and a fix prompt for Claude Code filled with the evidence.",
+		fixerDescription:
+			"One alert: what failed and where, with a stranger's words cut; the library's failing checks and late jobs now; the runbook to read. The id is in the text you were started with.",
 		inputSchema: {
 			type: "object",
-			properties: { id: { type: "string", description: "From list_alerts" } },
+			properties: { id: { type: "string", description: "The alert's id" } },
 			required: ["id"],
 		},
-		async run(env, args) {
+		async run(env, args, caller) {
 			const alert = await env.DB.prepare("SELECT * FROM alerts WHERE id = ?")
 				.bind(String(args.id))
 				.first<{
@@ -255,6 +280,36 @@ export const TOOLS: Tool[] = [
 							.filter((check) => check.failing_since !== null)
 							.map((check) => `${check.name} = ${check.value}`)
 					: [];
+			if (caller === "fixer") {
+				// A stranger can shape an alert's words: the fixer reads them starved,
+				// and the runbook it is sent to is chosen from those and the checks.
+				// A Worker is named only when it is known: exactly a library's slug
+				// in today's manifest and a part (hidden as an alias later), or a
+				// shared `cdl-<part>`.
+				const all = libraries(env);
+				const text = starve(alert.text, (worker) => {
+					const kind = part(`(${worker})`);
+					return kind &&
+						(worker === `cdl-${kind}` ||
+							all.some((one) => worker === `${one.slug}-${kind}`))
+						? worker
+						: kind
+							? `library-gone-${kind}`
+							: "library-gone";
+				});
+				const runbook = runbookFor(`${text} ${failing.join(" ")}`);
+				return {
+					alert: {
+						id: alert.id,
+						received_at: alert.received_at,
+						library: alert.library,
+						name: text.split("\n")[0],
+						text,
+					},
+					now,
+					runbook,
+				};
+			}
 			const runbook = runbookFor(`${alert.text} ${failing.join(" ")}`);
 			const evidence = [
 				alert.text.slice(0, 500),
@@ -279,6 +334,7 @@ export const TOOLS: Tool[] = [
 	},
 	{
 		name: "job_runs",
+		fixer: true,
 		description:
 			"A library's scheduled job runs: 'did every backup run this week?'. Daily jobs' runs and every failure are kept 30 days.",
 		inputSchema: {
@@ -344,6 +400,7 @@ export const TOOLS: Tool[] = [
 	},
 	{
 		name: "library_trends",
+		fixer: true,
 		description:
 			"The light business view, week by week, from the exact daily snapshot: members, active members, items, loans, requests and how many were agreed, owners' answer time, invites, asks.",
 		inputSchema: {
@@ -374,6 +431,7 @@ export const TOOLS: Tool[] = [
 	},
 	{
 		name: "compare_libraries",
+		fixer: true,
 		description:
 			"Which library is growing or slowing: one snapshot metric for every library, this week against the first week of the span.",
 		inputSchema: {
@@ -409,6 +467,7 @@ export const TOOLS: Tool[] = [
 	},
 	{
 		name: "recent_deploys",
+		fixer: true,
 		description:
 			"When each library's core was last deployed, so 'it broke after Tuesday's release' can be checked against when failures began.",
 		inputSchema: { type: "object", properties: {} },
@@ -428,6 +487,7 @@ export const TOOLS: Tool[] = [
 	},
 	{
 		name: "sampling_status",
+		fixer: true,
 		description:
 			"How much is kept: each library's configured rates per Worker, and its points per day in cdl_events by kind, with the share kept in full (weight 1).",
 		inputSchema: { type: "object", properties: {} },
@@ -491,6 +551,120 @@ export const TOOLS: Tool[] = [
 					ask: "Ask the operator, then call again with confirm: true.",
 				};
 			return (await core(env, lib).opsTakeBackup()) ?? { failed: true };
+		},
+	},
+	{
+		name: "repair_outcome",
+		fixer: true,
+		description:
+			"Say how a repair session ended: a pull request (with its number), nothing in the code to fix, or a person needed. Call it once, last. The repair id is the one in your instructions.",
+		inputSchema: {
+			type: "object",
+			properties: {
+				repair: { type: "string", description: "The repair id you were given" },
+				outcome: {
+					type: "string",
+					enum: ENDINGS,
+					description: "pull_request, nothing_to_fix or person_needed",
+				},
+				pull: {
+					type: "integer",
+					description: "The pull request's number, for pull_request",
+				},
+			},
+			required: ["repair", "outcome"],
+		},
+		async run(env, args) {
+			if (
+				typeof args.repair !== "string" ||
+				!ENDINGS.includes(args.outcome as Ending)
+			)
+				throw new Error("Say the repair, and how it ended.");
+			return end(
+				env,
+				{
+					id: args.repair,
+					ending: args.outcome as Ending,
+					...(typeof args.pull === "number" ? { pull: args.pull } : {}),
+				},
+				Math.floor(Date.now() / 1000),
+			);
+		},
+	},
+	{
+		name: "set_repairs",
+		description:
+			"Turn the repair loop on or off: while on, a failure that becomes a GitHub issue starts a private session that looks for its cause and proposes a fix. It runs with nobody watching. Ask the operator first; call with confirm: true once they agree.",
+		inputSchema: {
+			type: "object",
+			properties: {
+				on: { type: "boolean", description: "true to turn repairs on" },
+				confirm,
+			},
+			required: ["on"],
+		},
+		async run(env, args) {
+			if (typeof args.on !== "boolean")
+				throw new Error("Say on: true or false.");
+			if (args.confirm !== true)
+				return {
+					wouldRun: `turn repairs ${args.on ? "on" : "off"}`,
+					ask: "Ask the operator, then call again with confirm: true.",
+				};
+			await turn(env, args.on);
+			return { repairs: args.on ? "on" : "off" };
+		},
+	},
+	{
+		name: "repair_alert",
+		description:
+			"Start a repair for one alert by hand, whatever the switch says: it makes or finds the alert's GitHub issue, replaces any earlier repair of that failure, and starts a session. Only an Issue alert that is not a scanner's. Ask the operator first; call with confirm: true once they agree.",
+		inputSchema: {
+			type: "object",
+			properties: {
+				id: { type: "string", description: "The alert's id (list_alerts)" },
+				confirm,
+			},
+			required: ["id"],
+		},
+		async run(env, args) {
+			const alert = await env.DB.prepare(
+				"SELECT id, name, text, alert_type FROM alerts WHERE id = ?",
+			)
+				.bind(String(args.id))
+				.first<{
+					id: string;
+					name: string;
+					text: string;
+					alert_type: string | null;
+				}>();
+			if (
+				!alert ||
+				alert.alert_type !== "workers_observability_real_time_issue" ||
+				isScanner(alert.name)
+			)
+				throw new Error("That is not an alert a repair can start from.");
+			if (part(alert.name) === "ops")
+				throw new Error(
+					"A failure of the ops Worker is not repaired by itself.",
+				);
+			if (!configured(env)) throw new Error("No GitHub App is set up.");
+			if (!env.ROUTINE_ID || !env.ROUTINE_TOKEN)
+				throw new Error("No routine is set up.");
+			if (args.confirm !== true)
+				return {
+					wouldRun: `a repair of alert ${alert.id}, on its GitHub issue`,
+					ask: "Ask the operator, then call again with confirm: true.",
+				};
+			const now = Math.floor(Date.now() / 1000);
+			const made = await ticket(env, alert, now, false);
+			if (!made) throw new Error("No GitHub App is set up.");
+			const outcome = await again(
+				env,
+				{ issue: made.issue, key: made.key, alert: alert.id },
+				now,
+			);
+			return { issue: made.issue, outcome };
 		},
 	},
 ];

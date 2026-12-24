@@ -437,12 +437,59 @@ one-tap "they didn't come" files a report for missed handoffs.
   22:59 UTC on 2026-12-15. Afterwards each library's health answered and its about page carried
   the new lines and not the old title.
 
+### 2026-12-24: a failure can start a private repair session (ops)
+
+`services/ops/src/repair.ts`, `repairs.ts`, `routine.ts`, `evidence.ts`. When the ops Worker opens a
+new `alert` issue and repairs are on, it starts a Claude Code routine, "the fixer", with one line:
+the alert's id, the issue's number and the repair's id. The session reads a starved copy of the
+alert through the ops MCP, and ends in a pull request, or a comment that there is nothing to fix or
+that a person is needed. The ops Worker writes a fixed line on the issue at each step. This stage
+ends at a pull request a person merges: nothing merges or releases by itself.
+[runbooks/repair.md](runbooks/repair.md) says how to set it up and stop it.
+
+- **Expectation:** no new count yet. A repair that cannot start is `repair.not_fired`, an error the
+  ops Worker logs, so a Workers Issue and an email. The count of repairs that stalled comes with
+  stage 4 of the design.
+- **Worst thing it could newly do wrong:** write something private in public: held by the test
+  that every line the Worker writes is a constant, and by the fixer's key, which reads an alert with
+  its quoted words cut. Start sessions without end: held by one row for each failure (one failure is
+  repaired once), by the Worker's own cap of 5 repairs in 24 hours (a stranger who varies a
+  failure's words makes a new failure each time; the 6th says so on its issue, emails the
+  operator, and starts nothing), and the routine's limit of 30 an hour.
+- **Switch:** `set_repairs` on the ops MCP; with it off, failures become issues and nothing more.
+- **Release:** not yet. **First run:** not yet.
+
+### 2026-12-24: a repair's pull request may be merged by rules, to staging only (ops)
+
+`services/ops/src/gate.ts` (`judge`), `hook.ts`, `repair.ts` (`consider`). GitHub tells the ops
+Worker (`POST /github`, signed) when a repair's pull request or its checks change, and an hourly
+pass catches what a lost message missed. When every rule holds (a small change to ordinary source,
+with a test that checks something, no access code, no reach outwards, `check` and the second
+reading's `review/verdict` green), the ops Worker merges it. A merge reaches the staging library
+through the Deploy workflow; production waits for the owner. [runbooks/repair.md](runbooks/repair.md)
+lists the rules and what each asks of a person.
+
+- **Expectation:** no repair is merged that a rule refuses: held by the tests of `judge`. A failure
+  of the hook or the hourly pass is `repair.hook_failed` or `repair.pass_failed`, an error of the ops
+  Worker, so a Workers Issue and an email; a pass in which every repair failed is recorded as a
+  failed run of the `repairs` job. A repair the gate has not decided for a day is counted in the
+  Monday digest.
+- **Worst thing it could newly do wrong:** merge a change that is wrong in a way a match over a diff
+  cannot see (a changed constant, an early return). Held only by the other layers: CI, the second
+  reading, and staging. The gate is crude on purpose and errs towards waiting. Merge by a session
+  that goes round the gate: until the owner settles the four points in the runbook ("Before this
+  is turned on, the owner decides"), the gate is advisory.
+- **Switch:** `set_repairs` off (nothing is read or written), the label `hold` on one issue, or roll
+  the Worker back.
+- **Release:** not yet. **First run:** by hand, recorded here when it happens.
+
 ## Open decisions
 
 1. **On call.** Nobody is on call: alerts are email to the library's admins and the operator, read
    when they look. With narrow bounds, harm stands until then. Decide what an agent may do alone
    when a critical check keeps rising and nobody answers (proposed: roll back the Worker whose
-   release the evidence names, and re-run a job).
+   release the evidence names, and re-run a job). The design of the repair loop
+   (kept outside git) widens this, and the decision closes at stage 3, by the owner's hand.
 2. **can_wait** per expectation, as proposed in the table.
 3. **Acknowledging an alert.** Issues emails on the first occurrence only, so a failing check does
    not repeat by email while its Issue stays open. Resolving the Issue re-arms it. There is no way to

@@ -1,0 +1,388 @@
+import { log } from "@cdl/contracts";
+import type { Env } from "./env.ts";
+import { comment, facts, merge, pull } from "./github.ts";
+import { judge, type Rule } from "./gate.ts";
+import { mailEach } from "./relay.ts";
+import { fire } from "./routine.ts";
+import {
+	ENDINGS,
+	beginWithin,
+	restart,
+	byId,
+	byKey,
+	claim,
+	claimed,
+	isOn,
+	release,
+	move,
+	type Ending,
+	type Repair,
+	type RepairState,
+} from "./repairs.ts";
+
+/**
+ * The only words the ops Worker writes to the issue about a repair. The
+ * repository is public: nothing of an alert, a library or the fixer's goes
+ * in, only a number where a line has one.
+ */
+export const LINES = {
+	fired:
+		"A repair has started: a session is reading the evidence. It ends in a pull request, or says here why not.",
+	not_fired: "A repair could not be started. A person is needed.",
+	before:
+		"A repair was tried for this failure before, and it has come again. Nothing is tried a second time: a person is needed.",
+	proposed: (pull: number) =>
+		`A repair is proposed in #${pull}. It is read by a second session, and waits for the owner to merge it.`,
+	nothing_to_fix:
+		"The session found nothing in the code to fix. Its reasons are in its own comment. A person closes this, or asks again.",
+	person_needed:
+		"The session could not explain this failure. A person is needed.",
+	too_many:
+		"Repairs have started 5 times in a day, so none starts for this failure. A person is needed.",
+	merged: (pull: number) =>
+		`Pull request #${pull} was merged by the repair rules. It goes to the staging library; production waits for the owner.`,
+	merged_elsewhere: (pull: number) =>
+		`Pull request #${pull} was merged by the repair rules, but not into main. A person is needed.`,
+	merged_by_hand: (pull: number) =>
+		`Pull request #${pull} was merged by a person.`,
+	closed: (pull: number) =>
+		`Pull request #${pull} was closed without being merged. A person is needed.`,
+	waiting: (pull: number, rule: Rule) =>
+		`This repair's pull request #${pull} waits for a person: rule \`${rule}\`.`,
+} as const;
+
+/** A second alert this soon after the first is a race between the two, not a recurrence. */
+const RACE = 300;
+
+/**
+ * Most repairs that start in one day. A stranger can vary a failure's words
+ * and so make a new failure each time: this is the Worker's own cap on
+ * sessions, whatever the routine's.
+ */
+export const DAILY_FIRES = 5;
+const DAY = 86_400;
+
+type Outcome = "fired" | "not_fired" | "before" | "too_many" | "nothing";
+
+/** Says a line on the issue; one that cannot be written changes nothing else. */
+async function say(
+	env: Env,
+	issue: number,
+	line: string,
+	now: number,
+): Promise<void> {
+	await comment(env, issue, line, now).catch((error: unknown) =>
+		log.error("repair.not_said", { issue }, error),
+	);
+}
+
+/**
+ * After a ticket: starts the repair, or says why none starts. Returns what it
+ * did. With no routine, or the switch off, it does nothing at all.
+ */
+export async function start(
+	env: Env,
+	given: { issue: number; key: string; fresh: boolean; alert: string },
+	now: number,
+): Promise<Outcome> {
+	if (!env.ROUTINE_ID || !env.ROUTINE_TOKEN || !(await isOn(env)))
+		return "nothing";
+	// An issue that was already open is a repeat: its repair has begun, or the
+	// loop was off when it opened.
+	if (!given.fresh) return "nothing";
+	// The daily cap and the insert are one statement: a failure that has a row
+	// is not new (`held`), and is told apart from a day that is full.
+	const made = await beginWithin(env, given, now, {
+		span: DAY,
+		most: DAILY_FIRES,
+	});
+	if (made === "full") {
+		await say(env, given.issue, LINES.too_many, now);
+		if (env.ALERTS_EMAIL)
+			await mailEach(
+				env,
+				[env.ALERTS_EMAIL],
+				{
+					subject: "Repairs are paused for a day: a person is needed",
+					text: `Repairs have started ${DAILY_FIRES} times in a day, so none starts for issue #${given.issue}. A person is needed.`,
+				},
+				"repair.not_mailed",
+			);
+		return "too_many";
+	}
+	if (made === "held") {
+		const held = await byKey(env, given.key);
+		// Two alerts of one failure, a moment apart: the first one's repair is
+		// the repair; the second says nothing.
+		if (held && now - held.fired_at < RACE) return "nothing";
+		await say(env, given.issue, LINES.before, now);
+		if (env.ALERTS_EMAIL)
+			await mailEach(
+				env,
+				[env.ALERTS_EMAIL],
+				{
+					subject: "A failure that a repair was tried for has come again",
+					text: `A failure that a repair was tried for before has come again: issue #${given.issue}. Nothing is tried a second time, and a person is needed.`,
+				},
+				"repair.not_mailed",
+			);
+		return "before";
+	}
+	const repair = made;
+	return launch(env, repair, given, now);
+}
+
+/** Fires the routine for a row that has begun, and says how it went. */
+async function launch(
+	env: Env,
+	repair: Repair,
+	given: { issue: number; alert: string },
+	now: number,
+): Promise<"fired" | "not_fired"> {
+	let session: string | null = null;
+	try {
+		session = await fire(
+			env,
+			`Alert ${given.alert}. Issue #${given.issue}. Repair ${repair.id}.`,
+		);
+	} catch (error) {
+		log.error("repair.not_fired", { issue: given.issue }, error);
+	}
+	if (session) {
+		// A session is running now: what cannot be written down is its own error.
+		await move(env, repair.id, ["fired"], "fired", { session }, now).catch(
+			(error: unknown) =>
+				log.error("repair.not_recorded", { issue: given.issue }, error),
+		);
+		await say(env, given.issue, LINES.fired, now);
+		return "fired";
+	}
+	await move(
+		env,
+		repair.id,
+		["fired"],
+		"stopped",
+		{ reason: "not_fired" },
+		now,
+	);
+	await say(env, given.issue, LINES.not_fired, now);
+	if (env.ALERTS_EMAIL)
+		await mailEach(
+			env,
+			[env.ALERTS_EMAIL],
+			{
+				subject: "A repair could not be started: a person is needed",
+				text: `A repair could not be started for issue #${given.issue}. A person is needed.`,
+			},
+			"repair.not_mailed",
+		);
+	return "not_fired";
+}
+
+/**
+ * The owner fires again by hand, whatever the switch says: the failure's
+ * row is replaced, and a new session starts.
+ */
+export async function again(
+	env: Env,
+	given: { issue: number; key: string; alert: string },
+	now: number,
+): Promise<"fired" | "not_fired"> {
+	return launch(env, await restart(env, given, now), given, now);
+}
+
+const REFUSED = "That repair is not waiting for an ending.";
+const NOT_OURS = "That pull request is not this repair's.";
+
+/** The fixer's ending. Throws, and moves nothing, when it does not hold. */
+export async function end(
+	env: Env,
+	given: { id: string; ending: Ending; pull?: number },
+	now: number,
+): Promise<{ state: RepairState }> {
+	if (!ENDINGS.includes(given.ending)) throw new Error("Unknown ending.");
+	// A repair in flight stops where it is when the switch goes off.
+	if (!(await isOn(env))) throw new Error("Repairs are off.");
+	// An id it does not know and one that has ended are refused alike.
+	const row = await byId(env, given.id);
+	if (!row || row.state !== "fired") throw new Error(REFUSED);
+	if (given.ending === "pull_request") {
+		const number = given.pull;
+		if (!Number.isInteger(number) || number === undefined || number < 1)
+			throw new Error(NOT_OURS);
+		const found = await pull(env, number, now);
+		if (
+			!found.open ||
+			!found.ours ||
+			!found.branch.startsWith("claude/") ||
+			!(found.openedAt >= row.fired_at) ||
+			!found.body.includes(`Repair ${row.id}`)
+		)
+			throw new Error(NOT_OURS);
+		// One pull request is one repair's: the table holds it to that, so two
+		// repairs naming one at once cannot both be proposed.
+		const moved = await move(
+			env,
+			row.id,
+			["fired"],
+			"proposed",
+			{ pull: number },
+			now,
+		).catch((error: unknown) => {
+			if (/UNIQUE constraint/i.test(String((error as Error)?.message)))
+				throw new Error(NOT_OURS);
+			throw error;
+		});
+		if (!moved) throw new Error(REFUSED);
+		await say(env, row.issue, LINES.proposed(number), now);
+		return { state: "proposed" };
+	}
+	if (
+		!(await move(
+			env,
+			row.id,
+			["fired"],
+			"stopped",
+			{ reason: given.ending },
+			now,
+		))
+	)
+		throw new Error(REFUSED);
+	await say(env, row.issue, LINES[given.ending], now);
+	if (given.ending === "person_needed" && env.ALERTS_EMAIL)
+		await mailEach(
+			env,
+			[env.ALERTS_EMAIL],
+			{
+				subject: "A repair stopped: a person is needed",
+				text: `The session repairing issue #${row.issue} could not explain the failure. A person is needed.`,
+			},
+			"repair.not_mailed",
+		);
+	return { state: "stopped" };
+}
+
+/**
+ * Reads the facts for a repair in `proposed` and merges, waits or leaves it.
+ * Nothing is written to GitHub unless this call moved the row, so two
+ * deliveries at once say each thing once.
+ */
+export async function consider(
+	env: Env,
+	repair: Repair,
+	now: number,
+): Promise<"merged" | "waiting" | "not_yet" | "stopped" | "left"> {
+	const number = repair.pull;
+	if (repair.state !== "proposed" || number === null) return "left";
+	// A repair stops where it is while the switch is off: nothing is asked
+	// of GitHub, and nothing is written.
+	if (!(await isOn(env))) return "left";
+	const found = await facts(env, number, repair.issue, now);
+	if (found.merged) {
+		// The row as it is now: a merge the rules began carries its mark.
+		const row = await byId(env, repair.id);
+		if (!row || row.state !== "proposed") return "left";
+		const moved = await move(
+			env,
+			repair.id,
+			["proposed"],
+			"merged",
+			{ merged_sha: found.mergeSha ?? undefined },
+			now,
+		);
+		if (!moved) return "left";
+		if (claimed(row)) await merged(env, row, number, found.base, now);
+		else await say(env, repair.issue, LINES.merged_by_hand(number), now);
+		return "merged";
+	}
+	if (!found.open) {
+		const moved = await move(
+			env,
+			repair.id,
+			["proposed"],
+			"stopped",
+			{ reason: "closed" },
+			now,
+		);
+		if (!moved) return "left";
+		await say(env, repair.issue, LINES.closed(number), now);
+		return "stopped";
+	}
+	const verdict = judge(found, true);
+	if (verdict.decision === "not_yet") return "not_yet";
+	if (verdict.decision === "wait") {
+		const moved = await move(
+			env,
+			repair.id,
+			["proposed"],
+			"waiting",
+			{ reason: verdict.rule },
+			now,
+		);
+		if (!moved) return "left";
+		log.info("repair.waiting", {
+			repair: repair.id,
+			pull: number,
+			rule: verdict.rule,
+		});
+		await say(env, repair.issue, LINES.waiting(number, verdict.rule), now);
+		return "waiting";
+	}
+	// Marked before GitHub is asked, so a merge that is not written down
+	// is still known for the rules' own.
+	const mark = await claim(env, repair.id);
+	if (!mark) return "left";
+	const done = await merge(env, number, found.head, now);
+	if (!done.merged) {
+		// The call that marked the row takes the mark off; one that joined
+		// leaves it to the call still merging.
+		if (mark === "set") await release(env, repair.id);
+		return "not_yet";
+	}
+	const moved = await move(
+		env,
+		repair.id,
+		["proposed"],
+		"merged",
+		{ merged_sha: done.sha || undefined },
+		now,
+	);
+	if (!moved) return "left";
+	await merged(env, repair, number, found.base, now);
+	return "merged";
+}
+
+/**
+ * What a merge by the rules says and does, once its row has moved. Only a
+ * merge into main goes to the staging library; the gate merges into nothing
+ * else, so any other is said to need a person. The base's name is never
+ * written: a stranger can name a branch.
+ */
+async function merged(
+	env: Env,
+	repair: Repair,
+	number: number,
+	base: string,
+	now: number,
+): Promise<void> {
+	const main = base === "main";
+	log.info("repair.merged", { repair: repair.id, pull: number, main });
+	await say(
+		env,
+		repair.issue,
+		main ? LINES.merged(number) : LINES.merged_elsewhere(number),
+		now,
+	);
+	if (env.ALERTS_EMAIL)
+		await mailEach(
+			env,
+			[env.ALERTS_EMAIL],
+			{
+				subject: "A repair was merged by the rules",
+				text: main
+					? `Pull request #${number} for issue #${repair.issue} was merged by the repair rules. It goes to the staging library; production waits for you.`
+					: `Pull request #${number} for issue #${repair.issue} was merged by the repair rules, but not into main. A person is needed.`,
+			},
+			"repair.not_mailed",
+		);
+}
