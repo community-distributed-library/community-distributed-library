@@ -46,7 +46,11 @@ export function header(
 	return found ? { message: found[1] ?? "", worker: found[2] ?? "" } : null;
 }
 
-export function starve(text: string): string {
+export function starve(
+	text: string,
+	/** What the fixer is shown for the failing Worker: the name, or a stand-in. */
+	shown: (worker: string) => string = (worker) => worker,
+): string {
 	if (text.length >= STORED_TEXT_LIMIT) return "";
 	const found = HEADER.exec(text);
 	if (!found) return "";
@@ -73,7 +77,7 @@ export function starve(text: string): string {
 	const head = [
 		message,
 		place ? `· at ${place}` : "",
-		worker ? `(${worker})` : "",
+		worker ? `(${shown(worker)})` : "",
 	]
 		.filter(Boolean)
 		.join(" ");

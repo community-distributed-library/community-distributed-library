@@ -1251,12 +1251,12 @@ describe("the fixer never holds a library's name", () => {
 	const SLUGS = ["our-street", "our-street-north"];
 	const HOSTS = ["our-street.example.org", "our-street-north.example.org"];
 
-	function two(found = true) {
+	function two(found = true, row: typeof stored = stored) {
 		const { env: e } = env();
 		const statement = () => {
 			const self = {
 				bind: () => self,
-				first: async () => (found ? stored : null),
+				first: async () => (found ? row : null),
 				all: async () => ({ results: [] }),
 				run: async () => ({}),
 			};
@@ -1326,6 +1326,32 @@ describe("the fixer never holds a library's name", () => {
 		const text = out.result.content[0]!.text;
 		expect(JSON.parse(text).alert.library).toBe("library-1");
 		expect(text).toContain("library-1-core");
+	});
+
+	it("names a Worker of a departed library library-gone-<part>, and keeps the known ones", async () => {
+		const worker = async (name: string, caller: "fixer" | "operator") => {
+			const row = {
+				...stored,
+				library: null as unknown as string,
+				name: `Real-Time Issue 'boom' detected in ${name}.`,
+				text: `Real-Time Issue 'boom · at src/app.ts' detected in ${name}.\n\n- Issue ID: 0a1b-2c`,
+			};
+			return (await ask(two(true, row), caller, "explain_alert", { id: "a1" }))
+				.result.content[0]!.text;
+		};
+		const gone = await worker("old-lane-core", "fixer");
+		expect(gone).not.toContain("old-lane");
+		expect(gone).toContain("boom · at src/app.ts (library-gone-core)");
+		expect(await worker("old-lane-nothing", "fixer")).toContain(
+			"(library-gone)",
+		);
+		expect(await worker("cdl-ops", "fixer")).toContain("(cdl-ops)");
+		expect(await worker("our-street-core", "fixer")).toContain(
+			"(library-1-core)",
+		);
+		expect(await worker("old-lane-core", "operator")).toContain(
+			"old-lane-core",
+		);
 	});
 
 	it("takes an alias as the library", async () => {
