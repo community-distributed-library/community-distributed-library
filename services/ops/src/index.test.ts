@@ -1,6 +1,7 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { database } from "../test/d1";
 import { byKey, isOn, byId } from "./repairs.ts";
+import { LINES } from "./repair.ts";
 import { digest, sendDigest } from "./digest.ts";
 import type { Env, LibraryStatus } from "./env.ts";
 import worker, { answer, callerOf } from "./index.ts";
@@ -780,7 +781,7 @@ describe("the repair tools", () => {
 		)) as ArrayBuffer;
 		privateKey = `-----BEGIN PRIVATE KEY-----\n${btoa(String.fromCharCode(...new Uint8Array(der)))}\n-----END PRIVATE KEY-----\n`;
 	});
-	afterEach(() => vi.unstubAllGlobals());
+	afterEach(() => (vi.unstubAllGlobals(), vi.restoreAllMocks()));
 
 	const ISSUE = "workers_observability_real_time_issue";
 	async function setup(extra: Partial<Env> = {}) {
@@ -798,6 +799,8 @@ describe("the repair tools", () => {
 			...extra,
 		} as Env;
 		const fires: string[] = [];
+		const comments: string[] = [];
+		const issueState = "closed";
 		let issues = 0;
 		vi.stubGlobal(
 			"fetch",
@@ -806,7 +809,12 @@ describe("the repair tools", () => {
 					return Response.json({ token: "a pass" });
 				if (url.endsWith("/issues"))
 					return Response.json({ number: 40 + ++issues }, { status: 201 });
-				if (url.includes("/issues/")) return Response.json({}, { status: 201 });
+				if (url.includes("/issues/")) {
+					if (init.method === "GET")
+						return Response.json({ state: issueState });
+					comments.push(JSON.parse(String(init.body)).body);
+					return Response.json({}, { status: 201 });
+				}
 				fires.push(JSON.parse(String(init.body)).text);
 				return Response.json({ claude_code_session_id: "session_1" });
 			}),
@@ -821,11 +829,75 @@ describe("the repair tools", () => {
 			)
 				.bind(id, name, type)
 				.run();
-		return { e, fires, alert };
+		return { e, fires, comments, alert };
 	}
 	const text = (reply: unknown) =>
 		(reply as { result: { content: { text: string }[] } }).result.content[0]!
 			.text;
+
+	/** Posts an Issue to the inbox as Cloudflare does, and waits for all of it. */
+	const post = (
+		e: Env,
+		what = "Many errors",
+		where = "our-street-core",
+		kind = ISSUE,
+	) =>
+		worker.fetch(
+			new Request("https://ops.test/alerts", {
+				method: "POST",
+				headers: { "cf-webhook-auth": "the webhook's key" },
+				body: JSON.stringify({
+					name: "CDL: our-street: errors",
+					alert_type: kind,
+					text: `Real-Time Issue '${what}' detected in ${where}. - Issue ID: 1`,
+				}),
+			}),
+			e,
+		);
+	const quiet = () => {
+		vi.spyOn(console, "log").mockImplementation(() => {});
+		return vi.spyOn(console, "error").mockImplementation(() => {});
+	};
+
+	it("starts a repair for an Issue the inbox is sent, with everything set up", async () => {
+		quiet();
+		const { e, fires, comments } = await setup();
+		await call(e, "set_repairs", { on: true, confirm: true });
+		expect((await post(e)).status).toBe(204);
+		expect(fires).toHaveLength(1);
+		expect(
+			(await e.DB.prepare("SELECT state FROM repairs").first<{ state: string }>())
+				?.state,
+		).toBe("fired");
+		expect(comments).toContain(LINES.fired);
+	});
+	it("starts nothing for an Issue while the switch is off, and logs no error", async () => {
+		const errors = quiet();
+		const { e, fires, comments } = await setup();
+		expect((await post(e)).status).toBe(204);
+		expect(fires).toHaveLength(0);
+		expect(await e.DB.prepare("SELECT 1 FROM repairs").first()).toBeNull();
+		expect(comments).toHaveLength(0);
+		expect(errors).not.toHaveBeenCalled();
+	});
+	it("starts nothing for an Issue where no routine is set up, and logs no error", async () => {
+		const errors = quiet();
+		const { e, fires } = await setup({ ROUTINE_ID: "" });
+		await call(e, "set_repairs", { on: true, confirm: true });
+		expect((await post(e)).status).toBe(204);
+		expect(fires).toHaveLength(0);
+		expect(await e.DB.prepare("SELECT 1 FROM repairs").first()).toBeNull();
+		expect(errors).not.toHaveBeenCalled();
+	});
+	it("starts nothing for a scanner's Issue", async () => {
+		quiet();
+		const { e, fires, comments } = await setup();
+		await call(e, "set_repairs", { on: true, confirm: true });
+		await post(e, "Potential vulnerability scan", "our-street-web");
+		expect(fires).toHaveLength(0);
+		expect(comments).toHaveLength(0);
+		expect(await e.DB.prepare("SELECT 1 FROM repairs").first()).toBeNull();
+	});
 
 	it("turns the switch only once the operator has agreed", async () => {
 		const { e } = await setup();
