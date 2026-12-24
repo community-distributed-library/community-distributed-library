@@ -1336,19 +1336,23 @@ describe("the fixer never holds a library's name", () => {
 		expect(JSON.parse(out.result.content[0]!.text).library).toBe("library-2");
 	});
 
-	it("refuses a real slug as if there were no such library", async () => {
+	it("gives the same words for a real slug, a near miss and nonsense", async () => {
 		const e = two();
-		const real = await ask(e, "fixer", "library_health", {
-			slug: "our-street",
+		for (const slug of ["our-street", "our-street-x", "nope", "library-9"]) {
+			const out = await ask(e, "fixer", "library_health", { slug });
+			expect(out.result.isError, slug).toBe(true);
+			expect(out.result.content[0]!.text, slug).toBe(
+				"No library by that name. Known: library-1, library-2",
+			);
+		}
+	});
+
+	it("never echoes what the fixer sent in another error", async () => {
+		const out = await ask(two(), "fixer", "compare_libraries", {
+			metric: "our-street-x!",
 		});
-		const guess = await ask(e, "fixer", "library_health", { slug: "elm-road" });
-		expect(real.result.isError).toBe(true);
-		expect(real.result.content[0]!.text).toBe(
-			'No library "our-street". Known: library-1, library-2',
-		);
-		expect(guess.result.content[0]!.text).toBe(
-			'No library "elm-road". Known: library-1, library-2',
-		);
+		expect(out.result.isError).toBe(true);
+		expect(out.result.content[0]!.text).not.toContain("our-street");
 	});
 
 	it("gives the operator real slugs, hosts and errors", async () => {
