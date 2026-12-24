@@ -2,7 +2,7 @@
 // key that is never the operator's.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { opsConfig, checkFixerKey } from "../libraries.mjs";
+import { opsConfig, checkFixerKey, routineToken } from "../libraries.mjs";
 
 const setup = (ops) => {
 	const config = {
@@ -37,4 +37,16 @@ test("the fixer's key may not be the operator's", () => {
 		/The fixer's key must differ from the operator's key\./,
 	);
 	assert.doesNotThrow(() => checkFixerKey("one", "other"));
+});
+
+test("the routine's token is what the file holds, without its line ending", () => {
+	assert.equal(routineToken("the-token\n"), "the-token");
+});
+
+test("an empty routine token file is refused, not set as a secret", () => {
+	for (const text of ["", "\n", "  \t\n"])
+		assert.throws(
+			() => routineToken(text),
+			/Put the routine's token in \.keys\/routine\.key\./,
+		);
 });

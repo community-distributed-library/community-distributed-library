@@ -349,6 +349,13 @@ export function checkFixerKey(operatorKey, fixerKey) {
 		throw new Error("The fixer's key must differ from the operator's key.");
 }
 
+/** The routine's token from .keys/routine.key: never an empty one. */
+export function routineToken(text) {
+	const token = text.trim();
+	if (!token) throw new Error("Put the routine's token in .keys/routine.key.");
+	return token;
+}
+
 /** A shared Worker's config; returns the file's path. */
 export function sharedConfigFor(data, name) {
 	const service = SHARED_SERVICES.find((entry) => entry.name === name);

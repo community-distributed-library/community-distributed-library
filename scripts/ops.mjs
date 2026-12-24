@@ -35,6 +35,7 @@ import {
 	manifestPath,
 	npx,
 	root,
+	routineToken,
 	sharedConfigFor,
 } from "./libraries.mjs";
 
@@ -82,6 +83,26 @@ function key(name) {
 }
 
 console.log("━━ The ops MCP");
+const routineKeyPath = `${root}.keys/routine.key`;
+if (values.routine && !dry && !existsSync(routineKeyPath))
+	fail("Put the routine's token in .keys/routine.key.");
+// Whatever is checked is checked before anything is made or written, so a
+// refused run changes nothing: the keys must differ, and a token file must hold one.
+const token = key("ops.key");
+const alerts = key("alerts.key");
+const fixer = key("fixer.key");
+try {
+	checkFixerKey(token, fixer);
+} catch (error) {
+	fail(error.message);
+}
+let routineSecret = null;
+if (existsSync(routineKeyPath))
+	try {
+		routineSecret = routineToken(readFileSync(routineKeyPath, "utf8"));
+	} catch (error) {
+		fail(error.message);
+	}
 const first = data.libraries[0].host.split(".");
 const zone = data.shared?.reports?.zone ?? first.slice(-2).join(".");
 const host = values.host ?? data.shared?.ops?.host ?? `ops.${zone}`;
@@ -131,9 +152,6 @@ if (github && !dry && !existsSync(appKeyPath))
 	fail("Put the GitHub App's private key in .keys/github-app.pem.");
 // The routine a failure starts: kept from the last run, or given now.
 const routine = values.routine ?? data.shared?.ops?.routine;
-const routineKeyPath = `${root}.keys/routine.key`;
-if (values.routine && !dry && !existsSync(routineKeyPath))
-	fail("Put the routine's token in .keys/routine.key.");
 data.shared = {
 	...data.shared,
 	ops: {
@@ -147,15 +165,6 @@ data.shared = {
 };
 if (!dry) writeFileSync(manifestPath(), `${JSON.stringify(data, null, 2)}\n`);
 console.log(`✓ ${host}, database cdl-ops, namespace cdl-ops-oauth`);
-
-const token = key("ops.key");
-const alerts = key("alerts.key");
-const fixer = key("fixer.key");
-try {
-	checkFixerKey(token, fixer);
-} catch (error) {
-	fail(error.message);
-}
 
 const deploy = dry
 	? { status: 0 }
@@ -171,9 +180,7 @@ for (const [name, value] of [
 	["ALERTS_SECRET", alerts],
 	["FIXER_TOKEN", fixer],
 	// Saved from Claude Code, not made here.
-	...(existsSync(routineKeyPath)
-		? [["ROUTINE_TOKEN", readFileSync(routineKeyPath, "utf8").trim()]]
-		: []),
+	...(routineSecret ? [["ROUTINE_TOKEN", routineSecret]] : []),
 	// In the one form a Worker can read, whichever GitHub gave.
 	...(github && !dry
 		? [
