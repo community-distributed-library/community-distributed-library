@@ -12,7 +12,7 @@
 // message. The lines after it are Cloudflare's.
 const HEADER =
 	/^Real-Time Issue '([\s\S]*)' detected in ([^\n]*?)\.(?:\r?\n|$|\s)/;
-const CUT = /[·:'"`([{<…\r\n]/;
+const CUT = /[·:;：'‘’"“”«»`([{<…\r\n]/;
 const FACTS = [
 	"Issue ID",
 	"Type",
