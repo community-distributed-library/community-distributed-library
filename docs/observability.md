@@ -440,7 +440,9 @@ a check, a loan, an alert), not as log rows.
 The fixer's key opens `fleet_status` (without each library's host), `library_health`,
 `explain_alert` (the alert's words cut down to what a stranger cannot steer), `job_runs`,
 `library_trends`, `compare_libraries`, `recent_deploys`, `sampling_status` and `repair_outcome`.
-`query_events` is the operator's alone.
+`query_events` is the operator's alone. The fixer is never given a library's name either: every
+answer to it names the libraries `library-1`, `library-2` and so on, in the manifest's order, and a
+real slug sent to a tool is refused (`services/ops/src/alias.ts`).
 
 `delivery_trace` takes a loan id, never an email address, so an assistant can follow one loan's
 notification path without the telemetry ever holding the person.

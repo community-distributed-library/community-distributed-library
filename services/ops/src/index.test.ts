@@ -351,7 +351,7 @@ describe("the ops MCP", () => {
 				).result.content[0]!.text,
 			)[0];
 		expect(await ask("fixer")).not.toHaveProperty("host");
-		expect(await ask("fixer")).toMatchObject({ library: "our-street" });
+		expect(await ask("fixer")).toMatchObject({ library: "library-1" });
 		expect(await ask("operator")).toMatchObject({
 			host: "our-street.example.org",
 		});
@@ -527,7 +527,7 @@ describe("the ops MCP", () => {
 			const json = JSON.stringify(out);
 			expect(json).not.toContain("ignore");
 			expect(json).not.toContain("fixPrompt");
-			expect(json).toContain("bad input · at src/app.ts (our-street-core)");
+			expect(json).toContain("bad input · at src/app.ts (library-1-core)");
 			expect(json).toContain("- Issue ID: 0a1b-2c");
 			expect(json).toContain("a1");
 			expect(json).toContain("runbook");
@@ -1237,5 +1237,134 @@ describe("the repair tools", () => {
 		const operator = await ask("operator");
 		expect(operator).toContain("run_check");
 		expect(operator).toContain("set_repairs and repair_alert");
+	});
+});
+
+describe("the fixer never holds a library's name", () => {
+	const stored = {
+		id: "a1",
+		received_at: 1_766_000_000,
+		library: "our-street",
+		name: "Real-Time Issue 'boom' detected in our-street-core.",
+		text: "Real-Time Issue 'boom' detected in our-street-core.\n\n- Issue ID: 0a1b-2c",
+	};
+	const SLUGS = ["our-street", "our-street-north"];
+	const HOSTS = ["our-street.example.org", "our-street-north.example.org"];
+
+	function two() {
+		const { env: e } = env();
+		const statement = () => {
+			const self = {
+				bind: () => self,
+				first: async () => stored,
+				all: async () => ({ results: [] }),
+				run: async () => ({}),
+			};
+			return self;
+		};
+		const opsStatus = (library: string) => ({
+			opsStatus: async () => ({ ...healthy, library }),
+			opsJobRuns: async () => [],
+			opsAdmins: async () => [],
+		});
+		return {
+			...(e as object),
+			DB: { prepare: statement, batch: async () => [] },
+			LIBRARIES: JSON.stringify(
+				SLUGS.map((slug, i) => ({
+					slug,
+					host: HOSTS[i],
+					binding: `LIBRARY_${i}`,
+					sampling: {},
+				})),
+			),
+			LIBRARY_0: opsStatus("our-street"),
+			LIBRARY_1: opsStatus("our-street-north"),
+		} as unknown as Env;
+	}
+
+	const ask = (
+		e: Env,
+		caller: "operator" | "fixer",
+		name: string,
+		args: Record<string, unknown>,
+	) =>
+		answer(
+			e,
+			{
+				jsonrpc: "2.0",
+				id: 1,
+				method: "tools/call",
+				params: { name, arguments: args },
+			},
+			caller,
+		) as Promise<{
+			result: { content: { text: string }[]; isError?: boolean };
+		}>;
+
+	it("answers every tool it may use without a slug or a host", async () => {
+		const { TOOLS } = await import("./tools.ts");
+		const e = two();
+		const names = TOOLS.filter((tool) => tool.fixer).map((tool) => tool.name);
+		expect(names.length).toBeGreaterThan(5);
+		for (const name of names) {
+			const out = await ask(e, "fixer", name, {
+				slug: "library-1",
+				id: "a1",
+				metric: "members",
+				repair: "r1",
+				outcome: "nothing_to_fix",
+			});
+			const json = JSON.stringify(out);
+			for (const secret of [...SLUGS, ...HOSTS])
+				expect(json, name).not.toContain(secret);
+		}
+	});
+
+	it("names the library and its Worker by alias in an alert", async () => {
+		const out = await ask(two(), "fixer", "explain_alert", { id: "a1" });
+		const text = out.result.content[0]!.text;
+		expect(JSON.parse(text).alert.library).toBe("library-1");
+		expect(text).toContain("library-1-core");
+	});
+
+	it("takes an alias as the library", async () => {
+		const out = await ask(two(), "fixer", "library_health", {
+			slug: "library-2",
+		});
+		expect(out.result.isError).toBeUndefined();
+		expect(JSON.parse(out.result.content[0]!.text).library).toBe("library-2");
+	});
+
+	it("refuses a real slug as if there were no such library", async () => {
+		const e = two();
+		const real = await ask(e, "fixer", "library_health", {
+			slug: "our-street",
+		});
+		const guess = await ask(e, "fixer", "library_health", { slug: "elm-road" });
+		expect(real.result.isError).toBe(true);
+		expect(real.result.content[0]!.text).toBe(
+			'No library "our-street". Known: library-1, library-2',
+		);
+		expect(guess.result.content[0]!.text).toBe(
+			'No library "elm-road". Known: library-1, library-2',
+		);
+	});
+
+	it("gives the operator real slugs, hosts and errors", async () => {
+		const e = two();
+		const fleet = (await ask(e, "operator", "fleet_status", {})).result
+			.content[0]!.text;
+		expect(fleet).toContain("our-street-north");
+		expect(fleet).toContain("our-street-north.example.org");
+		const refused = await ask(e, "operator", "library_health", {
+			slug: "library-1",
+		});
+		expect(refused.result.content[0]!.text).toBe(
+			'No library "library-1". Known: our-street, our-street-north',
+		);
+		const alert = (await ask(e, "operator", "explain_alert", { id: "a1" }))
+			.result.content[0]!.text;
+		expect(JSON.parse(alert).alert.library).toBe("our-street");
 	});
 });

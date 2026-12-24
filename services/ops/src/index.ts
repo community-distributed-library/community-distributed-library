@@ -1,5 +1,6 @@
 import { OAuthProvider } from "@cloudflare/workers-oauth-provider";
 import { log, runJob } from "@cdl/contracts";
+import { aliases, hide, reveal } from "./alias.ts";
 import { sendDigest } from "./digest.ts";
 import { header, STORED_TEXT_LIMIT } from "./evidence.ts";
 import { libraries, type Env } from "./env.ts";
@@ -101,22 +102,44 @@ export async function answer(
 		case "tools/call": {
 			const tool = open(caller).find((one) => one.name === params.name);
 			if (!tool) return failure(id, -32602, `No tool ${String(params.name)}`);
-			try {
-				const result = await tool.run(
-					env,
-					(params.arguments ?? {}) as Record<string, unknown>,
-					caller,
-				);
-				return reply(id, {
-					content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
-				});
-			} catch (error) {
+			// The fixer never holds a library's name (src/alias.ts): it sends
+			// aliases and reads aliases, whichever tool it uses.
+			const fixer = caller === "fixer";
+			const all = libraries(env);
+			const sent = (params.arguments ?? {}) as Record<string, unknown>;
+			const real = fixer
+				? Object.values(sent).find((one) => all.some((lib) => lib.slug === one))
+				: undefined;
+			if (real !== undefined)
+				// As if it did not exist, so a tool cannot test a guessed name.
 				return reply(id, {
 					content: [
 						{
 							type: "text",
-							text: error instanceof Error ? error.message : String(error),
+							text: `No library "${String(real)}". Known: ${[...aliases(all).values()].join(", ")}`,
 						},
+					],
+					isError: true,
+				});
+			try {
+				const result = await tool.run(
+					env,
+					fixer ? reveal(sent, all) : sent,
+					caller,
+				);
+				return reply(id, {
+					content: [
+						{
+							type: "text",
+							text: JSON.stringify(fixer ? hide(result, all) : result, null, 2),
+						},
+					],
+				});
+			} catch (error) {
+				const text = error instanceof Error ? error.message : String(error);
+				return reply(id, {
+					content: [
+						{ type: "text", text: fixer ? String(hide(text, all)) : text },
 					],
 					isError: true,
 				});
