@@ -633,7 +633,7 @@ export const TOOLS: Tool[] = [
 					ask: "Ask the operator, then call again with confirm: true.",
 				};
 			const now = Math.floor(Date.now() / 1000);
-			const made = await ticket(env, alert, now);
+			const made = await ticket(env, alert, now, false);
 			if (!made) throw new Error("No GitHub App is set up.");
 			const outcome = await again(
 				env,

@@ -800,7 +800,7 @@ describe("the repair tools", () => {
 		} as Env;
 		const fires: string[] = [];
 		const comments: string[] = [];
-		const issueState = "closed";
+		let issueState = "closed";
 		let issues = 0;
 		vi.stubGlobal(
 			"fetch",
@@ -829,7 +829,8 @@ describe("the repair tools", () => {
 			)
 				.bind(id, name, type)
 				.run();
-		return { e, fires, comments, alert };
+		const open = () => void (issueState = "open");
+		return { e, fires, comments, alert, open };
 	}
 	const text = (reply: unknown) =>
 		(reply as { result: { content: { text: string }[] } }).result.content[0]!
@@ -939,6 +940,20 @@ describe("the repair tools", () => {
 			session: "session_1",
 		});
 		expect(again.id).not.toBe(row.id);
+	});
+	it("fires by hand on an issue that is still open without saying it came again", async () => {
+		const { e, fires, comments, alert, open } = await setup();
+		await alert("a1");
+		await call(e, "repair_alert", { id: "a1", confirm: true });
+		comments.length = 0;
+		open();
+		const second = JSON.parse(
+			text(await call(e, "repair_alert", { id: "a1", confirm: true })),
+		);
+		expect(second).toEqual({ issue: 41, outcome: "fired" });
+		expect(fires).toHaveLength(2);
+		expect(comments).toEqual([LINES.fired]);
+		expect(comments.join()).not.toMatch(/came again/);
 	});
 	it("refuses an alert that is not there, is not an Issue, or is a scanner's", async () => {
 		const { e, fires, alert } = await setup();

@@ -159,12 +159,15 @@ export async function comment(
 /**
  * One alert: a new issue, or a line on the issue that is still open for the
  * same failure. Returns the issue's number and the failure's key, and
- * whether the issue is new; or null where no app is set up.
+ * whether the issue is new; or null where no app is set up. `says: false`
+ * finds or makes the issue and writes no "came again" line: for a repair
+ * the owner starts by hand, when nothing came again.
  */
 export async function ticket(
 	env: Env,
 	alert: { id: string; name: string; text: string },
 	now = Math.floor(Date.now() / 1000),
+	says = true,
 ): Promise<{ issue: number; key: string; fresh: boolean } | null> {
 	if (!configured(env)) return null;
 	const key = await ticketKey(alert.name);
@@ -173,9 +176,10 @@ export async function ticket(
 		.first<{ issue: number }>();
 	const ask = await github(env, now);
 	if (known && (await ask("GET", `/issues/${known.issue}`)).state === "open") {
-		await ask("POST", `/issues/${known.issue}/comments`, {
-			body: `It came again: alert \`${alert.id}\`.`,
-		});
+		if (says)
+			await ask("POST", `/issues/${known.issue}/comments`, {
+				body: `It came again: alert \`${alert.id}\`.`,
+			});
 		return { issue: known.issue, key, fresh: false };
 	}
 	const failed = part(alert.name);
