@@ -283,13 +283,15 @@ export const TOOLS: Tool[] = [
 			if (caller === "fixer") {
 				// A stranger can shape an alert's words: the fixer reads them starved,
 				// and the runbook it is sent to is chosen from those and the checks.
-				// A Worker is named only when it is known: a library's in today's
-				// manifest (hidden as an alias later) or a shared one.
+				// A Worker is named only when it is known: exactly a library's slug
+				// in today's manifest and a part (hidden as an alias later), or a
+				// shared `cdl-<part>`.
 				const all = libraries(env);
 				const text = starve(alert.text, (worker) => {
 					const kind = part(`(${worker})`);
-					return all.some((one) => worker.startsWith(`${one.slug}-`)) ||
-						(kind && worker === `cdl-${kind}`)
+					return kind &&
+						(worker === `cdl-${kind}` ||
+							all.some((one) => worker === `${one.slug}-${kind}`))
 						? worker
 						: kind
 							? `library-gone-${kind}`
