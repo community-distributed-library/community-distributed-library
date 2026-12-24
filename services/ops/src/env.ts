@@ -66,6 +66,8 @@ export interface Env {
 	GITHUB_INSTALLATION?: string;
 	/** Secret: the app's private key, PKCS#8 in PEM (.keys/github-app.pem). */
 	GITHUB_APP_KEY?: string;
+	/** Secret: signs what the GitHub App sends to /github (.keys/github-webhook.key). */
+	GITHUB_WEBHOOK_SECRET?: string;
 	/** The routine that repairs (docs/runbooks/repair.md); a deploy writes its id. May be empty. */
 	ROUTINE_ID?: string;
 	/** Secret: that routine's own token (.keys/routine.key). */

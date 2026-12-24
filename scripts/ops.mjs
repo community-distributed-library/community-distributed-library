@@ -14,11 +14,14 @@
 // its bearer token, or what the operator types on its sign-in page;
 // alerts.key is what Cloudflare's alert webhook sends; fixer.key is what the
 // repair session (the fixer) reads the operator's MCP with, and it opens
-// less than ops.key does. None is ever printed.
+// less than ops.key does; github-webhook.key is the secret GitHub signs its
+// messages to the Worker with (the operator pastes it into the App's webhook
+// settings). None is ever printed.
 //
 // With the three --github flags, given once, a failure also becomes an issue
 // in that repository (services/ops/src/github.ts). They name a GitHub App
-// that may write issues there, and its installation; the private key GitHub
+// that may write issues there (for repairs it needs more: the rights are in
+// docs/runbooks/repair.md), and its installation; the private key GitHub
 // gave for the app goes in .keys/github-app.pem. An issue is public where
 // the repository is: it never names a library.
 //
@@ -36,6 +39,8 @@ import {
 	npx,
 	root,
 	routineToken,
+	webhookNote,
+	webhookSecret,
 	sharedConfigFor,
 } from "./libraries.mjs";
 
@@ -91,7 +96,10 @@ if (values.routine && !dry && !existsSync(routineKeyPath))
 const token = key("ops.key");
 const alerts = key("alerts.key");
 const fixer = key("fixer.key");
+// What GitHub signs its messages to the Worker with (POST /github).
+let webhook;
 try {
+	webhook = webhookSecret(key("github-webhook.key"));
 	checkFixerKey(token, fixer);
 } catch (error) {
 	fail(error.message);
@@ -179,6 +187,7 @@ for (const [name, value] of [
 	["OPS_TOKEN", token],
 	["ALERTS_SECRET", alerts],
 	["FIXER_TOKEN", fixer],
+	["GITHUB_WEBHOOK_SECRET", webhook],
 	// Saved from Claude Code, not made here.
 	...(routineSecret ? [["ROUTINE_TOKEN", routineSecret]] : []),
 	// In the one form a Worker can read, whichever GitHub gave.
@@ -208,8 +217,11 @@ Or add https://${host}/mcp as a custom connector in Claude (web, desktop,
 mobile): it asks for the key once, on a sign-in page.
 
 The fixer (a repair session) connects the same way, with its own key, which
-opens the reading tools and nothing that changes anything:
+opens the reading tools and repair_outcome, which ends one repair, and
+nothing else:
 
   --header "Authorization: Bearer $(cat .keys/fixer.key)"
+
+${webhookNote()}
 
 Then run npm run observe, so every alert reaches it too.`);

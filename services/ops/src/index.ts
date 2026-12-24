@@ -6,6 +6,7 @@ import { header, STORED_TEXT_LIMIT } from "./evidence.ts";
 import { libraries, type Env } from "./env.ts";
 import { same } from "./keys.ts";
 import { part, ticket } from "./github.ts";
+import { hook, pass } from "./hook.ts";
 import { start } from "./repair.ts";
 import { isScanner, relay } from "./relay.ts";
 import { signIn } from "./signin.ts";
@@ -328,6 +329,8 @@ export default {
 		const url = new URL(request.url);
 		if (url.pathname === "/alerts" && request.method === "POST")
 			return keepAlert(env, request, ctx);
+		if (url.pathname === "/github" && request.method === "POST")
+			return hook(request, env, Math.floor(Date.now() / 1000));
 		// Registering asks nothing of the caller and writes to storage, so it is
 		// rationed per address: plenty for an assistant, nothing to flood with.
 		if (url.pathname === "/register" && request.method === "POST") {
@@ -345,9 +348,25 @@ export default {
 		return oauth(env).fetch(request, env, ctx as ExecutionContext);
 	},
 
-	async scheduled(_event: ScheduledEvent, env: Env, ctx: ExecutionContext) {
-		ctx.waitUntil(
-			runJob(env.DB, "digest", async () => ({ sent: await sendDigest(env) })),
-		);
+	async scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionContext) {
+		// Mondays: the digest. Every hour: the pass that makes a lost message
+		// from GitHub a delay (src/hook.ts).
+		if (event.cron === "0 8 * * 1")
+			ctx.waitUntil(
+				runJob(env.DB, "digest", async () => ({
+					sent: await sendDigest(env),
+				})),
+			);
+		else
+			ctx.waitUntil(
+				runJob(
+					env.DB,
+					"repairs",
+					() => pass(env, Math.floor(Date.now() / 1000)),
+					{
+						quiet: true,
+					},
+				),
+			);
 	},
 };

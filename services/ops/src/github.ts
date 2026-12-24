@@ -103,13 +103,26 @@ type Ask = (
 	body?: unknown,
 ) => Promise<Record<string, unknown>>;
 
-/** Signs in for a few calls to the repository's issues. */
-async function github(env: Env, now: number): Promise<Ask> {
+/** Signs in for a few calls to the repository. */
+async function session(
+	env: Env,
+	now: number,
+): Promise<{
+	ask: Ask;
+	/** Like `ask`, but the codes named come back as an answer, not a throw. */
+	attempt: (
+		method: string,
+		path: string,
+		body: unknown,
+		tolerate: number[],
+	) => Promise<{ status: number; body: Record<string, unknown> }>;
+}> {
 	const call = async (
 		token: string,
 		method: string,
 		url: string,
 		body?: unknown,
+		tolerate: number[] = [],
 	) => {
 		const answer = await fetch(url, {
 			method,
@@ -121,22 +134,47 @@ async function github(env: Env, now: number): Promise<Ask> {
 			},
 			...(body === undefined ? {} : { body: JSON.stringify(body) }),
 		});
-		if (!answer.ok) throw new Error(`GitHub answered ${answer.status}`);
-		return (await answer.json()) as Record<string, unknown>;
+		if (!answer.ok && !tolerate.includes(answer.status))
+			throw new Error(`GitHub answered ${answer.status}`);
+		return {
+			status: answer.status,
+			// Only an answer that was expected to say nothing may be unreadable.
+			body: (await (tolerate.includes(answer.status)
+				? answer.json().catch(() => ({}))
+				: answer.json())) as Record<string, unknown>,
+		};
 	};
-	const { token } = await call(
+	const {
+		body: { token },
+	} = await call(
 		await appPass(env, now),
 		"POST",
 		`${API}/app/installations/${env.GITHUB_INSTALLATION}/access_tokens`,
 	);
-	return (method, path, body) =>
+	if (typeof token !== "string" || token === "")
+		throw new Error("GitHub gave no token");
+	const attempt = (
+		method: string,
+		path: string,
+		body: unknown,
+		tolerate: number[],
+	) =>
 		call(
 			String(token),
 			method,
 			`${API}/repos/${env.GITHUB_REPOSITORY}${path}`,
 			body,
+			tolerate,
 		);
+	return {
+		ask: async (method, path, body) =>
+			(await attempt(method, path, body, [])).body,
+		attempt,
+	};
 }
+
+const github = async (env: Env, now: number): Promise<Ask> =>
+	(await session(env, now)).ask;
 
 /** What the issue says: nothing of a library's or a member's. */
 export function ticketBody(alert: {
@@ -244,4 +282,197 @@ export async function pull(
 		body: String(found.body ?? ""),
 		openedAt: Math.floor(Date.parse(String(found.created_at)) / 1000),
 	};
+}
+
+export interface Facts {
+	number: number;
+	open: boolean;
+	draft: boolean;
+	/** The head repository is this repository. */
+	ours: boolean;
+	branch: string;
+	/** The branch it would merge into. */
+	base: string;
+	/** The head repository is not the base's, or GitHub names none. */
+	fork: boolean;
+	/** The head commit. */
+	head: string;
+	merged: boolean;
+	mergeSha: string | null;
+	files: {
+		name: string;
+		previous: string | null;
+		status: string;
+		additions: number;
+		deletions: number;
+		patch: string | null;
+	}[];
+	/** False when GitHub listed fewer files than the pull request changes. */
+	filesComplete: boolean;
+	checks: {
+		name: string;
+		app: string;
+		status: string;
+		conclusion: string | null;
+	}[];
+	/**
+	 * True when the check runs read are all GitHub counts (`total_count`);
+	 * false when it counts more, or does not say. Statuses need no flag:
+	 * they come newest first, and the gate reads only the newest of one
+	 * context from one creator, so a real one pushed off the first page
+	 * reads as absent, which waits.
+	 */
+	checksComplete: boolean;
+	/** Newest first, as GitHub gives them. */
+	statuses: { context: string; state: string; creator: string }[];
+	/**
+	 * The workflow run that wrote the newest `review/verdict` of GitHub
+	 * Actions, from the run its link names: which workflow file, which commit,
+	 * which event, which branch. Null when there is no such verdict, its link
+	 * names no run, or GitHub has no such run. Any workflow can write a status
+	 * as GitHub Actions; only this says which one did.
+	 */
+	verdictRun: {
+		path: string;
+		head: string;
+		event: string;
+		branch: string;
+	} | null;
+	/**
+	 * The pull request's head, read again after everything else, is not the
+	 * one read first: the files, checks and statuses may be of two commits.
+	 */
+	moved: boolean;
+	issue: { open: boolean; labels: string[] };
+}
+
+const FILE_PAGES = 3;
+
+/** A workflow run's id, from the link a status carries. */
+const RUN = /\/actions\/runs\/(\d+)(?:[/?#]|$)/;
+
+/**
+ * What GitHub says of a pull request and its head commit, and of the issue
+ * it answers: files, checks, statuses, labels. Nothing the pull request's
+ * author wrote in words. Needs `Pull requests`, `Checks`, `Commit statuses`,
+ * `Actions` and `Issues`: read.
+ */
+export async function facts(
+	env: Env,
+	number: number,
+	issue: number,
+	now = Math.floor(Date.now() / 1000),
+): Promise<Facts> {
+	if (!configured(env)) throw new Error("No GitHub App is set up.");
+	const { ask, attempt } = await session(env, now);
+	// GitHub answers some lists as an array, which `ask` types as an object.
+	const list = async (path: string) =>
+		(await ask("GET", path)) as unknown as Record<string, any>[];
+	const found = (await ask("GET", `/pulls/${number}`)) as Record<string, any>;
+	const head = String(found.head?.sha ?? "");
+	const files: Record<string, any>[] = [];
+	for (let page = 1; page <= FILE_PAGES; page++) {
+		const got = await list(`/pulls/${number}/files?per_page=100&page=${page}`);
+		files.push(...got);
+		if (got.length < 100) break;
+	}
+	const runs = (await ask(
+		"GET",
+		`/commits/${head}/check-runs?per_page=100`,
+	)) as { total_count?: number; check_runs?: Record<string, any>[] };
+	const statuses = await list(`/commits/${head}/statuses?per_page=100`);
+	const verdict = statuses.find(
+		(one) =>
+			one.context === "review/verdict" &&
+			one.creator?.login === "github-actions[bot]",
+	);
+	const runId = RUN.exec(String(verdict?.target_url ?? ""))?.[1];
+	let verdictRun: Facts["verdictRun"] = null;
+	if (runId) {
+		const { status, body: run } = await attempt(
+			"GET",
+			`/actions/runs/${runId}`,
+			undefined,
+			[404],
+		);
+		if (status === 200)
+			verdictRun = {
+				path: String(run.path ?? ""),
+				head: String(run.head_sha ?? ""),
+				event: String(run.event ?? ""),
+				branch: String(run.head_branch ?? ""),
+			};
+	}
+	const tracked = (await ask("GET", `/issues/${issue}`)) as Record<string, any>;
+	// Last: the head again, so that what was read is known to be of one commit.
+	const again = (await ask("GET", `/pulls/${number}`)) as Record<string, any>;
+	const moved = String(again.head?.sha ?? "") !== head;
+	const merged = found.merged === true;
+	return {
+		number,
+		open: found.state === "open",
+		draft: found.draft === true,
+		ours: found.head?.repo?.full_name === env.GITHUB_REPOSITORY,
+		branch: String(found.head?.ref ?? ""),
+		base: String(found.base?.ref ?? ""),
+		fork:
+			!found.head?.repo?.full_name ||
+			found.head.repo.full_name !== found.base?.repo?.full_name,
+		head,
+		merged,
+		mergeSha: merged ? String(found.merge_commit_sha ?? "") || null : null,
+		files: files.map((one) => ({
+			name: String(one.filename),
+			previous: one.previous_filename ? String(one.previous_filename) : null,
+			status: String(one.status),
+			additions: Number(one.additions ?? 0),
+			deletions: Number(one.deletions ?? 0),
+			patch: typeof one.patch === "string" ? one.patch : null,
+		})),
+		filesComplete: files.length === Number(found.changed_files),
+		checks: (runs.check_runs ?? []).map((run) => ({
+			name: String(run.name),
+			app: String(run.app?.slug ?? ""),
+			status: String(run.status),
+			conclusion: run.conclusion ? String(run.conclusion) : null,
+		})),
+		checksComplete: runs.total_count === (runs.check_runs ?? []).length,
+		statuses: statuses.map((one) => ({
+			context: String(one.context),
+			state: String(one.state),
+			creator: String(one.creator?.login ?? ""),
+		})),
+		verdictRun,
+		moved,
+		issue: {
+			open: tracked.state === "open",
+			labels: ((tracked.labels as { name?: string }[]) ?? []).map((label) =>
+				String(label.name),
+			),
+		},
+	};
+}
+
+/**
+ * Squashes a pull request into main, if its head is still the one that was
+ * judged. 405 (not mergeable) and 409 (the head moved) are "not yet", not
+ * errors. Needs `Contents: write` and `Pull requests: write`.
+ */
+export async function merge(
+	env: Env,
+	number: number,
+	head: string,
+	now = Math.floor(Date.now() / 1000),
+): Promise<{ merged: true; sha: string } | { merged: false; status: number }> {
+	if (!configured(env)) throw new Error("No GitHub App is set up.");
+	const { attempt } = await session(env, now);
+	const { status, body } = await attempt(
+		"PUT",
+		`/pulls/${number}/merge`,
+		{ merge_method: "squash", sha: head },
+		[405, 409],
+	);
+	return status === 200
+		? { merged: true, sha: String(body.sha ?? "") }
+		: { merged: false, status };
 }

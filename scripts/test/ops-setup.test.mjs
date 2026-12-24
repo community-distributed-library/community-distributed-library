@@ -2,7 +2,13 @@
 // key that is never the operator's.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { opsConfig, checkFixerKey, routineToken } from "../libraries.mjs";
+import {
+	opsConfig,
+	checkFixerKey,
+	routineToken,
+	webhookSecret,
+	webhookNote,
+} from "../libraries.mjs";
 
 const setup = (ops) => {
 	const config = {
@@ -49,4 +55,23 @@ test("an empty routine token file is refused, not set as a secret", () => {
 			() => routineToken(text),
 			/Put the routine's token in \.keys\/routine\.key\./,
 		);
+});
+
+test("the webhook secret is what the file holds, without its line ending", () => {
+	assert.equal(webhookSecret("the-secret\n"), "the-secret");
+});
+
+test("an empty webhook secret file is refused, not set as a secret", () => {
+	for (const text of ["", "\n", "  \t\n"])
+		assert.throws(
+			() => webhookSecret(text),
+			/The webhook secret in \.keys\/github-webhook\.key is empty\./,
+		);
+});
+
+test("the line about the webhook names the file and a way to copy it unseen", () => {
+	const note = webhookNote();
+	assert.match(note, /\.keys\/github-webhook\.key/);
+	assert.match(note, /pbcopy < \.keys\/github-webhook\.key/);
+	assert.match(note, /Secret/);
 });

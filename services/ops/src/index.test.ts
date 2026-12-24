@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { database } from "../test/d1";
-import { byKey, isOn, byId, turn } from "./repairs.ts";
+import { begin, byKey, isOn, byId, move, turn } from "./repairs.ts";
 import { LINES } from "./repair.ts";
 import { digest, sendDigest } from "./digest.ts";
 import type { Env, LibraryStatus } from "./env.ts";
@@ -772,6 +772,25 @@ describe("the weekly digest", () => {
 		expect(await digest(e)).toMatch(/^Nothing to report this week/);
 	});
 
+	it("counts the repairs proposed more than a day ago and not yet decided", async () => {
+		const { env: e } = env();
+		(e as unknown as { DB: D1Database }).DB = database();
+		const at = 10 * 86_400;
+		const proposedAt = async (key: string, when: number) => {
+			const row = (await begin(e, { key, issue: 7, alert: key }, when))!;
+			await move(e, row.id, ["fired"], "proposed", { pull: when }, when);
+		};
+		await proposedAt("old-1", at - 86_400 - 1);
+		await proposedAt("old-2", at - 2 * 86_400);
+		await proposedAt("new", at - 3600);
+		const text = await digest(e, at * 1000);
+		expect(text).toMatch(/^This week in the libraries/);
+		expect(text).toContain(
+			"2 repairs were proposed more than a day ago and are still waiting for the merge gate: see docs/runbooks/repair.md.",
+		);
+		expect(await digest(env().env, at * 1000)).not.toMatch(/repair/);
+	});
+
 	it("names what is failing, by library", async () => {
 		const { env: e } = env({ ...healthy, late: ["backup"] });
 		const text = await digest(e);
@@ -1461,5 +1480,40 @@ describe("the fixer never holds a library's name", () => {
 		const alert = (await ask(e, "operator", "explain_alert", { id: "a1" }))
 			.result.content[0]!.text;
 		expect(JSON.parse(alert).alert.library).toBe("our-street");
+	});
+});
+
+describe("GitHub's webhook and the hourly pass", () => {
+	it("answers /github outside the OAuth gate: 401 without a signature, nothing read", async () => {
+		const { env: e, db } = env();
+		const prepare = vi.spyOn(db, "prepare");
+		const answered = await worker.fetch(
+			new Request("https://ops.test/github", { method: "POST", body: "{}" }),
+			e,
+			ctx,
+		);
+		expect(answered.status).toBe(401);
+		expect(prepare).not.toHaveBeenCalled();
+	});
+	it("sends the digest on Mondays and considers repairs on the hour", async () => {
+		const { env: e, db } = env();
+		const waited: Promise<unknown>[] = [];
+		const run = async (cron: string) => {
+			db.kept.length = 0;
+			const at = { waitUntil: (p: Promise<unknown>) => waited.push(p) };
+			await worker.scheduled(
+				{ cron } as ScheduledEvent,
+				e,
+				at as unknown as ExecutionContext,
+			);
+			await Promise.all(waited);
+			return db.kept.map((entry) => String(entry[0]));
+		};
+		expect((await run("0 8 * * 1")).join()).toContain("job_runs");
+		const hourly = (await run("0 * * * *")).join();
+		expect(hourly).not.toContain("job_runs");
+		// Recorded as a job of its own, so a pass that stops is seen.
+		expect(hourly).toContain("job_status");
+		expect(db.kept.some((entry) => entry.includes("repairs"))).toBe(true);
 	});
 });

@@ -356,6 +356,19 @@ export function routineToken(text) {
 	return token;
 }
 
+/** The webhook secret from .keys/github-webhook.key: never an empty one. */
+export function webhookSecret(text) {
+	const secret = text.trim();
+	if (!secret)
+		throw new Error("The webhook secret in .keys/github-webhook.key is empty.");
+	return secret;
+}
+
+/** The one line that says where the webhook secret goes; it never holds the secret. */
+export function webhookNote() {
+	return "The GitHub App's webhook needs the same secret: paste .keys/github-webhook.key into its Secret field (on a Mac, pbcopy < .keys/github-webhook.key copies it without showing it).";
+}
+
 /** A shared Worker's config; returns the file's path. */
 export function sharedConfigFor(data, name) {
 	const service = SHARED_SERVICES.find((entry) => entry.name === name);

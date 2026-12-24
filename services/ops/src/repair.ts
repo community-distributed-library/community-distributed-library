@@ -1,6 +1,7 @@
 import { log } from "@cdl/contracts";
 import type { Env } from "./env.ts";
-import { comment, pull } from "./github.ts";
+import { comment, facts, merge, pull } from "./github.ts";
+import { judge, type Rule } from "./gate.ts";
 import { mailEach } from "./relay.ts";
 import { fire } from "./routine.ts";
 import {
@@ -9,7 +10,10 @@ import {
 	restart,
 	byId,
 	byKey,
+	claim,
+	claimed,
 	isOn,
+	release,
 	move,
 	type Ending,
 	type Repair,
@@ -35,6 +39,16 @@ export const LINES = {
 		"The session could not explain this failure. A person is needed.",
 	too_many:
 		"Repairs have started 5 times in a day, so none starts for this failure. A person is needed.",
+	merged: (pull: number) =>
+		`Pull request #${pull} was merged by the repair rules. It goes to the staging library; production waits for the owner.`,
+	merged_elsewhere: (pull: number) =>
+		`Pull request #${pull} was merged by the repair rules, but not into main. A person is needed.`,
+	merged_by_hand: (pull: number) =>
+		`Pull request #${pull} was merged by a person.`,
+	closed: (pull: number) =>
+		`Pull request #${pull} was closed without being merged. A person is needed.`,
+	waiting: (pull: number, rule: Rule) =>
+		`This repair's pull request #${pull} waits for a person: rule \`${rule}\`.`,
 } as const;
 
 /** A second alert this soon after the first is a race between the two, not a recurrence. */
@@ -246,4 +260,129 @@ export async function end(
 			"repair.not_mailed",
 		);
 	return { state: "stopped" };
+}
+
+/**
+ * Reads the facts for a repair in `proposed` and merges, waits or leaves it.
+ * Nothing is written to GitHub unless this call moved the row, so two
+ * deliveries at once say each thing once.
+ */
+export async function consider(
+	env: Env,
+	repair: Repair,
+	now: number,
+): Promise<"merged" | "waiting" | "not_yet" | "stopped" | "left"> {
+	const number = repair.pull;
+	if (repair.state !== "proposed" || number === null) return "left";
+	// A repair stops where it is while the switch is off: nothing is asked
+	// of GitHub, and nothing is written.
+	if (!(await isOn(env))) return "left";
+	const found = await facts(env, number, repair.issue, now);
+	if (found.merged) {
+		// The row as it is now: a merge the rules began carries its mark.
+		const row = await byId(env, repair.id);
+		if (!row || row.state !== "proposed") return "left";
+		const moved = await move(
+			env,
+			repair.id,
+			["proposed"],
+			"merged",
+			{ merged_sha: found.mergeSha ?? undefined },
+			now,
+		);
+		if (!moved) return "left";
+		if (claimed(row)) await merged(env, row, number, found.base, now);
+		else await say(env, repair.issue, LINES.merged_by_hand(number), now);
+		return "merged";
+	}
+	if (!found.open) {
+		const moved = await move(
+			env,
+			repair.id,
+			["proposed"],
+			"stopped",
+			{ reason: "closed" },
+			now,
+		);
+		if (!moved) return "left";
+		await say(env, repair.issue, LINES.closed(number), now);
+		return "stopped";
+	}
+	const verdict = judge(found, true);
+	if (verdict.decision === "not_yet") return "not_yet";
+	if (verdict.decision === "wait") {
+		const moved = await move(
+			env,
+			repair.id,
+			["proposed"],
+			"waiting",
+			{ reason: verdict.rule },
+			now,
+		);
+		if (!moved) return "left";
+		log.info("repair.waiting", {
+			repair: repair.id,
+			pull: number,
+			rule: verdict.rule,
+		});
+		await say(env, repair.issue, LINES.waiting(number, verdict.rule), now);
+		return "waiting";
+	}
+	// Marked before GitHub is asked, so a merge that is not written down
+	// is still known for the rules' own.
+	const mark = await claim(env, repair.id);
+	if (!mark) return "left";
+	const done = await merge(env, number, found.head, now);
+	if (!done.merged) {
+		// The call that marked the row takes the mark off; one that joined
+		// leaves it to the call still merging.
+		if (mark === "set") await release(env, repair.id);
+		return "not_yet";
+	}
+	const moved = await move(
+		env,
+		repair.id,
+		["proposed"],
+		"merged",
+		{ merged_sha: done.sha || undefined },
+		now,
+	);
+	if (!moved) return "left";
+	await merged(env, repair, number, found.base, now);
+	return "merged";
+}
+
+/**
+ * What a merge by the rules says and does, once its row has moved. Only a
+ * merge into main goes to the staging library; the gate merges into nothing
+ * else, so any other is said to need a person. The base's name is never
+ * written: a stranger can name a branch.
+ */
+async function merged(
+	env: Env,
+	repair: Repair,
+	number: number,
+	base: string,
+	now: number,
+): Promise<void> {
+	const main = base === "main";
+	log.info("repair.merged", { repair: repair.id, pull: number, main });
+	await say(
+		env,
+		repair.issue,
+		main ? LINES.merged(number) : LINES.merged_elsewhere(number),
+		now,
+	);
+	if (env.ALERTS_EMAIL)
+		await mailEach(
+			env,
+			[env.ALERTS_EMAIL],
+			{
+				subject: "A repair was merged by the rules",
+				text: main
+					? `Pull request #${number} for issue #${repair.issue} was merged by the repair rules. It goes to the staging library; production waits for you.`
+					: `Pull request #${number} for issue #${repair.issue} was merged by the repair rules, but not into main. A person is needed.`,
+			},
+			"repair.not_mailed",
+		);
 }

@@ -137,6 +137,54 @@ export function byId(env: Env, id: string): Promise<Repair | null> {
 		.first<Repair>();
 }
 
+export function byPull(env: Env, pull: number): Promise<Repair | null> {
+	return env.DB.prepare("SELECT * FROM repairs WHERE pull = ?")
+		.bind(pull)
+		.first<Repair>();
+}
+
+/** Every repair whose pull request waits for the gate. */
+export async function proposed(env: Env): Promise<Repair[]> {
+	const { results } = await env.DB.prepare(
+		"SELECT * FROM repairs WHERE state = 'proposed' AND pull IS NOT NULL ORDER BY fired_at",
+	).all<Repair>();
+	return results;
+}
+
+const MERGING = "merging";
+
+/**
+ * Marks a `proposed` row as being merged by the rules, before GitHub is
+ * asked. "set" when this call marked it, "joined" when an earlier call had
+ * (only the call that set it may `release` it), false when the row is not
+ * `proposed` or is marked for something else.
+ */
+export async function claim(
+	env: Env,
+	id: string,
+): Promise<"set" | "joined" | false> {
+	const { meta } = await env.DB.prepare(
+		"UPDATE repairs SET reason = ? WHERE id = ? AND state = 'proposed' AND reason IS NULL",
+	)
+		.bind(MERGING, id)
+		.run();
+	if (meta.changes === 1) return "set";
+	const row = await byId(env, id);
+	return row?.state === "proposed" && claimed(row) ? "joined" : false;
+}
+
+/** Takes the mark off a row that is still `proposed`. */
+export async function release(env: Env, id: string): Promise<void> {
+	await env.DB.prepare(
+		"UPDATE repairs SET reason = NULL WHERE id = ? AND state = 'proposed' AND reason = ?",
+	)
+		.bind(id, MERGING)
+		.run();
+}
+
+/** Whether a row carries the mark: the rules were merging it. */
+export const claimed = (repair: Repair) => repair.reason === MERGING;
+
 export function byKey(env: Env, key: string): Promise<Repair | null> {
 	return env.DB.prepare("SELECT * FROM repairs WHERE key = ?")
 		.bind(key)
@@ -149,13 +197,19 @@ export async function move(
 	id: string,
 	from: RepairState[],
 	to: RepairState,
-	more: { reason?: string; session?: string; pull?: number },
+	more: {
+		reason?: string;
+		session?: string;
+		pull?: number;
+		merged_sha?: string | undefined;
+	},
 	now: number,
 ): Promise<boolean> {
 	const { meta } = await env.DB.prepare(
 		`UPDATE repairs
 		 SET state = ?, reason = COALESCE(?, reason), session = COALESCE(?, session),
-		     pull = COALESCE(?, pull), changed_at = ?
+		     pull = COALESCE(?, pull), merged_sha = COALESCE(?, merged_sha),
+		     changed_at = ?
 		 WHERE id = ? AND state IN (${from.map(() => "?").join(", ")})`,
 	)
 		.bind(
@@ -163,6 +217,7 @@ export async function move(
 			more.reason ?? null,
 			more.session ?? null,
 			more.pull ?? null,
+			more.merged_sha ?? null,
 			now,
 			id,
 			...from,
