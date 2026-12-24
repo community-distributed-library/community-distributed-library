@@ -11,8 +11,10 @@ propose a fix. Nothing else has changed: members see no difference.
 
 An alert reaches the operator by email and as an issue, and then waits for a person. Nobody is on
 call, so harm can stand until someone looks. A repair lets the service start looking for itself,
-and tell the owner as it does. This stage ends at a pull request that a person reads and merges.
-Nothing merges, and nothing is released, by itself.
+and tell the owner as it does. It ends at a pull request. The ops Worker may merge that pull
+request alone when every rule of [the merge gate](#the-merge-gate) holds; otherwise it waits for a
+person. Merging puts the change on main and so on the staging library. Nothing reaches production
+by itself: the `production` environment still waits for the owner.
 
 How it goes:
 
@@ -24,8 +26,8 @@ How it goes:
    (`repair_outcome`).
 3. The pull request is not a draft, so CI runs on it and the Review workflow
    (`.github/workflows/review.yml`) leaves one comment on it, from a second Claude session that
-   reads the diff. That comment is advice. CI is the gate, and the person who reads the pull
-   request decides whether to merge.
+   reads the diff, and a commit status `review/verdict` (`success` only when the reading found
+   "Nothing found."). Then the ops Worker's gate decides: merge, or wait for a person.
 4. The ops Worker writes one line on the issue for each step. Those lines are fixed words. They
    hold no name, no host and none of the failure's words.
 
@@ -48,6 +50,81 @@ tested. The alias order follows the manifest, so it changes when
 a library is added; a session is short. The prompt's rule, never to write a library's name, is a
 second line of defence.
 
+## The merge gate
+
+When repairs are on, the ops Worker reads a repair's pull request every time GitHub says it or its
+checks changed (`POST /github`, signed with the webhook secret), and once an hour for any repair
+still waiting (a lost message is only a delay). It decides from facts GitHub gives (the files, the
+checks, the statuses, the labels, who wrote them), never from the pull request's title, body or
+comments, which a stranger can write. The rules are in `services/ops/src/gate.ts` (`judge`), and
+are public. They are read in this order, and the first that is not met names the wait.
+
+To merge alone, a pull request must be open, not a draft, from a `claude/` branch, made by the
+repair, with at most 10 files (`MAX_FILES`) and 300 changed lines, additions plus deletions
+(`MAX_LINES`). The merge is a squash of the very commit the facts described: if the branch moved,
+GitHub refuses, and the ops Worker looks again later. A status or check written by anyone but
+GitHub Actions counts as absent.
+
+| Rule           | It waits for a person when                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `off`          | The switch (`set_repairs`) is off. Nothing is read or written then.                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `issue`        | The failure's issue is closed.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `hold`         | The issue has the label `hold`. Put it on to keep a repair from merging alone; take it off to let it go on.                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `pull_request` | It is not open, is a draft, is not the repair's, is not from a `claude/` branch, or GitHub did not give the whole list of files.                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `paths`        | A file (or a renamed file's old name) is outside `services/*/src`, `apps/web/{app,lib,e2e}` and `packages/*/src`; or is in `migrations`, `.github`, `.claude`, `scripts`, `docs`, a dotfile or folder other than `.well-known`; or is a manifest, `AGENTS.md`, `CLAUDE.md`, `package.json`, a lockfile or a wrangler file; or is under `services/ops`, `packages/languages` or `packages/design`; or is a check (`checks.ts`); or is one of the sign-in and access files (`SIGN_IN_AND_ACCESS_FILES`); or looks like a symbolic link. |
+| `test`         | No added or changed test file holds a line that checks something (`expect(` or `assert`).                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `size`         | More than 10 files, or more than 300 changed lines.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `access`       | A test is deleted; a removed line mentions who may do what (sign-in, session, role, permission, token, owner, member, private, visible and the like); an added line makes a check pass whatever it is given (`if (true)`, `\|\| true`); or a file has no patch from GitHub (a binary or very large change) so it cannot be read.                                                                                                                                                                                                      |
+| `imports`      | Source code (not a test) takes in a test or a browser test.                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `hosts`        | An added line reaches out or runs what it is given: an address, a `.workers.dev` name, a socket, a script tag, a dynamic import, `eval`, a call to `fetch`. A test may name `example.org`, `example.com`, `localhost` or `127.0.0.1`.                                                                                                                                                                                                                                                                                                 |
+| `checks`       | The list of checks was cut short, a GitHub Actions check did not succeed, or another app's check failed.                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `review`       | The status `review/verdict`, written by GitHub Actions, is not `success` (`failure`, `error`): the second reading found something to look at.                                                                                                                                                                                                                                                                                                                                                                                         |
+
+Two further answers are not waits. While a GitHub Actions check is still running, or `check` has
+not passed yet, or `review/verdict` is missing or pending, the ops Worker looks again when GitHub
+says something changed (or at the next hourly pass). A `check` that is absent never merges.
+
+### What the gate is not
+
+- The match over a diff is crude. A changed constant (a number, a limit, a time), an early return,
+  a renamed variable that now means something else, an allowed value moved to another file, logic
+  that is wrong without a word the patterns know: none of these is caught by it.
+- It is one layer. The others are CI, the second reading of the pull request (`review/verdict`),
+  and the staging library, which a merge reaches first.
+- It does not release to production. That still waits for the owner's approval of the
+  `production` environment.
+- It cannot see the pull request's words, on purpose.
+
+### What "waits for a person" asks of you
+
+The issue says which rule. Read the pull request as for any change: the rule names what the gate
+could not judge, not that the change is wrong. Merge it, change it, or close it. Merging it
+yourself is recorded on the issue ("merged by a person"), and a pull request that you close is
+recorded too. To keep one from merging alone, put `hold` on its issue before its checks finish.
+
+## Turn it on, once (the owner)
+
+These steps are the owner's. The merge gate should not be relied on until step 5 is answered.
+
+1. **The GitHub App's rights.** In the App's settings give it **Contents: write**, **Pull
+   requests: write**, **Checks: read** and **Commit statuses: read**, besides **Issues: read and
+   write**, then accept the new rights on the installation
+   ([self-hosting.md](../self-hosting.md)).
+2. **The App's webhook.** Active, URL `https://ops.<your domain>/github`, content type
+   `application/json`, the secret from `.keys/github-webhook.key` (`npm run ops` makes it and sets it on the Worker as
+   `GITHUB_WEBHOOK_SECRET`, and prints how to copy it without showing it: `pbcopy < .keys/github-webhook.key` on a Mac), and the
+   events **Pull request**, **Check suite**, **Check run** and **Status**. A message with a bad or
+   missing signature is answered 401 and nothing in it is read.
+3. **Run `npm run ops`.** It sets the webhook secret. Then update the `CDL_MANIFEST` secret of both
+   environments if the manifest changed, as in [Set it up](#set-it-up-once).
+4. **The label `hold`.** Make the label in the repository, so it can be put on an issue.
+5. **Main's ruleset, an open question.** Today it asks for a pull request and nothing more,
+   administrators pass it, and the fixer's session acts as the owner on GitHub. So what the
+   session's token can do (merge, write a status) is not known. Test the routine's GitHub access
+   first (stage 1's first run). If the session can merge, add a ruleset that requires `check`, the
+   browser parts of CI and `review/verdict`, with no bypass; until then, do not rely on the gate.
+6. **Turn repairs on** with `set_repairs`, as above. Turning them off stops the gate too.
+
 ## Set it up, once
 
 You need the ops Worker with a GitHub App ([self-hosting.md](../self-hosting.md)) and a Claude
@@ -55,7 +132,8 @@ Code account that has routines.
 
 1. **The GitHub App.** In its settings, add **Pull requests: read** to its permissions (it already
    has **Issues: read and write**), then accept the change on the installation. The ops Worker
-   reads a pull request to see that it is the repair's.
+   reads a pull request to see that it is the repair's. For the merge gate it needs more
+   ([below](#turn-it-on-once-the-owner)).
 2. **The routine.** In Claude Code on the web, make a routine
    ([how](https://code.claude.com/docs/en/routines)) and give it:
    - **This repository.** Leave pushes at `claude/…` branches only, which is the default. Do not
@@ -157,15 +235,19 @@ workflow, a check that alerted, a runbook or AGENTS.md.
 The ops Worker writes these, and only these. The words are fixed
 (`LINES` in `services/ops/src/repair.ts`).
 
-| The issue says                                                                                | It means                                                                                                                                                                                                                                      | What to do                                                                                                                                                         |
-| --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| "A repair has started: a session is reading the evidence. …"                                  | The routine was fired and answered with a session.                                                                                                                                                                                            | Nothing. It ends in a pull request, or a line below.                                                                                                               |
-| "A repair could not be started. A person is needed."                                          | The routine did not start: its token, id or the 30 an hour, or the network. The ops Worker logs `repair.not_fired` and emails the operator.                                                                                                   | Read the Workers Issue for `repair.not_fired`. Fix the cause, then [fire by hand](#fire-one-by-hand), or repair it yourself.                                       |
-| "A repair was tried for this failure before, and it has come again. …"                        | The same failure after its issue was closed, and a repair had been tried for it (it may have ended without a pull request). Nothing was fired, and the operator is emailed.                                                                   | Read the earlier pull request if there was one, and find why the fix did not hold. A person repairs it, or fires once by hand.                                     |
-| "A repair is proposed in #N. …"                                                               | The session opened pull request N and the ops Worker found it to be the repair's. The line's "read by a second session" is the Review workflow's one comment on the pull request; the ops Worker starts no second session. CI runs on it too. | A person reads the pull request and the tests, and merges it or closes it. The Review comment is advice only. Nothing merges by itself. Release as for any change. |
-| "The session found nothing in the code to fix. …"                                             | The session ended with "nothing in the code to fix". Its reasons are its own comment on the issue.                                                                                                                                            | Read its comment. If it is right, close the issue. If not, [fire by hand](#fire-one-by-hand) or repair it yourself.                                                |
-| "The session could not explain this failure. A person is needed."                             | The session ended with "a person is needed", and the operator is emailed. Its comment says what would help.                                                                                                                                   | Read its comment and the alert's runbook, and work from the [Bounds](README.md#bounds).                                                                            |
-| "Repairs have started 5 times in a day, so none starts for this failure. A person is needed." | Five repairs began in the last 24 hours, so this one did not, and no row was made. The operator is emailed once for the issue. A person-made fire by hand does not look at the cap, but it counts towards it.                                 | Repair it yourself, or [fire by hand](#fire-one-by-hand) once you have read the alert. Repairs start again by themselves as the day passes.                        |
+| The issue says                                                                                | It means                                                                                                                                                                                                                                      | What to do                                                                                                                                               |
+| --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| "A repair has started: a session is reading the evidence. …"                                  | The routine was fired and answered with a session.                                                                                                                                                                                            | Nothing. It ends in a pull request, or a line below.                                                                                                     |
+| "A repair could not be started. A person is needed."                                          | The routine did not start: its token, id or the 30 an hour, or the network. The ops Worker logs `repair.not_fired` and emails the operator.                                                                                                   | Read the Workers Issue for `repair.not_fired`. Fix the cause, then [fire by hand](#fire-one-by-hand), or repair it yourself.                             |
+| "A repair was tried for this failure before, and it has come again. …"                        | The same failure after its issue was closed, and a repair had been tried for it (it may have ended without a pull request). Nothing was fired, and the operator is emailed.                                                                   | Read the earlier pull request if there was one, and find why the fix did not hold. A person repairs it, or fires once by hand.                           |
+| "A repair is proposed in #N. …"                                                               | The session opened pull request N and the ops Worker found it to be the repair's. The line's "read by a second session" is the Review workflow's one comment on the pull request; the ops Worker starts no second session. CI runs on it too. | Nothing yet: the gate looks again as the checks finish. It ends in one of the three lines below, or the pull request stays as it is until a person acts. |
+| "Pull request #N was merged by the repair rules. …"                                           | Every rule of the gate held, and the ops Worker merged it (squash). The operator is emailed. It goes to the staging library; production waits for the owner.                                                                                  | Look at the staging library, then release to production as for any change.                                                                               |
+| "Pull request #N was merged by a person."                                                     | A person merged it. The ops Worker only records it.                                                                                                                                                                                           | Release as for any change.                                                                                                                               |
+| "Pull request #N was closed without being merged. A person is needed."                        | A person (or the session) closed it.                                                                                                                                                                                                          | Repair it yourself, or [fire by hand](#fire-one-by-hand).                                                                                                |
+| "This repair's pull request #N waits for a person: rule `<name>`."                            | A rule of the gate refused it. The name is one of the table [below](#the-merge-gate). It is said once; the ops Worker does not merge this pull request.                                                                                       | Read the pull request as for any change, and merge it, change it or close it. The rule says what to look at.                                             |
+| "The session found nothing in the code to fix. …"                                             | The session ended with "nothing in the code to fix". Its reasons are its own comment on the issue.                                                                                                                                            | Read its comment. If it is right, close the issue. If not, [fire by hand](#fire-one-by-hand) or repair it yourself.                                      |
+| "The session could not explain this failure. A person is needed."                             | The session ended with "a person is needed", and the operator is emailed. Its comment says what would help.                                                                                                                                   | Read its comment and the alert's runbook, and work from the [Bounds](README.md#bounds).                                                                  |
+| "Repairs have started 5 times in a day, so none starts for this failure. A person is needed." | Five repairs began in the last 24 hours, so this one did not, and no row was made. The operator is emailed once for the issue. A person-made fire by hand does not look at the cap, but it counts towards it.                                 | Repair it yourself, or [fire by hand](#fire-one-by-hand) once you have read the alert. Repairs start again by themselves as the day passes.              |
 
 A failure of the ops Worker itself never starts a repair, by itself or by hand: its own errors
 would otherwise start repairs of the loop.
@@ -201,6 +283,9 @@ text. Read the alert with your own key (`explain_alert` on the ops MCP, signed i
   No new failure starts a session, and a session already started is refused when it says how it
   ended ("Repairs are off."): nothing is moved or written. It is not stopped, and its row stays
   `fired`; turn repairs on again before it ends, or stop the session itself.
+- **A merge by the rules, from now on:** `set_repairs` off. The ops Worker then reads nothing of
+  GitHub and writes nothing, and a pull request stays as it is. To keep one pull request out,
+  put `hold` on its issue.
 - **One session:** stop it from the session list in Claude Code. Closing the issue does not tell
   the ops Worker anything yet; it only ends your own interest in it.
 - **The whole thing:** `set_repairs` off is the stop. Deleting the routine in Claude Code does not
@@ -225,8 +310,9 @@ scanner's, or is a failure of the ops Worker, and it needs the GitHub App and th
 ## What the session may do on GitHub
 
 Found on the first run. Not yet written: the session acts as the owner, and what its token may do
-beyond pushing a branch is not documented. Until this is filled in, nothing treats anything the
-session does on GitHub as a reason to merge or release.
+beyond pushing a branch is not documented. The gate never treats anything the session does on GitHub
+as a reason to merge, but a session that can itself merge or write a status would go round the
+gate: see [the open question on main's ruleset](#turn-it-on-once-the-owner).
 
 ## Fix prompt notes
 
