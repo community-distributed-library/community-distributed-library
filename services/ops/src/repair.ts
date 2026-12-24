@@ -10,7 +10,10 @@ import {
 	restart,
 	byId,
 	byKey,
+	claim,
+	claimed,
 	isOn,
+	release,
 	move,
 	type Ending,
 	type Repair,
@@ -269,8 +272,14 @@ export async function consider(
 ): Promise<"merged" | "waiting" | "not_yet" | "stopped" | "left"> {
 	const number = repair.pull;
 	if (repair.state !== "proposed" || number === null) return "left";
+	// A repair stops where it is while the switch is off: nothing is asked
+	// of GitHub, and nothing is written.
+	if (!(await isOn(env))) return "left";
 	const found = await facts(env, number, repair.issue, now);
 	if (found.merged) {
+		// The row as it is now: a merge the rules began carries its mark.
+		const row = await byId(env, repair.id);
+		if (!row || row.state !== "proposed") return "left";
 		const moved = await move(
 			env,
 			repair.id,
@@ -280,7 +289,8 @@ export async function consider(
 			now,
 		);
 		if (!moved) return "left";
-		await say(env, repair.issue, LINES.merged_by_hand(number), now);
+		if (claimed(row)) await merged(env, row, number, now);
+		else await say(env, repair.issue, LINES.merged_by_hand(number), now);
 		return "merged";
 	}
 	if (!found.open) {
@@ -296,7 +306,7 @@ export async function consider(
 		await say(env, repair.issue, LINES.closed(number), now);
 		return "stopped";
 	}
-	const verdict = judge(found, await isOn(env));
+	const verdict = judge(found, true);
 	if (verdict.decision === "not_yet") return "not_yet";
 	if (verdict.decision === "wait") {
 		const moved = await move(
@@ -316,8 +326,14 @@ export async function consider(
 		await say(env, repair.issue, LINES.waiting(number, verdict.rule), now);
 		return "waiting";
 	}
+	// Marked before GitHub is asked, so a merge that is not written down
+	// is still known for the rules' own.
+	if (!(await claim(env, repair.id))) return "left";
 	const done = await merge(env, number, found.head, now);
-	if (!done.merged) return "not_yet";
+	if (!done.merged) {
+		await release(env, repair.id);
+		return "not_yet";
+	}
 	const moved = await move(
 		env,
 		repair.id,
@@ -327,6 +343,17 @@ export async function consider(
 		now,
 	);
 	if (!moved) return "left";
+	await merged(env, repair, number, now);
+	return "merged";
+}
+
+/** What a merge by the rules says and does, once its row has moved. */
+async function merged(
+	env: Env,
+	repair: Repair,
+	number: number,
+	now: number,
+): Promise<void> {
 	log.info("repair.merged", { repair: repair.id, pull: number });
 	await say(env, repair.issue, LINES.merged(number), now);
 	if (env.ALERTS_EMAIL)
@@ -339,5 +366,4 @@ export async function consider(
 			},
 			"repair.not_mailed",
 		);
-	return "merged";
 }

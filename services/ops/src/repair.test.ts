@@ -474,7 +474,8 @@ describe("ending a repair", () => {
 describe("the gate acts", () => {
 	let pulls: Record<string, unknown>;
 	let merges: { sha: string }[];
-	let mergeAnswer: () => Response;
+	let mergeAnswer: () => Response | Promise<Response>;
+	let onMerge: (() => Promise<void>) | null;
 	const good = () => ({
 		state: "open",
 		draft: false,
@@ -502,6 +503,7 @@ describe("the gate acts", () => {
 	beforeEach(() => {
 		pulls = good();
 		merges = [];
+		onMerge = null;
 		mergeAnswer = () => Response.json({ sha: "merge-sha" });
 		const base = globalThis.fetch;
 		vi.stubGlobal(
@@ -510,7 +512,10 @@ describe("the gate acts", () => {
 				const path = new URL(url).pathname;
 				if (init?.method === "PUT" && path.endsWith("/pulls/12/merge")) {
 					merges.push(JSON.parse(String(init.body)));
-					return mergeAnswer();
+					const hook = onMerge;
+					onMerge = null;
+					await hook?.();
+					return await mergeAnswer();
 				}
 				if (path.endsWith("/pulls/12")) return Response.json(pulls);
 				if (path.endsWith("/pulls/12/files"))
@@ -644,14 +649,98 @@ describe("the gate acts", () => {
 	});
 	it("writes nothing when the row moved while GitHub merged", async () => {
 		const row = await proposedRepair();
-		mergeAnswer = () => {
-			void e.DB.prepare("UPDATE repairs SET state = 'stopped' WHERE id = ?")
+		mergeAnswer = async () => {
+			await e.DB.prepare("UPDATE repairs SET state = 'stopped' WHERE id = ?")
 				.bind(row.id)
 				.run();
 			return Response.json({ sha: "merge-sha" });
 		};
-		await new Promise((done) => setTimeout(done, 0));
 		expect(await consider(e, row, 300)).toBe("left");
+		expect(comments).toHaveLength(0);
+		expect(sent).toHaveLength(0);
+	});
+	it("says merged by the rules, once, when a second delivery reads the merge before the first records it", async () => {
+		const row = await proposedRepair();
+		onMerge = async () => {
+			pulls = {
+				...good(),
+				state: "closed",
+				merged: true,
+				merge_commit_sha: "merge-sha",
+			};
+			expect(await consider(e, row, 300)).toBe("merged");
+		};
+		expect(await consider(e, row, 300)).toBe("left");
+		expect(comments).toEqual([LINES.merged(12)]);
+		expect(sent).toHaveLength(1);
+		expect(await byId(e, row.id)).toMatchObject({
+			state: "merged",
+			merged_sha: "merge-sha",
+		});
+	});
+	it("still says merged by the rules when the claim is there and the merge was not recorded", async () => {
+		const row = await proposedRepair();
+		await e.DB.prepare("UPDATE repairs SET reason = 'merging' WHERE id = ?")
+			.bind(row.id)
+			.run();
+		pulls = {
+			...good(),
+			state: "closed",
+			merged: true,
+			merge_commit_sha: "merge-sha",
+		};
+		expect(await consider(e, row, 300)).toBe("merged");
+		expect(comments).toEqual([LINES.merged(12)]);
+		expect(sent).toHaveLength(1);
+	});
+	it("clears the claim when GitHub says not yet", async () => {
+		const row = await proposedRepair();
+		mergeAnswer = () => Response.json({}, { status: 409 });
+		expect(await consider(e, row, 300)).toBe("not_yet");
+		expect((await byId(e, row.id))!.reason).toBeNull();
+		pulls = {
+			...good(),
+			state: "closed",
+			merged: true,
+			merge_commit_sha: "by-hand",
+		};
+		expect(await consider(e, (await byId(e, row.id))!, 300)).toBe("merged");
+		expect(comments).toEqual([LINES.merged_by_hand(12)]);
+		expect(sent).toHaveLength(0);
+	});
+	it("does nothing at all while the switch is off", async () => {
+		const row = await proposedRepair();
+		await turn(e, false);
+		vi.mocked(fetch).mockClear();
+		expect(await consider(e, row, 300)).toBe("left");
+		expect(fetch).not.toHaveBeenCalled();
+		expect(await byId(e, row.id)).toMatchObject({
+			state: "proposed",
+			reason: null,
+		});
+		expect(comments).toHaveLength(0);
+		expect(sent).toHaveLength(0);
+	});
+	it("throws, and leaves the row proposed, when GitHub fails on the facts", async () => {
+		const row = await proposedRepair();
+		const ask = globalThis.fetch;
+		vi.stubGlobal(
+			"fetch",
+			vi.fn(async (url: string, init: RequestInit) =>
+				new URL(url).pathname.endsWith("/pulls/12")
+					? Response.json({}, { status: 500 })
+					: ask(url, init),
+			),
+		);
+		await expect(consider(e, row, 300)).rejects.toThrow();
+		expect((await byId(e, row.id))!.state).toBe("proposed");
+		expect(comments).toHaveLength(0);
+	});
+	it("throws, and leaves the row proposed, when GitHub fails on the merge", async () => {
+		const row = await proposedRepair();
+		mergeAnswer = () => Response.json({}, { status: 500 });
+		await expect(consider(e, row, 300)).rejects.toThrow();
+		expect((await byId(e, row.id))!.state).toBe("proposed");
 		expect(comments).toHaveLength(0);
 		expect(sent).toHaveLength(0);
 	});
