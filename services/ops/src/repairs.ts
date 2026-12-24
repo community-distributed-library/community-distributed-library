@@ -69,16 +69,28 @@ export async function begin(
 	return meta.changes === 1 ? byId(env, id) : null;
 }
 
-/** As `begin`, replacing any row: the owner fires again by hand. */
+/**
+ * As `begin`, replacing any row: the owner fires again by hand. One
+ * statement, so no moment has the failure without a row.
+ */
 export async function restart(
 	env: Env,
 	given: Given,
 	now: number,
 ): Promise<Repair> {
-	await env.DB.prepare("DELETE FROM repairs WHERE key = ?")
-		.bind(given.key)
+	const id = crypto.randomUUID();
+	await env.DB.prepare(
+		`INSERT INTO repairs (key, id, issue, alert, state, fired_at, changed_at)
+		 VALUES (?, ?, ?, ?, 'fired', ?, ?)
+		 ON CONFLICT (key) DO UPDATE SET
+		   id = excluded.id, issue = excluded.issue, alert = excluded.alert,
+		   state = 'fired', reason = NULL, session = NULL, pull = NULL,
+		   merged_sha = NULL, fired_at = excluded.fired_at,
+		   changed_at = excluded.changed_at`,
+	)
+		.bind(given.key, id, given.issue, given.alert, now, now)
 		.run();
-	return (await begin(env, given, now))!;
+	return (await byId(env, id))!;
 }
 
 export function byId(env: Env, id: string): Promise<Repair | null> {

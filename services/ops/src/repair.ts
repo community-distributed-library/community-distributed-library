@@ -1,9 +1,18 @@
 import { log } from "@cdl/contracts";
 import type { Env } from "./env.ts";
-import { comment } from "./github.ts";
+import { comment, pull } from "./github.ts";
 import { mailEach } from "./relay.ts";
 import { fire } from "./routine.ts";
-import { begin, isOn, move } from "./repairs.ts";
+import {
+	begin,
+	restart,
+	byId,
+	byKey,
+	isOn,
+	move,
+	type Repair,
+	type RepairState,
+} from "./repairs.ts";
 
 /**
  * The only words the ops Worker writes to the issue about a repair. The
@@ -16,7 +25,24 @@ export const LINES = {
 	not_fired: "A repair could not be started. A person is needed.",
 	before:
 		"This failure was repaired before, and it has come again. Nothing is tried a second time: a person is needed.",
+	proposed: (pull: number) =>
+		`A repair is proposed in #${pull}. It is read by a second session, and waits for the owner to merge it.`,
+	nothing_to_fix:
+		"The session found nothing in the code to fix. Its reasons are in its own comment. A person closes this, or asks again.",
+	person_needed:
+		"The session could not explain this failure. A person is needed.",
 } as const;
+
+/** How a fixer's session ended. */
+export type Ending = "pull_request" | "nothing_to_fix" | "person_needed";
+export const ENDINGS: Ending[] = [
+	"pull_request",
+	"nothing_to_fix",
+	"person_needed",
+];
+
+/** A second alert this soon after the first is a race between the two, not a recurrence. */
+const RACE = 300;
 
 type Outcome = "fired" | "not_fired" | "before" | "nothing";
 
@@ -48,6 +74,10 @@ export async function start(
 	if (!given.fresh) return "nothing";
 	const repair = await begin(env, given, now);
 	if (!repair) {
+		const held = await byKey(env, given.key);
+		// Two alerts of one failure, a moment apart: the first one's repair is
+		// the repair; the second says nothing.
+		if (held && now - held.fired_at < RACE) return "nothing";
 		await say(env, given.issue, LINES.before, now);
 		if (env.ALERTS_EMAIL)
 			await mailEach(
@@ -61,18 +91,33 @@ export async function start(
 			);
 		return "before";
 	}
+	return launch(env, repair, given, now);
+}
+
+/** Fires the routine for a row that has begun, and says how it went. */
+async function launch(
+	env: Env,
+	repair: Repair,
+	given: { issue: number; alert: string },
+	now: number,
+): Promise<"fired" | "not_fired"> {
+	let session: string | null = null;
 	try {
-		const session = await fire(
+		session = await fire(
 			env,
 			`Alert ${given.alert}. Issue #${given.issue}. Repair ${repair.id}.`,
 		);
-		if (session) {
-			await move(env, repair.id, ["fired"], "fired", { session }, now);
-			await say(env, given.issue, LINES.fired, now);
-			return "fired";
-		}
 	} catch (error) {
 		log.error("repair.not_fired", { issue: given.issue }, error);
+	}
+	if (session) {
+		// A session is running now: what cannot be written down is its own error.
+		await move(env, repair.id, ["fired"], "fired", { session }, now).catch(
+			(error: unknown) =>
+				log.error("repair.not_recorded", { issue: given.issue }, error),
+		);
+		await say(env, given.issue, LINES.fired, now);
+		return "fired";
 	}
 	await move(
 		env,
@@ -84,4 +129,80 @@ export async function start(
 	);
 	await say(env, given.issue, LINES.not_fired, now);
 	return "not_fired";
+}
+
+/**
+ * The owner fires again by hand, whatever the switch says: the failure's
+ * row is replaced, and a new session starts.
+ */
+export async function again(
+	env: Env,
+	given: { issue: number; key: string; alert: string },
+	now: number,
+): Promise<"fired" | "not_fired"> {
+	return launch(env, await restart(env, given, now), given, now);
+}
+
+const REFUSED = "That repair is not waiting for an ending.";
+const NOT_OURS = "That pull request is not this repair's.";
+
+/** The fixer's ending. Throws, and moves nothing, when it does not hold. */
+export async function end(
+	env: Env,
+	given: { id: string; ending: Ending; pull?: number },
+	now: number,
+): Promise<{ state: RepairState }> {
+	if (!ENDINGS.includes(given.ending)) throw new Error("Unknown ending.");
+	// An id it does not know and one that has ended are refused alike.
+	const row = await byId(env, given.id);
+	if (!row || row.state !== "fired") throw new Error(REFUSED);
+	if (given.ending === "pull_request") {
+		const number = given.pull;
+		if (!Number.isInteger(number) || number === undefined || number < 1)
+			throw new Error(NOT_OURS);
+		const found = await pull(env, number, now);
+		const taken = await env.DB.prepare(
+			"SELECT 1 AS taken FROM repairs WHERE pull = ? AND id != ?",
+		)
+			.bind(number, row.id)
+			.first();
+		if (
+			taken ||
+			!found.open ||
+			!found.ours ||
+			!found.branch.startsWith("claude/") ||
+			!(found.openedAt >= row.fired_at) ||
+			!found.body.includes(`Repair ${row.id}`)
+		)
+			throw new Error(NOT_OURS);
+		if (
+			!(await move(env, row.id, ["fired"], "proposed", { pull: number }, now))
+		)
+			throw new Error(REFUSED);
+		await say(env, row.issue, LINES.proposed(number), now);
+		return { state: "proposed" };
+	}
+	if (
+		!(await move(
+			env,
+			row.id,
+			["fired"],
+			"stopped",
+			{ reason: given.ending },
+			now,
+		))
+	)
+		throw new Error(REFUSED);
+	await say(env, row.issue, LINES[given.ending], now);
+	if (given.ending === "person_needed" && env.ALERTS_EMAIL)
+		await mailEach(
+			env,
+			[env.ALERTS_EMAIL],
+			{
+				subject: "A repair stopped: a person is needed",
+				text: `The session repairing issue #${row.issue} could not explain the failure. A person is needed.`,
+			},
+			"repair.not_mailed",
+		);
+	return { state: "stopped" };
 }

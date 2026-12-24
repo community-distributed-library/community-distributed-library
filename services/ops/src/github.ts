@@ -192,3 +192,41 @@ export async function ticket(
 		.run();
 	return { issue, key, fresh: true };
 }
+
+/**
+ * What the gate needs to know of a pull request, asked of GitHub. The app
+ * needs `Pull requests: read` for it.
+ */
+export async function pull(
+	env: Env,
+	number: number,
+	now = Math.floor(Date.now() / 1000),
+): Promise<{
+	open: boolean;
+	ours: boolean;
+	branch: string;
+	body: string;
+	openedAt: number;
+}> {
+	if (!configured(env)) throw new Error("No GitHub App is set up.");
+	const ask = await github(env, now);
+	const found = (await ask("GET", `/pulls/${number}`).catch(
+		(error: unknown) => {
+			if (error instanceof Error && error.message.endsWith("403"))
+				throw new Error("The GitHub App may not read pull requests.");
+			throw error;
+		},
+	)) as {
+		state?: string;
+		head?: { ref?: string; repo?: { full_name?: string } | null };
+		body?: string | null;
+		created_at?: string;
+	};
+	return {
+		open: found.state === "open",
+		ours: found.head?.repo?.full_name === env.GITHUB_REPOSITORY,
+		branch: String(found.head?.ref ?? ""),
+		body: String(found.body ?? ""),
+		openedAt: Math.floor(Date.parse(String(found.created_at)) / 1000),
+	};
+}

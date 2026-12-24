@@ -9,8 +9,8 @@ import {
 } from "vitest";
 import { database } from "../test/d1";
 import type { Env } from "./env.ts";
-import { LINES, start } from "./repair.ts";
-import { byKey, turn } from "./repairs.ts";
+import { end, LINES, start } from "./repair.ts";
+import { begin, byId, byKey, turn } from "./repairs.ts";
 
 let privateKey = "";
 beforeAll(async () => {
@@ -36,18 +36,26 @@ let sent: { to: string; subject: string; text: string }[];
 let fires: string[];
 let comments: string[];
 let routine: "ok" | "refuses";
+let pr: Record<string, unknown>;
+let repairId = "";
 
 /** What the ops Worker may write to GitHub of its own: the string values of LINES. */
 const sentences = () =>
 	(Object.values(LINES) as unknown[]).filter(
 		(line): line is string => typeof line === "string",
 	);
+/** One of those, or the line that names a pull request (and only a number). */
+const said = (body: string) =>
+	sentences().includes(body) ||
+	body ===
+		LINES.proposed(Number(/^A repair is proposed in #(\d+)\./.exec(body)?.[1]));
 
 beforeEach(async () => {
 	sent = [];
 	fires = [];
 	comments = [];
 	routine = "ok";
+	pr = {};
 	e = {
 		DB: database(),
 		FROM_ADDRESS: "library@example.org",
@@ -70,6 +78,25 @@ beforeEach(async () => {
 		vi.fn(async (url: string, init: RequestInit) => {
 			if (url.endsWith("/access_tokens"))
 				return Response.json({ token: "a pass" });
+			if (url.includes("/pulls/")) {
+				const one = {
+					open: true,
+					ours: true,
+					branch: "claude/fix-it",
+					body: `Repair ${repairId}`,
+					openedAt: 150,
+					...pr,
+				};
+				return Response.json({
+					state: one.open ? "open" : "closed",
+					head: {
+						ref: one.branch,
+						repo: { full_name: one.ours ? "example/library" : "fork/library" },
+					},
+					body: one.body,
+					created_at: new Date(Number(one.openedAt) * 1000).toISOString(),
+				});
+			}
 			if (url.includes("/issues/"))
 				return (
 					comments.push(JSON.parse(String(init.body)).body),
@@ -150,7 +177,7 @@ describe("starting a repair", () => {
 		await start(e, given(), 100);
 		comments.length = 0;
 		fires.length = 0;
-		expect(await start(e, given({ issue: 9, alert: "a2" }), 200)).toBe(
+		expect(await start(e, given({ issue: 9, alert: "a2" }), 1000)).toBe(
 			"before",
 		);
 		expect(fires).toHaveLength(0);
@@ -182,8 +209,154 @@ describe("starting a repair", () => {
 		await start(e, given({ key: "k1", alert: "name-of-an-alert" }), 100);
 		routine = "refuses";
 		await start(e, given({ key: "k2", alert: "name-of-an-alert" }), 100);
-		await start(e, given({ key: "k1", issue: 9 }), 200);
+		await start(e, given({ key: "k1", issue: 9 }), 1000);
 		expect(comments).toHaveLength(3);
-		for (const body of comments) expect(sentences()).toContain(body);
+		for (const body of comments) expect(said(body)).toBe(true);
+	});
+});
+
+describe("starting a repair: what it tells apart", () => {
+	it("says nothing for an alert that lost to another a moment before", async () => {
+		await start(e, given(), 100);
+		comments.length = 0;
+		sent.length = 0;
+		expect(await start(e, given({ issue: 9, alert: "a2" }), 399)).toBe(
+			"nothing",
+		);
+		expect(comments).toHaveLength(0);
+		expect(sent).toHaveLength(0);
+		expect(fires).toHaveLength(1);
+	});
+	it("does not call a session that is running not fired when it cannot be written down", async () => {
+		const real = e.DB;
+		e = {
+			...e,
+			DB: {
+				prepare: (sql: string) => {
+					if (sql.startsWith("UPDATE repairs")) throw new Error("D1 is down");
+					return real.prepare(sql);
+				},
+			} as unknown as D1Database,
+		} as Env;
+		expect(await start(e, given(), 100)).toBe("fired");
+		expect(fires).toHaveLength(1);
+		expect(comments).toEqual([LINES.fired]);
+		expect(comments).not.toContain(LINES.not_fired);
+	});
+});
+
+describe("ending a repair", () => {
+	const fired = async () => {
+		await start(e, given(), 100);
+		comments.length = 0;
+		repairId = (await byKey(e, "k1"))!.id;
+		return repairId;
+	};
+	it("takes a pull request that is the repair's own", async () => {
+		const id = await fired();
+		expect(await end(e, { id, ending: "pull_request", pull: 12 }, 200)).toEqual(
+			{ state: "proposed" },
+		);
+		expect(await byId(e, id)).toMatchObject({ state: "proposed", pull: 12 });
+		expect(comments).toEqual([LINES.proposed(12)]);
+	});
+	it.each([
+		["from a fork", { ours: false }],
+		["on a branch that is not claude/…", { branch: "fix/x" }],
+		["opened before the repair was fired", { openedAt: 99 }],
+		["without the repair's id", { body: "A fix." }],
+		["already closed", { open: false }],
+	])("refuses a pull request %s", async (_name, change) => {
+		const id = await fired();
+		pr = change;
+		await expect(
+			end(e, { id, ending: "pull_request", pull: 12 }, 200),
+		).rejects.toThrow();
+		expect((await byId(e, id))!.state).toBe("fired");
+		expect(comments).toHaveLength(0);
+	});
+	it("refuses a pull number that is not a positive whole number", async () => {
+		const id = await fired();
+		for (const pull of [undefined, 0, -1, 1.5, Number.NaN])
+			await expect(
+				end(
+					e,
+					{
+						id,
+						ending: "pull_request",
+						...(pull === undefined ? {} : { pull }),
+					},
+					200,
+				),
+			).rejects.toThrow();
+		expect((await byId(e, id))!.state).toBe("fired");
+	});
+	it("refuses a pull request another repair has", async () => {
+		const id = await fired();
+		await begin(e, { key: "k2", issue: 8, alert: "a2" }, 100);
+		const other = (await byKey(e, "k2"))!;
+		await e.DB.prepare("UPDATE repairs SET pull = 12 WHERE id = ?")
+			.bind(other.id)
+			.run();
+		await expect(
+			end(e, { id, ending: "pull_request", pull: 12 }, 200),
+		).rejects.toThrow();
+		expect((await byId(e, id))!.state).toBe("fired");
+	});
+	it("refuses an id it does not know, and one that has ended, in the same words", async () => {
+		const id = await fired();
+		const unknown = await end(
+			e,
+			{ id: "not-an-id", ending: "nothing_to_fix" },
+			200,
+		).catch((error: Error) => error.message);
+		await end(e, { id, ending: "nothing_to_fix" }, 200);
+		const ended = await end(e, { id, ending: "nothing_to_fix" }, 201).catch(
+			(error: Error) => error.message,
+		);
+		expect(unknown).toEqual(expect.any(String));
+		expect(ended).toBe(unknown);
+		expect(comments).toEqual([LINES.nothing_to_fix]);
+	});
+	it("stops, and tells the operator, when a person is needed", async () => {
+		const id = await fired();
+		expect(await end(e, { id, ending: "person_needed" }, 200)).toEqual({
+			state: "stopped",
+		});
+		expect(await byId(e, id)).toMatchObject({
+			state: "stopped",
+			reason: "person_needed",
+		});
+		expect(comments).toEqual([LINES.person_needed]);
+		expect(sent).toHaveLength(1);
+		expect(sent[0]).toMatchObject({
+			to: "operator@example.org",
+			subject: "A repair stopped: a person is needed",
+		});
+	});
+	it("stops quietly when there is nothing to fix", async () => {
+		const id = await fired();
+		await end(e, { id, ending: "nothing_to_fix" }, 200);
+		expect(await byId(e, id)).toMatchObject({
+			state: "stopped",
+			reason: "nothing_to_fix",
+		});
+		expect(comments).toEqual([LINES.nothing_to_fix]);
+		expect(sent).toHaveLength(0);
+	});
+	it("says the GitHub App may not read pull requests when GitHub refuses", async () => {
+		const id = await fired();
+		const ask = globalThis.fetch;
+		vi.stubGlobal(
+			"fetch",
+			vi.fn(async (url: string, init: RequestInit) =>
+				url.includes("/pulls/")
+					? Response.json({}, { status: 403 })
+					: ask(url, init),
+			),
+		);
+		await expect(
+			end(e, { id, ending: "pull_request", pull: 12 }, 200),
+		).rejects.toThrow("The GitHub App may not read pull requests.");
 	});
 });

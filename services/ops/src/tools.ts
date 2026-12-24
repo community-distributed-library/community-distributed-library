@@ -1,5 +1,9 @@
 import { CHECK_RUNBOOKS } from "@cdl/contracts";
 import { starve } from "./evidence.ts";
+import { configured, ticket } from "./github.ts";
+import { again, end, ENDINGS, type Ending } from "./repair.ts";
+import { turn } from "./repairs.ts";
+import { isScanner } from "./relay.ts";
 import { core, libraries, type Env, type Library } from "./env.ts";
 
 /**
@@ -528,6 +532,116 @@ export const TOOLS: Tool[] = [
 					ask: "Ask the operator, then call again with confirm: true.",
 				};
 			return (await core(env, lib).opsTakeBackup()) ?? { failed: true };
+		},
+	},
+	{
+		name: "repair_outcome",
+		fixer: true,
+		description:
+			"Say how a repair session ended: a pull request (with its number), nothing in the code to fix, or a person needed. Call it once, last. The repair id is the one in your instructions.",
+		inputSchema: {
+			type: "object",
+			properties: {
+				repair: { type: "string", description: "The repair id you were given" },
+				outcome: {
+					type: "string",
+					enum: ENDINGS,
+					description: "pull_request, nothing_to_fix or person_needed",
+				},
+				pull: {
+					type: "integer",
+					description: "The pull request's number, for pull_request",
+				},
+			},
+			required: ["repair", "outcome"],
+		},
+		async run(env, args) {
+			if (
+				typeof args.repair !== "string" ||
+				!ENDINGS.includes(args.outcome as Ending)
+			)
+				throw new Error("Say the repair, and how it ended.");
+			return end(
+				env,
+				{
+					id: args.repair,
+					ending: args.outcome as Ending,
+					...(typeof args.pull === "number" ? { pull: args.pull } : {}),
+				},
+				Math.floor(Date.now() / 1000),
+			);
+		},
+	},
+	{
+		name: "set_repairs",
+		description:
+			"Turn the repair loop on or off: while on, a failure that becomes a GitHub issue starts a private session that looks for its cause and proposes a fix. It runs with nobody watching. Ask the operator first; call with confirm: true once they agree.",
+		inputSchema: {
+			type: "object",
+			properties: {
+				on: { type: "boolean", description: "true to turn repairs on" },
+				confirm,
+			},
+			required: ["on"],
+		},
+		async run(env, args) {
+			if (typeof args.on !== "boolean")
+				throw new Error("Say on: true or false.");
+			if (args.confirm !== true)
+				return {
+					wouldRun: `turn repairs ${args.on ? "on" : "off"}`,
+					ask: "Ask the operator, then call again with confirm: true.",
+				};
+			await turn(env, args.on);
+			return { repairs: args.on ? "on" : "off" };
+		},
+	},
+	{
+		name: "repair_alert",
+		description:
+			"Start a repair for one alert by hand, whatever the switch says: it makes or finds the alert's GitHub issue, replaces any earlier repair of that failure, and starts a session. Only an Issue alert that is not a scanner's. Ask the operator first; call with confirm: true once they agree.",
+		inputSchema: {
+			type: "object",
+			properties: {
+				id: { type: "string", description: "The alert's id (list_alerts)" },
+				confirm,
+			},
+			required: ["id"],
+		},
+		async run(env, args) {
+			const alert = await env.DB.prepare(
+				"SELECT id, name, text, alert_type FROM alerts WHERE id = ?",
+			)
+				.bind(String(args.id))
+				.first<{
+					id: string;
+					name: string;
+					text: string;
+					alert_type: string | null;
+				}>();
+			if (
+				!alert ||
+				alert.alert_type !== "workers_observability_real_time_issue" ||
+				isScanner(alert.name)
+			)
+				throw new Error("That is not an alert a repair can start from.");
+			if (!configured(env)) throw new Error("No GitHub App is set up.");
+			if (!env.ROUTINE_ID || !env.ROUTINE_TOKEN)
+				throw new Error("No routine is set up.");
+			if (args.confirm !== true)
+				return {
+					wouldRun: `a repair of alert ${alert.id}, on its GitHub issue`,
+					ask: "Ask the operator, then call again with confirm: true.",
+				};
+			const now = Math.floor(Date.now() / 1000);
+			const made = await ticket(env, alert, now);
+			if (!made) throw new Error("No GitHub App is set up.");
+			const outcome = await again(
+				env,
+				{ issue: made.issue, key: made.key, alert: alert.id },
+				now,
+			);
+			return { issue: made.issue, outcome };
 		},
 	},
 ];

@@ -1,4 +1,6 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { database } from "../test/d1";
+import { byKey, isOn, byId } from "./repairs.ts";
 import { digest, sendDigest } from "./digest.ts";
 import type { Env, LibraryStatus } from "./env.ts";
 import worker, { answer, callerOf } from "./index.ts";
@@ -290,6 +292,7 @@ describe("the ops MCP", () => {
 			"library_trends",
 			"query_events",
 			"recent_deploys",
+			"repair_outcome",
 			"sampling_status",
 		]);
 		for (const name of [
@@ -297,6 +300,8 @@ describe("the ops MCP", () => {
 			"take_backup",
 			"list_alerts",
 			"delivery_trace",
+			"set_repairs",
+			"repair_alert",
 		]) {
 			const refused = (await answer(
 				e,
@@ -344,7 +349,7 @@ describe("the ops MCP", () => {
 			body: list,
 		});
 		expect(byHeader.status).toBe(200);
-		expect(await names(byHeader)).toHaveLength(9);
+		expect(await names(byHeader)).toHaveLength(10);
 		const operator = await send("/mcp", {
 			method: "POST",
 			headers: {
@@ -430,7 +435,7 @@ describe("the ops MCP", () => {
 		});
 		expect(granted.status).toBe(200);
 		const seen = await names(granted);
-		expect(seen).toHaveLength(9);
+		expect(seen).toHaveLength(10);
 		expect(seen).not.toContain("run_check");
 	});
 
@@ -753,5 +758,197 @@ describe("the weekly digest", () => {
 	it("is not sent where no mail is set up", async () => {
 		const { env: e } = env();
 		expect(await sendDigest(e)).toBe(0);
+	});
+});
+
+describe("the repair tools", () => {
+	let privateKey = "";
+	beforeAll(async () => {
+		const pair = (await crypto.subtle.generateKey(
+			{
+				name: "RSASSA-PKCS1-v1_5",
+				modulusLength: 2048,
+				publicExponent: new Uint8Array([1, 0, 1]),
+				hash: "SHA-256",
+			},
+			true,
+			["sign", "verify"],
+		)) as CryptoKeyPair;
+		const der = (await crypto.subtle.exportKey(
+			"pkcs8",
+			pair.privateKey,
+		)) as ArrayBuffer;
+		privateKey = `-----BEGIN PRIVATE KEY-----\n${btoa(String.fromCharCode(...new Uint8Array(der)))}\n-----END PRIVATE KEY-----\n`;
+	});
+	afterEach(() => vi.unstubAllGlobals());
+
+	const ISSUE = "workers_observability_real_time_issue";
+	async function setup(extra: Partial<Env> = {}) {
+		const { env: base } = env();
+		const e = {
+			...base,
+			DB: database(),
+			ALERTS_EMAIL: "operator@example.org",
+			GITHUB_REPOSITORY: "example/library",
+			GITHUB_APP_ID: "12",
+			GITHUB_INSTALLATION: "34",
+			GITHUB_APP_KEY: privateKey,
+			ROUTINE_ID: "trig_1",
+			ROUTINE_TOKEN: "the-routines-token",
+			...extra,
+		} as Env;
+		const fires: string[] = [];
+		let issues = 0;
+		vi.stubGlobal(
+			"fetch",
+			vi.fn(async (url: string, init: RequestInit) => {
+				if (url.endsWith("/access_tokens"))
+					return Response.json({ token: "a pass" });
+				if (url.endsWith("/issues"))
+					return Response.json({ number: 40 + ++issues }, { status: 201 });
+				if (url.includes("/issues/")) return Response.json({}, { status: 201 });
+				fires.push(JSON.parse(String(init.body)).text);
+				return Response.json({ claude_code_session_id: "session_1" });
+			}),
+		);
+		const alert = async (
+			id: string,
+			name = "Many errors (our-street-core)",
+			type = ISSUE,
+		) =>
+			e.DB.prepare(
+				"INSERT INTO alerts (id, received_at, library, name, alert_type, text) VALUES (?, 1, NULL, ?, ?, 'text')",
+			)
+				.bind(id, name, type)
+				.run();
+		return { e, fires, alert };
+	}
+	const text = (reply: unknown) =>
+		(reply as { result: { content: { text: string }[] } }).result.content[0]!
+			.text;
+
+	it("turns the switch only once the operator has agreed", async () => {
+		const { e } = await setup();
+		const asked = await call(e, "set_repairs", { on: true });
+		expect(JSON.parse(text(asked)).wouldRun).toEqual(expect.any(String));
+		expect(await isOn(e)).toBe(false);
+		await call(e, "set_repairs", { on: true, confirm: true });
+		expect(await isOn(e)).toBe(true);
+		await call(e, "set_repairs", { on: false, confirm: true });
+		expect(await isOn(e)).toBe(false);
+	});
+	it("fires by hand with the loop off, and replaces a row that had ended", async () => {
+		const { e, fires, alert } = await setup();
+		await alert("a1");
+		const asked = await call(e, "repair_alert", { id: "a1" });
+		expect(JSON.parse(text(asked)).wouldRun).toEqual(expect.any(String));
+		expect(fires).toHaveLength(0);
+
+		const first = JSON.parse(
+			text(await call(e, "repair_alert", { id: "a1", confirm: true })),
+		);
+		expect(first).toEqual({ issue: 41, outcome: "fired" });
+		expect(fires).toHaveLength(1);
+		const row = (await e.DB.prepare("SELECT * FROM repairs").first<{
+			id: string;
+			key: string;
+		}>())!;
+		await e.DB.prepare(
+			"UPDATE repairs SET state = 'stopped', reason = 'person_needed' WHERE id = ?",
+		)
+			.bind(row.id)
+			.run();
+		await call(e, "repair_alert", { id: "a1", confirm: true });
+		expect(fires).toHaveLength(2);
+		const again = (await byKey(e, row.key))!;
+		expect(again).toMatchObject({
+			state: "fired",
+			reason: null,
+			session: "session_1",
+		});
+		expect(again.id).not.toBe(row.id);
+	});
+	it("refuses an alert that is not there, is not an Issue, or is a scanner's", async () => {
+		const { e, fires, alert } = await setup();
+		await alert("a2", "Many errors (our-street-core)", "certificate");
+		await alert("a3", "Potential vulnerability scan (our-street-web)");
+		for (const id of ["nope", "a2", "a3"]) {
+			const reply = (await call(e, "repair_alert", { id, confirm: true }))
+				.result;
+			expect(reply.isError).toBe(true);
+		}
+		expect(fires).toHaveLength(0);
+	});
+	it("says which of the GitHub App and the routine is missing", async () => {
+		const noApp = await setup({ GITHUB_APP_KEY: "" });
+		await noApp.alert("a1");
+		const one = (
+			await call(noApp.e, "repair_alert", { id: "a1", confirm: true })
+		).result;
+		expect(one.isError).toBe(true);
+		expect(one.content[0]!.text).toMatch(/GitHub App/);
+		const noRoutine = await setup({ ROUTINE_ID: "" });
+		await noRoutine.alert("a1");
+		const two = (
+			await call(noRoutine.e, "repair_alert", { id: "a1", confirm: true })
+		).result;
+		expect(two.isError).toBe(true);
+		expect(two.content[0]!.text).toMatch(/routine/);
+		expect(noRoutine.fires).toHaveLength(0);
+	});
+	it("gives the fixer repair_outcome, and answers only the state", async () => {
+		const { e, alert } = await setup();
+		await alert("a1");
+		await call(e, "repair_alert", { id: "a1", confirm: true });
+		const row = (await e.DB.prepare("SELECT id FROM repairs").first<{
+			id: string;
+		}>())!;
+		const reply = (await answer(
+			e,
+			{
+				jsonrpc: "2.0",
+				id: 3,
+				method: "tools/call",
+				params: {
+					name: "repair_outcome",
+					arguments: { repair: row.id, outcome: "nothing_to_fix" },
+				},
+			},
+			"fixer",
+		)) as { result: { content: { text: string }[] } };
+		expect(JSON.parse(reply.result.content[0]!.text)).toEqual({
+			state: "stopped",
+		});
+		expect((await byId(e, row.id))!.state).toBe("stopped");
+	});
+	it("refuses an outcome it does not know, with the same words as an unknown id", async () => {
+		const { e } = await setup();
+		const one = (
+			await call(e, "repair_outcome", { repair: "x", outcome: "fixed" })
+		).result;
+		expect(one.isError).toBe(true);
+		const unknown = (
+			await call(e, "repair_outcome", { repair: "x", outcome: "person_needed" })
+		).result;
+		expect(unknown.isError).toBe(true);
+	});
+	it("gives each caller instructions for the tools it has", async () => {
+		const { e } = await setup();
+		const ask = async (caller: "operator" | "fixer") =>
+			(
+				(await answer(
+					e,
+					{ jsonrpc: "2.0", id: 1, method: "initialize", params: {} },
+					caller,
+				)) as { result: { instructions: string } }
+			).result.instructions;
+		const fixer = await ask("fixer");
+		expect(fixer).toContain("repair_outcome");
+		expect(fixer).toContain("explain_alert");
+		expect(fixer).not.toContain("run_check");
+		expect(fixer).not.toContain("take_backup");
+		const operator = await ask("operator");
+		expect(operator).toContain("run_check");
+		expect(operator).toContain("set_repairs and repair_alert");
 	});
 });

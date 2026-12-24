@@ -32,6 +32,35 @@ describe("repairs", () => {
 		expect(await byId(e, first!.id)).toBeNull();
 		expect(again).toMatchObject({ issue: 9, state: "fired" });
 	});
+	it("clears what the earlier repair kept when the owner fires by hand", async () => {
+		const first = (await begin(e, { key: "k1", issue: 7, alert: "a1" }, 100))!;
+		await move(
+			e,
+			first.id,
+			["fired"],
+			"proposed",
+			{ session: "s1", pull: 12, reason: "r" },
+			110,
+		);
+		await e.DB.prepare("UPDATE repairs SET merged_sha = 'abc' WHERE id = ?")
+			.bind(first.id)
+			.run();
+		const again = await restart(e, { key: "k1", issue: 9, alert: "a2" }, 200);
+		expect(again).toMatchObject({
+			state: "fired",
+			reason: null,
+			session: null,
+			pull: null,
+			merged_sha: null,
+			fired_at: 200,
+			changed_at: 200,
+		});
+		expect(
+			(await e.DB.prepare("SELECT COUNT(*) AS n FROM repairs").first<{
+				n: number;
+			}>())!.n,
+		).toBe(1);
+	});
 	it("moves only from a state it was told to expect", async () => {
 		const { id } = (await begin(e, { key: "k1", issue: 7, alert: "a1" }, 100))!;
 		expect(await move(e, id, ["proposed"], "merged", {}, 150)).toBe(false);
