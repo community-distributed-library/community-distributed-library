@@ -400,7 +400,7 @@ a check, a loan, an alert), not as log rows.
   page (`services/ops/src/signin.ts`) and the client gets a grant. An `admin` scope on a library is
   not operator access. A second key, `.keys/fixer.key`, is for the repair session
   ([runbooks/repair.md](runbooks/repair.md)), which a stranger's words could reach: it opens the
-  eight tools marked below and `repair_outcome`, and nothing else. It is checked the same way, as a
+  eight tools listed below and `repair_outcome`, and nothing else. It is checked the same way, as a
   bearer token or on the sign-in page, and the grant remembers which key it was made with. Ops'
   `fixer.key` is never `ops.key`; `npm run ops` refuses that.
 - **Reads from:**

@@ -164,7 +164,8 @@ The first one is the usual one after a release.
 
 1. **The routine is gone from the release.** `CDL_MANIFEST` of the `staging` and `production`
    environments was not updated after `--routine`, so the last release set `ROUTINE_ID` to empty.
-   Update the secret and release again, or run `npm run ops`.
+   Update the `CDL_MANIFEST` secret either way, whether you release again or run `npm run ops`:
+   the next release writes what the secret holds.
 2. The switch is off (`set_repairs`).
 3. The GitHub App is not set up, or the issue was already open (a repeat starts nothing).
 4. The alert was a scanner's, or a failure of the ops Worker.
