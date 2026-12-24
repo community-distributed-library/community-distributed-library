@@ -232,8 +232,15 @@ const settled = {
 			context: "review/verdict",
 			state: "success",
 			creator: { login: "github-actions[bot]" },
+			target_url: "https://github.com/example/library/actions/runs/99",
 		},
 	],
+	"/actions/runs/99": {
+		path: ".github/workflows/review.yml",
+		head_sha: "abc123",
+		event: "pull_request",
+		head_branch: "fix/core",
+	},
 };
 
 describe("the facts of a pull request", () => {
@@ -294,6 +301,12 @@ describe("the facts of a pull request", () => {
 					creator: "github-actions[bot]",
 				},
 			],
+			verdictRun: {
+				path: ".github/workflows/review.yml",
+				head: "abc123",
+				event: "pull_request",
+				branch: "fix/core",
+			},
 			issue: { open: true, labels: ["alert", "claude"] },
 		});
 		expect(calls[0]?.url).toBe(
@@ -356,6 +369,71 @@ describe("the facts of a pull request", () => {
 		expect(found.files).toHaveLength(101);
 		expect(found.filesComplete).toBe(true);
 		expect(calls.some((call) => call.url.includes("page=3"))).toBe(false);
+	});
+});
+
+describe("the run behind the verdict", () => {
+	const reading = (
+		statuses: Record<string, unknown>[],
+		runs: Record<string, unknown> = {},
+	) =>
+		answering({
+			"/pulls/5": pullAnswer(),
+			"/pulls/5/files?per_page=100&page=1": [file("a.ts"), file("b.ts")],
+			...settled,
+			"/commits/abc123/statuses?per_page=100": statuses,
+			...runs,
+		});
+	const verdict = (extra: Record<string, unknown> = {}) => ({
+		context: "review/verdict",
+		state: "success",
+		creator: { login: "github-actions[bot]" },
+		...extra,
+	});
+
+	it("is read from the newest verdict of GitHub Actions, past one from someone else", async () => {
+		const calls = reading(
+			[
+				verdict({
+					creator: { login: "our-owner" },
+					target_url: "https://github.com/example/library/actions/runs/1",
+				}),
+				verdict({
+					target_url:
+						"https://github.com/example/library/actions/runs/99/job/3",
+				}),
+			],
+			{ "/actions/runs/1": { path: "x" } },
+		);
+		expect((await facts(env(db()), 5, 7, 1000)).verdictRun?.path).toBe(
+			".github/workflows/review.yml",
+		);
+		expect(calls.some((call) => call.url.endsWith("/actions/runs/1"))).toBe(
+			false,
+		);
+	});
+
+	it("is none when the verdict links no run, and nothing more is asked", async () => {
+		for (const target_url of [
+			undefined,
+			"https://example.org/x",
+			"https://github.com/example/library/actions/runs/x99",
+		]) {
+			const calls = reading([verdict({ target_url })]);
+			expect((await facts(env(db()), 5, 7, 1000)).verdictRun).toBeNull();
+			expect(calls.some((call) => call.url.includes("/actions/runs/"))).toBe(
+				false,
+			);
+		}
+	});
+
+	it("is none when GitHub has no such run", async () => {
+		reading([
+			verdict({
+				target_url: "https://github.com/example/library/actions/runs/404",
+			}),
+		]);
+		expect((await facts(env(db()), 5, 7, 1000)).verdictRun).toBeNull();
 	});
 });
 

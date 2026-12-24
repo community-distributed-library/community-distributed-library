@@ -561,8 +561,16 @@ describe("the gate acts", () => {
 							context: "review/verdict",
 							state: "success",
 							creator: { login: "github-actions[bot]" },
+							target_url: "https://github.com/example/library/actions/runs/99",
 						},
 					]);
+				if (path.endsWith("/actions/runs/99"))
+					return Response.json({
+						path: ".github/workflows/review.yml",
+						head_sha: "abc",
+						event: "pull_request",
+						head_branch: "claude/fix-it",
+					});
 				if (path.endsWith("/issues/7"))
 					return Response.json({ state: "open", labels: [] });
 				return base(url, init);

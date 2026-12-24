@@ -59,6 +59,12 @@ function passing(): Facts {
 				creator: "github-actions[bot]",
 			},
 		],
+		verdictRun: {
+			path: ".github/workflows/review.yml",
+			head: "abc123",
+			event: "pull_request",
+			branch: "claude/fix-the-thing",
+		},
 		issue: { open: true, labels: [] },
 	};
 }
@@ -294,6 +300,50 @@ describe("judge", () => {
 			},
 		];
 		expect(judge(facts, true)).toEqual(wait("review"));
+	});
+
+	it.each<[string, (facts: Facts) => void]>([
+		["no run behind it", (f) => void (f.verdictRun = null)],
+		[
+			"another workflow's run",
+			(f) => void (f.verdictRun!.path = ".github/workflows/ci.yml"),
+		],
+		[
+			"a run that read another commit",
+			(f) => void (f.verdictRun!.head = "def456"),
+		],
+		[
+			"a run started by hand",
+			(f) => void (f.verdictRun!.event = "workflow_dispatch"),
+		],
+		[
+			"a run on the base's copy of the workflow",
+			(f) => void (f.verdictRun!.event = "pull_request_target"),
+		],
+		[
+			"a run of another branch",
+			(f) => void (f.verdictRun!.branch = "claude/other"),
+		],
+	])("counts a verdict from %s as absent", (_, change) => {
+		const facts = passing();
+		change(facts);
+		expect(judge(facts, true)).toEqual({ decision: "not_yet" });
+	});
+
+	it("waits on review when any verdict of GitHub Actions on the head said no", () => {
+		const facts = passing();
+		facts.statuses.push({
+			context: "review/verdict",
+			state: "failure",
+			creator: "github-actions[bot]",
+		});
+		expect(judge(facts, true)).toEqual(wait("review"));
+	});
+
+	it("refuses a pull request that changes the review workflow, whose own copy would run", () => {
+		const facts = passing();
+		facts.files.push(file(".github/workflows/review.yml"));
+		expect(judge(facts, true)).toEqual(wait("paths"));
 	});
 
 	it("tells a pull request that can never merge before it waits for checks", () => {

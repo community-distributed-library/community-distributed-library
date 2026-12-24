@@ -32,6 +32,14 @@ import type { Facts } from "./github.ts";
  * self-attack.
  */
 
+/**
+ * The workflow whose run may write the verdict. On a `pull_request` event
+ * GitHub runs the pull request's own copy of it, so a pull request that
+ * changes it could write its own verdict: such a one is refused by `paths`,
+ * since `.github/` is a place a repair may not touch.
+ */
+const REVIEW_WORKFLOW = ".github/workflows/review.yml";
+
 /** At most this many files in one repair. */
 export const MAX_FILES = 10;
 /** At most this many changed lines (additions plus deletions). */
@@ -443,11 +451,25 @@ export function judge(facts: Facts, on: boolean): Verdict {
 	)
 		return wait("checks");
 
-	const verdict = facts.statuses.find(
+	const verdicts = facts.statuses.filter(
 		(one) =>
 			one.context === "review/verdict" && one.creator === "github-actions[bot]",
 	);
+	const verdict = verdicts[0];
 	if (!verdict || verdict.state === "pending") return { decision: "not_yet" };
-	if (verdict.state !== "success") return wait("review");
+	// Any workflow can write a status as GitHub Actions. The verdict counts
+	// only when the run it links is the review workflow's, on this head and
+	// branch, for a pull request; otherwise it is absent.
+	const run = facts.verdictRun;
+	if (
+		!run ||
+		run.path !== REVIEW_WORKFLOW ||
+		run.head !== facts.head ||
+		run.branch !== facts.branch ||
+		run.event !== "pull_request"
+	)
+		return { decision: "not_yet" };
+	// A newer success does not cover an earlier no on the same commit.
+	if (verdicts.some((one) => one.state !== "success")) return wait("review");
 	return { decision: "merge" };
 }

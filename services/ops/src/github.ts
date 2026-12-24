@@ -321,16 +321,32 @@ export interface Facts {
 	checksComplete: boolean;
 	/** Newest first, as GitHub gives them. */
 	statuses: { context: string; state: string; creator: string }[];
+	/**
+	 * The workflow run that wrote the newest `review/verdict` of GitHub
+	 * Actions, from the run its link names: which workflow file, which commit,
+	 * which event, which branch. Null when there is no such verdict, its link
+	 * names no run, or GitHub has no such run. Any workflow can write a status
+	 * as GitHub Actions; only this says which one did.
+	 */
+	verdictRun: {
+		path: string;
+		head: string;
+		event: string;
+		branch: string;
+	} | null;
 	issue: { open: boolean; labels: string[] };
 }
 
 const FILE_PAGES = 3;
 
+/** A workflow run's id, from the link a status carries. */
+const RUN = /\/actions\/runs\/(\d+)(?:[/?#]|$)/;
+
 /**
  * What GitHub says of a pull request and its head commit, and of the issue
  * it answers: files, checks, statuses, labels. Nothing the pull request's
- * author wrote in words. Needs `Pull requests`, `Checks`, `Commit statuses`
- * and `Issues`: read.
+ * author wrote in words. Needs `Pull requests`, `Checks`, `Commit statuses`,
+ * `Actions` and `Issues`: read.
  */
 export async function facts(
 	env: Env,
@@ -339,7 +355,7 @@ export async function facts(
 	now = Math.floor(Date.now() / 1000),
 ): Promise<Facts> {
 	if (!configured(env)) throw new Error("No GitHub App is set up.");
-	const ask = await github(env, now);
+	const { ask, attempt } = await session(env, now);
 	// GitHub answers some lists as an array, which `ask` types as an object.
 	const list = async (path: string) =>
 		(await ask("GET", path)) as unknown as Record<string, any>[];
@@ -356,6 +372,28 @@ export async function facts(
 		`/commits/${head}/check-runs?per_page=100`,
 	)) as { total_count?: number; check_runs?: Record<string, any>[] };
 	const statuses = await list(`/commits/${head}/statuses?per_page=100`);
+	const verdict = statuses.find(
+		(one) =>
+			one.context === "review/verdict" &&
+			one.creator?.login === "github-actions[bot]",
+	);
+	const runId = RUN.exec(String(verdict?.target_url ?? ""))?.[1];
+	let verdictRun: Facts["verdictRun"] = null;
+	if (runId) {
+		const { status, body: run } = await attempt(
+			"GET",
+			`/actions/runs/${runId}`,
+			undefined,
+			[404],
+		);
+		if (status === 200)
+			verdictRun = {
+				path: String(run.path ?? ""),
+				head: String(run.head_sha ?? ""),
+				event: String(run.event ?? ""),
+				branch: String(run.head_branch ?? ""),
+			};
+	}
 	const tracked = (await ask("GET", `/issues/${issue}`)) as Record<string, any>;
 	const merged = found.merged === true;
 	return {
@@ -388,6 +426,7 @@ export async function facts(
 			state: String(one.state),
 			creator: String(one.creator?.login ?? ""),
 		})),
+		verdictRun,
 		issue: {
 			open: tracked.state === "open",
 			labels: ((tracked.labels as { name?: string }[]) ?? []).map((label) =>

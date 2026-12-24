@@ -5,9 +5,13 @@ name: Review
 # It reads what tests cannot judge: secrets, who may see what, words a member
 # reads, and parts the change did not need. It is advice to a person, and
 # merging is still a person's decision. Its verdict is also written as a commit
-# status, `review/verdict`, on the commit it read: one of the facts the ops
-# Worker asks GitHub for before it merges a repair. A pull request that this
-# file changes is not reviewed, so it has no such status.
+# status, `review/verdict`, on the commit it read, linked to this run: one of
+# the facts the ops Worker asks GitHub for before it merges a repair. It counts
+# the verdict only when the run it links is this file's, for a pull request,
+# on that commit. On a pull request GitHub runs the pull request's own copy of
+# this file, so a pull request that changes it could write its own verdict:
+# the ops Worker never merges one (`.github/` is a place a repair may not
+# touch).
 #
 # Claude can do nothing but read: it has no shell, only the tools that read
 # and search files. The workflow hands it the diff as a file and posts its
@@ -111,8 +115,11 @@ jobs:
       # Always a comment when Claude ran, so that silence never passes for
       # "nothing found". The verdict is then written as a status, by the job's
       # own token, so that its creator is github-actions[bot]; only "nothing"
-      # is success. The action skips itself, with no conclusion, on a pull
-      # request that changes this file: then there is nothing to post.
+      # is success. The status links this run (target_url), which is how the
+      # ops Worker tells it from a status another workflow wrote. The action
+      # may skip itself, with no conclusion, on a pull request that changes
+      # this file: then there is nothing to post, and the ops Worker would not
+      # merge that pull request whatever a status said.
       - name: Post the review
         if: always() && steps.claude.outputs.conclusion != ''
         env:
