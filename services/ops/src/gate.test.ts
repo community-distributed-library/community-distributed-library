@@ -1,4 +1,5 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import type { Facts } from "./github.ts";
@@ -659,7 +660,7 @@ describe("a change that touches access without a word the pattern knows", () => 
 });
 
 describe("the list of sign-in and access files", () => {
-	const root = fileURLToPath(new URL("../../../", import.meta.url));
+	const root = `${resolve(fileURLToPath(import.meta.url), "../../../..")}/`;
 
 	/** Every non-test code file under the folders a repair may touch. */
 	function sources(): string[] {
