@@ -244,7 +244,8 @@ const FORBIDDEN_FILES = [
 ];
 const ALLOWED_ROOTS = [
 	/^services\/[^/]+\/src\//,
-	/^apps\/web\//,
+	// Only what holds page code: not the config files, `public/` or dotfiles.
+	/^apps\/web\/(app|lib|e2e)\//,
 	/^packages\/[^/]+\/src\//,
 ];
 
@@ -253,8 +254,8 @@ function allowed(path: string): boolean {
 	if (path.startsWith("/") || path.includes("\\") || path.includes("\0"))
 		return false;
 	const parts = path.split("/");
-	if (parts.some((part) => part === "" || part === "." || part === ".."))
-		return false;
+	// An empty segment, `.`, `..`, and any dotfile or dot folder.
+	if (parts.some((part) => part === "" || part.startsWith("."))) return false;
 	if (!ALLOWED_ROOTS.some((root) => root.test(path))) return false;
 	const lower = path.toLowerCase();
 	if (
@@ -285,6 +286,23 @@ function lines(patch: string, sign: "-" | "+"): string[] {
 		.map((line) => line.slice(1));
 }
 
+/**
+ * Whether an added file may be a symbolic link. The facts carry no file mode,
+ * but a link's content is its target: one line that is a path. Errs towards
+ * waiting.
+ */
+function maybeLink(one: Facts["files"][number]): boolean {
+	if (one.status !== "added" || one.patch === null) return false;
+	const changes = one.patch
+		.split("\n")
+		.filter((line) => line.startsWith("+") || line.startsWith("-"));
+	if (changes.length !== 1 || !changes[0]!.startsWith("+")) return false;
+	const target = changes[0]!.slice(1).trim();
+	return (
+		/^(\.{0,2}\/)/.test(target) || (!/\s/.test(target) && target.includes("/"))
+	);
+}
+
 /** Merge, wait and why, or not yet: from what GitHub says, and the switch. */
 export function judge(facts: Facts, on: boolean): Verdict {
 	const wait = (rule: Rule): Verdict => ({ decision: "wait", rule });
@@ -303,7 +321,11 @@ export function judge(facts: Facts, on: boolean): Verdict {
 
 	const { files } = facts;
 	for (const one of files)
-		if (!allowed(one.name) || (one.previous !== null && !allowed(one.previous)))
+		if (
+			!allowed(one.name) ||
+			(one.previous !== null && !allowed(one.previous)) ||
+			maybeLink(one)
+		)
 			return wait("paths");
 	if (
 		!files.some(

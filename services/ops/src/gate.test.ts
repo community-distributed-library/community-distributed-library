@@ -542,6 +542,16 @@ describe("paths", () => {
 		"services/core/src",
 		"packages/tools/shelf.ts",
 		"apps/webby/x.ts",
+		"apps/web/next.config.ts",
+		"apps/web/vite.config.ts",
+		"apps/web/tsconfig.json",
+		"apps/web/worker-configuration.d.ts",
+		"apps/web/public/sw.js",
+		"apps/web/README.md",
+		"apps/web/.gitignore",
+		"apps/web/app/.env.production",
+		"services/core/src/.hidden.ts",
+		"packages/tools/src/.well-known/x.ts",
 		...SIGN_IN_AND_ACCESS_FILES.map((entry) =>
 			entry.endsWith("/") ? `${entry}guard.ts` : entry,
 		),
@@ -557,6 +567,45 @@ describe("paths", () => {
 			facts.files.push(make());
 			expect(judge(facts, true)).toEqual(wait("paths"));
 		}
+	});
+
+	it("accepts what holds page code in apps/web", () => {
+		for (const name of [
+			"apps/web/app/shelf/page.tsx",
+			"apps/web/lib/dates.ts",
+			"apps/web/e2e/shelf.spec.ts",
+		]) {
+			const facts = passing();
+			facts.files[0] = file(name);
+			expect(judge(facts, true)).toEqual({ decision: "merge" });
+		}
+	});
+
+	it.each(["/etc/passwd", "./shelf.ts", "../../x", "shelf.ts", "a/b/c"])(
+		"waits on an added file that is one line, a link's target: %s",
+		(target) => {
+			const facts = passing();
+			facts.files[0] = file("services/core/src/link.ts", {
+				status: "added",
+				additions: 1,
+				deletions: 0,
+				patch: `@@ -0,0 +1 @@\n+${target}\n\\ No newline at end of file`,
+			});
+			expect(judge(facts, true)).toEqual(
+				target === "shelf.ts" ? { decision: "merge" } : wait("paths"),
+			);
+		},
+	);
+
+	it("lets a one-line added file with words in it pass", () => {
+		const facts = passing();
+		facts.files[0] = file("services/core/src/one.ts", {
+			status: "added",
+			additions: 1,
+			deletions: 0,
+			patch: "@@ -0,0 +1 @@\n+export const a = 1; // a/b",
+		});
+		expect(judge(facts, true)).toEqual({ decision: "merge" });
 	});
 
 	it("lists every access file under an allowed root, with no repeat", () => {
