@@ -1005,11 +1005,57 @@ describe("the repair tools", () => {
 			library: string | null;
 		}>())!;
 		expect(row.name).toBe("Many errors' detected in our-street-core (cdl-ops)");
+		expect(row.library).toBeNull();
 		expect(events()).toContain("alert.ticketed");
 		expect(fires).toHaveLength(0);
 		expect(comments).toHaveLength(0);
 		expect(await e.DB.prepare("SELECT 1 FROM repairs").first()).toBeNull();
 		expect(errors).not.toHaveBeenCalled();
+	});
+	it("gives a library to the Worker an Issue names, and not to its message", async () => {
+		quiet();
+		const { e } = await setup();
+		await post(e, "Many errors", "our-street-core");
+		await post(e, "CDL: our-street: forged policy name", "cdl-ops");
+		const rows = (
+			await e.DB.prepare(
+				"SELECT name, library FROM alerts ORDER BY rowid",
+			).all<{
+				name: string;
+				library: string | null;
+			}>()
+		).results;
+		expect(rows.map((row) => row.library)).toEqual(["our-street", null]);
+	});
+	it("gives the longest library whose name starts the Worker's", async () => {
+		quiet();
+		const { e } = await setup({
+			LIBRARIES: JSON.stringify([
+				{
+					slug: "our-street",
+					host: "a.example.org",
+					binding: "A",
+					sampling: {},
+				},
+				{
+					slug: "our-street-north",
+					host: "b.example.org",
+					binding: "B",
+					sampling: {},
+				},
+			]),
+		});
+		await post(e, "Many errors", "our-street-north-core");
+		await post(e, "Many errors", "our-street-core");
+		const rows = (
+			await e.DB.prepare("SELECT library FROM alerts ORDER BY rowid").all<{
+				library: string | null;
+			}>()
+		).results;
+		expect(rows.map((row) => row.library)).toEqual([
+			"our-street-north",
+			"our-street",
+		]);
 	});
 	it("keeps the Worker in the name of an Issue with a very long message", async () => {
 		quiet();

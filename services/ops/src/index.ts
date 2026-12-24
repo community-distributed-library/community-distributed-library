@@ -161,12 +161,19 @@ async function keepAlert(
 			? `${issue.message.replace(/\s+/g, " ").slice(0, 200 - worker.length - 3)} (${worker})`
 			: String(body.name ?? body.alert_type ?? "alert").slice(0, 200)
 	).slice(0, 200);
-	// The policies are named "CDL: <slug>: …" (scripts/observe.mjs).
+	// The policies are named "CDL: <slug>: …" (scripts/observe.mjs). An Issue's
+	// name is made from its message, which a stranger shapes: for one, the
+	// library is the one the failing Worker is named for, the longest slug first.
+	const all = libraries(env);
 	const named = /^CDL: ([a-z][a-z0-9-]*):/.exec(name)?.[1];
 	const library =
-		libraries(env).find((lib) => lib.slug === named)?.slug ??
-		libraries(env).find((lib) => text.includes(`${lib.slug}-`))?.slug ??
-		null;
+		(issue && worker
+			? all
+					.filter((lib) => worker.startsWith(`${lib.slug}-`))
+					.sort((a, b) => b.slug.length - a.slug.length)[0]
+			: (all.find((lib) => lib.slug === named) ??
+				all.find((lib) => text.includes(`${lib.slug}-`)))
+		)?.slug ?? null;
 	const at = Math.floor(Date.now() / 1000);
 	const id = crypto.randomUUID();
 	await env.DB.batch([
