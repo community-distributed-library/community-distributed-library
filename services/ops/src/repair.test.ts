@@ -172,6 +172,14 @@ describe("starting a repair", () => {
 		});
 		expect(comments).toEqual([LINES.not_fired]);
 		expect(fires).toHaveLength(1);
+		expect(sent).toEqual([
+			{
+				to: "operator@example.org",
+				from: expect.anything(),
+				subject: "A repair could not be started: a person is needed",
+				text: expect.stringContaining("#7"),
+			},
+		]);
 	});
 	it("tries nothing a second time for a failure repaired before", async () => {
 		await start(e, given(), 100);
@@ -186,7 +194,7 @@ describe("starting a repair", () => {
 			{
 				to: "operator@example.org",
 				from: expect.anything(),
-				subject: "A failure that was repaired has come again",
+				subject: "A failure that a repair was tried for has come again",
 				text: expect.stringContaining("#9"),
 			},
 		]);

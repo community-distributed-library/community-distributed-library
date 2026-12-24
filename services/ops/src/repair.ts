@@ -25,7 +25,7 @@ export const LINES = {
 		"A repair has started: a session is reading the evidence. It ends in a pull request, or says here why not.",
 	not_fired: "A repair could not be started. A person is needed.",
 	before:
-		"This failure was repaired before, and it has come again. Nothing is tried a second time: a person is needed.",
+		"A repair was tried for this failure before, and it has come again. Nothing is tried a second time: a person is needed.",
 	proposed: (pull: number) =>
 		`A repair is proposed in #${pull}. It is read by a second session, and waits for the owner to merge it.`,
 	nothing_to_fix:
@@ -113,8 +113,8 @@ export async function start(
 				env,
 				[env.ALERTS_EMAIL],
 				{
-					subject: "A failure that was repaired has come again",
-					text: `A failure that was repaired before has come again: issue #${given.issue}. Nothing is tried a second time, and a person is needed.`,
+					subject: "A failure that a repair was tried for has come again",
+					text: `A failure that a repair was tried for before has come again: issue #${given.issue}. Nothing is tried a second time, and a person is needed.`,
 				},
 				"repair.not_mailed",
 			);
@@ -157,6 +157,16 @@ async function launch(
 		now,
 	);
 	await say(env, given.issue, LINES.not_fired, now);
+	if (env.ALERTS_EMAIL)
+		await mailEach(
+			env,
+			[env.ALERTS_EMAIL],
+			{
+				subject: "A repair could not be started: a person is needed",
+				text: `A repair could not be started for issue #${given.issue}. A person is needed.`,
+			},
+			"repair.not_mailed",
+		);
 	return "not_fired";
 }
 
