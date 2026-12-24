@@ -307,6 +307,7 @@ describe("the facts of a pull request", () => {
 				event: "pull_request",
 				branch: "fix/core",
 			},
+			moved: false,
 			issue: { open: true, labels: ["alert", "claude"] },
 		});
 		expect(calls[0]?.url).toBe(
@@ -369,6 +370,36 @@ describe("the facts of a pull request", () => {
 		expect(found.files).toHaveLength(101);
 		expect(found.filesComplete).toBe(true);
 		expect(calls.some((call) => call.url.includes("page=3"))).toBe(false);
+	});
+});
+
+describe("a head that moves while it is read", () => {
+	it("is read again last, and says it moved when the head is not the first one", async () => {
+		let reads = 0;
+		const calls = answering({
+			"/pulls/5": () => {
+				reads += 1;
+				return Response.json(
+					reads === 1
+						? pullAnswer()
+						: pullAnswer({
+								head: {
+									ref: "fix/core",
+									sha: "def456",
+									repo: { full_name: "example/library" },
+								},
+							}),
+				);
+			},
+			"/pulls/5/files?per_page=100&page=1": [file("a.ts"), file("b.ts")],
+			...settled,
+		});
+		const found = await facts(env(db()), 5, 7, 1000);
+		expect(found.moved).toBe(true);
+		expect(found.head).toBe("abc123");
+		expect(calls.at(-1)?.url).toBe(
+			"https://api.github.com/repos/example/library/pulls/5",
+		);
 	});
 });
 

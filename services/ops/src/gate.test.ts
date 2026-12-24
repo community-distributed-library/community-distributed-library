@@ -65,6 +65,7 @@ function passing(): Facts {
 			event: "pull_request",
 			branch: "claude/fix-the-thing",
 		},
+		moved: false,
 		issue: { open: true, labels: [] },
 	};
 }
@@ -223,6 +224,14 @@ describe("judge", () => {
 		}
 		expect([...named].sort()).toEqual([...RULES].sort());
 		for (const rule of RULES) expect(rule).toMatch(/^[a-z_]+$/);
+	});
+
+	it("says not yet when the head moved while the facts were read, whatever else they say", () => {
+		const facts = passing();
+		facts.moved = true;
+		expect(judge(facts, true)).toEqual({ decision: "not_yet" });
+		facts.files.push(file("README.md"));
+		expect(judge(facts, true)).toEqual({ decision: "not_yet" });
 	});
 
 	it("says not yet while a check runs", () => {

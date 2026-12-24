@@ -334,6 +334,11 @@ export interface Facts {
 		event: string;
 		branch: string;
 	} | null;
+	/**
+	 * The pull request's head, read again after everything else, is not the
+	 * one read first: the files, checks and statuses may be of two commits.
+	 */
+	moved: boolean;
 	issue: { open: boolean; labels: string[] };
 }
 
@@ -395,6 +400,9 @@ export async function facts(
 			};
 	}
 	const tracked = (await ask("GET", `/issues/${issue}`)) as Record<string, any>;
+	// Last: the head again, so that what was read is known to be of one commit.
+	const again = (await ask("GET", `/pulls/${number}`)) as Record<string, any>;
+	const moved = String(again.head?.sha ?? "") !== head;
 	const merged = found.merged === true;
 	return {
 		number,
@@ -427,6 +435,7 @@ export async function facts(
 			creator: String(one.creator?.login ?? ""),
 		})),
 		verdictRun,
+		moved,
 		issue: {
 			open: tracked.state === "open",
 			labels: ((tracked.labels as { name?: string }[]) ?? []).map((label) =>

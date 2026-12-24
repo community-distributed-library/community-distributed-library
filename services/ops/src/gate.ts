@@ -363,6 +363,8 @@ export function judge(facts: Facts, on: boolean): Verdict {
 	const wait = (rule: Rule): Verdict => ({ decision: "wait", rule });
 
 	if (!on) return wait("off");
+	// The facts may be of two commits: none of them is judged.
+	if (facts.moved) return { decision: "not_yet" };
 	if (!facts.issue.open) return wait("issue");
 	if (facts.issue.labels.includes("hold")) return wait("hold");
 	if (
