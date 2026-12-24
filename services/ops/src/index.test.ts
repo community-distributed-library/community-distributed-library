@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { database } from "../test/d1";
-import { byKey, isOn, byId, turn } from "./repairs.ts";
+import { begin, byKey, isOn, byId, move, turn } from "./repairs.ts";
 import { LINES } from "./repair.ts";
 import { digest, sendDigest } from "./digest.ts";
 import type { Env, LibraryStatus } from "./env.ts";
@@ -770,6 +770,25 @@ describe("the weekly digest", () => {
 	it("says a quiet week in one line", async () => {
 		const { env: e } = env();
 		expect(await digest(e)).toMatch(/^Nothing to report this week/);
+	});
+
+	it("counts the repairs proposed more than a day ago and not yet decided", async () => {
+		const { env: e } = env();
+		(e as unknown as { DB: D1Database }).DB = database();
+		const at = 10 * 86_400;
+		const proposedAt = async (key: string, when: number) => {
+			const row = (await begin(e, { key, issue: 7, alert: key }, when))!;
+			await move(e, row.id, ["fired"], "proposed", { pull: when }, when);
+		};
+		await proposedAt("old-1", at - 86_400 - 1);
+		await proposedAt("old-2", at - 2 * 86_400);
+		await proposedAt("new", at - 3600);
+		const text = await digest(e, at * 1000);
+		expect(text).toMatch(/^This week in the libraries/);
+		expect(text).toContain(
+			"2 repairs were proposed more than a day ago and are still waiting for the merge gate: see docs/runbooks/repair.md.",
+		);
+		expect(await digest(env().env, at * 1000)).not.toMatch(/repair/);
 	});
 
 	it("names what is failing, by library", async () => {
