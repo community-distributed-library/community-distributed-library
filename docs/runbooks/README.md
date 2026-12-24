@@ -87,7 +87,7 @@ Recent log events: {{the last 20 matching events, fields only}}.
 3. If the fault was a silent wrong outcome, add or tighten a check in services/core/src/checks.ts
    so it is caught next time.
 4. Run npm run typecheck, npm t and npm run format.
-5. Open a draft PR that names the evidence. Do not deploy.
+5. Open a draft PR that names the alert's id, and nothing else of the evidence: the repository is public. Do not deploy.
 If the evidence does not point to a cause, stop and say so. Do not guess a fix.
 ```
 
