@@ -1,6 +1,7 @@
 import { OAuthProvider } from "@cloudflare/workers-oauth-provider";
 import { log, runJob } from "@cdl/contracts";
 import { sendDigest } from "./digest.ts";
+import { STORED_TEXT_LIMIT } from "./evidence.ts";
 import { libraries, type Env } from "./env.ts";
 import { same } from "./keys.ts";
 import { ticket } from "./github.ts";
@@ -137,7 +138,7 @@ async function keepAlert(
 	if (!body) return new Response("Not JSON", { status: 400 });
 	const text = String(body.text ?? JSON.stringify(body.data ?? {})).slice(
 		0,
-		4000,
+		STORED_TEXT_LIMIT,
 	);
 	// Cloudflare names the webhook, not the alert, in `name`: an Issue says
 	// what failed, and where, in its text.

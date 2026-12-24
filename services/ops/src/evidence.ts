@@ -22,7 +22,14 @@ const FACTS = [
 	"Last observed",
 ];
 
+/**
+ * How much of an alert's text is kept. A text that reaches it may have been
+ * cut, and then the real header may be gone and only a stranger's left.
+ */
+export const STORED_TEXT_LIMIT = 4000;
+
 export function starve(text: string): string {
+	if (text.length >= STORED_TEXT_LIMIT) return "";
 	const header = HEADER.exec(text);
 	if (!header) return "";
 	const [whole, inside = "", workerText = ""] = header;
@@ -43,7 +50,7 @@ export function starve(text: string): string {
 					.split(/\s/)[0]!
 					.replace(/[^A-Za-z0-9_./<>-]/g, "")
 					.slice(0, 120);
-	const worker = /^[a-z0-9-]+$/.test(workerText) ? workerText : "";
+	const worker = /^[a-z0-9-]{1,63}$/.test(workerText) ? workerText : "";
 
 	const head = [
 		message,
