@@ -351,12 +351,40 @@ describe("judge", () => {
 		expect(judge(facts, true)).toEqual(wait("access"));
 	});
 
-	it("does not take a header line for a removed line, nor a removed line for a header", () => {
+	it("reads every line that starts with a sign as a change, headers included", () => {
 		const facts = passing();
-		facts.files[0]!.patch =
-			"--- a/x\n+++ b/x\n@@ -1 +1 @@\n-const a = 1;\n+const a = 2;";
-		expect(judge(facts, true)).toEqual({ decision: "merge" });
 		facts.files[0]!.patch = "@@ -1 +1 @@\n--- admin only\n+const a = 2;";
+		expect(judge(facts, true)).toEqual(wait("access"));
+		facts.files[0]!.patch = "@@ -0,0 +1 @@\n+++ https://example.org";
+		expect(judge(facts, true)).toEqual(wait("hosts"));
+	});
+
+	it.each([
+		"member.id",
+		"viewer",
+		"borrower",
+		"lender",
+		"the place",
+		"private",
+		"visible",
+		"hidden",
+		"scopes",
+	])("waits on a removed line that holds %s", (word) => {
+		const facts = passing();
+		facts.files[0]!.patch = `@@ -1 +0,0 @@\n-const x = ${word};`;
+		expect(judge(facts, true)).toEqual(wait("access"));
+	});
+
+	it.each([
+		"return;",
+		"\t\treturn x;",
+		"if (false) go();",
+		"if (true) go();",
+		"const a = b || true;",
+		"const a = b && false;",
+	])("waits on an added line that short-circuits: %s", (line) => {
+		const facts = passing();
+		facts.files[0]!.patch = `@@ -0,0 +1 @@\n+${line}`;
 		expect(judge(facts, true)).toEqual(wait("access"));
 	});
 

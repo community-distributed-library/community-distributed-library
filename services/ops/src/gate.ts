@@ -9,6 +9,12 @@ import type { Facts } from "./github.ts";
  * told so at once.
  *
  * The rules are public. They are not a secret; they are a bound.
+ *
+ * What a match on text cannot see: a changed constant (a number, a limit, a
+ * time), a renamed variable that now means something else, an allowed value
+ * moved to another file, logic that is wrong without a word the patterns
+ * know. These are left to the second reading of the pull request and to
+ * staging.
  */
 
 /** At most this many files in one repair. */
@@ -42,7 +48,11 @@ export type Verdict =
  * purpose: it errs towards waiting.
  */
 export const ACCESS =
-	/auth|session|role|admin|moderator|member(Id|_id)|\b40[134]\b|unauthori[sz]ed|forbidden|permission|allowed|grant|token|secret|csrf|owner/i;
+	/auth|session|role|admin|moderator|member(Id|_id)|\b40[134]\b|unauthori[sz]ed|forbidden|permission|allowed|grant|token|secret|csrf|owner|member\b|viewer|borrower|lender|\bplace\b|private|visible|hidden|scope/i;
+
+/** An added line that makes a check pass whatever it is given. */
+const SHORT_CIRCUIT =
+	/^\s*return\b|if\s*\(\s*(false|true)\b|\|\|\s*true\b|&&\s*false\b/;
 
 /** An added line that reaches out: an address, a call, a socket. */
 const HOSTS = /https?:\/\/|fetch\(|\.workers\.dev|connect\(|new WebSocket/;
@@ -209,15 +219,14 @@ function allowed(path: string): boolean {
 }
 
 /**
- * The lines a patch removes or adds. GitHub's patch holds no file headers, so
- * only a line that looks like one (`--- a/…`, `+++ b/…`, `/dev/null`) is left
- * out; a removed `-- comment` is still a removed line.
+ * The lines a patch removes or adds. GitHub's per-file patches hold no file
+ * headers, so every line that starts with the sign is a change; `@@` lines
+ * start with neither.
  */
 function lines(patch: string, sign: "-" | "+"): string[] {
-	const header = new RegExp(`^\\${sign}{3} (a/|b/|/dev/null)`);
 	return patch
 		.split("\n")
-		.filter((line) => line.startsWith(sign) && !header.test(line))
+		.filter((line) => line.startsWith(sign))
 		.map((line) => line.slice(1));
 }
 
@@ -260,6 +269,12 @@ export function judge(facts: Facts, on: boolean): Verdict {
 	if (
 		source.some((one) =>
 			lines(one.patch ?? "", "-").some((line) => ACCESS.test(line)),
+		)
+	)
+		return wait("access");
+	if (
+		source.some((one) =>
+			lines(one.patch ?? "", "+").some((line) => SHORT_CIRCUIT.test(line)),
 		)
 	)
 		return wait("access");
