@@ -125,7 +125,8 @@ export async function hook(
 
 /**
  * On the schedule: consider every repair that waits for the gate, so that a
- * lost message is a delay. One repair's failure does not stop the others.
+ * lost message is a delay. One repair's failure does not stop the others;
+ * all of them failing is a failure of the pass.
  */
 export async function pass(
 	env: Env,
@@ -141,5 +142,9 @@ export async function pass(
 			log.error("repair.pass_failed", { repair: row.id }, error);
 		}
 	}
+	// Every one failing is the pass failing (GitHub down, the App's key gone):
+	// thrown, so that runJob records it.
+	if (rows.length > 0 && failed === rows.length)
+		throw new Error(`The pass failed for ${failed} of ${rows.length} repairs.`);
 	return { considered: rows.length, failed };
 }

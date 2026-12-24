@@ -273,4 +273,17 @@ describe("the pass on the schedule", () => {
 		expect(logged).toContain("repair.pass_failed");
 		log.mockRestore();
 	});
+
+	it("fails, so the job is recorded as failed, when every repair it considered failed", async () => {
+		await repair("k1", 12);
+		await repair("k2", 13);
+		considered.mockRejectedValue(new Error("GitHub is down"));
+		const log = vi.spyOn(console, "error").mockImplementation(() => {});
+		await expect(pass(e, 600)).rejects.toThrow("2 of 2");
+		log.mockRestore();
+	});
+
+	it("does not fail when there was nothing to consider", async () => {
+		expect(await pass(e, 600)).toEqual({ considered: 0, failed: 0 });
+	});
 });
