@@ -180,19 +180,24 @@ Opening a library also sets up how you hear about trouble, and how to ask about 
   "Potential vulnerability scan" Issues (bots probing for `wp-config.php` and the like), which the
   Monday email counts instead. Certificate alerts still come from Cloudflare.
 - **An issue for a failure**, if you want the fix worked on in GitHub. Make a GitHub App that may
-  read and write **Issues** and nothing else, install it on one repository, put the private key
+  read and write **Issues**, install it on one repository, put the private key
   GitHub gives you in `.keys/github-app.pem`, and run, once:
 
   ```sh
   npm run ops -- --github-repository <owner/name> --github-app <app id> --github-installation <installation id>
   ```
 
+  Where repairs are used ([runbooks/repair.md](runbooks/repair.md)), the App also needs
+  **Pull requests: read**, and nothing else.
+
   Each failure then also opens an issue there. It never says which library or what the failure
   said, so it is safe in a public repository; the ops MCP says the rest.
 
   To have a private Claude Code session look for the cause of each new failure and propose a fix,
   add `--routine <id>` and follow [runbooks/repair.md](runbooks/repair.md). A person still reads
-  and merges what it proposes.
+  and merges what it proposes. `--routine` changes your local `libraries.json` only: update the
+  `CDL_MANIFEST` secret of both environments too ([below](#deploys-in-detail)), or the next release
+  turns repairs off.
 
 - **From outside.** A GitHub workflow asks every library once a day whether it works, and
   opens an issue when one does not (it needs the GitHub CLI signed in when you run
