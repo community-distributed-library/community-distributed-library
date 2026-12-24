@@ -52,6 +52,8 @@ export interface Env {
 	ALERTS_EMAIL?: string;
 	/** Secret: the bearer token MCP clients send (.keys/ops.key). */
 	OPS_TOKEN?: string;
+	/** Secret: the fixer's bearer token (.keys/fixer.key). Opens reading tools only. */
+	FIXER_TOKEN?: string;
 	/** Secret: what Cloudflare's alert webhook sends in cf-webhook-auth. */
 	ALERTS_SECRET?: string;
 	/**

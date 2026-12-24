@@ -6,14 +6,15 @@ import { same } from "./keys.ts";
 import { ticket } from "./github.ts";
 import { isScanner, relay } from "./relay.ts";
 import { signIn } from "./signin.ts";
-import { TOOLS } from "./tools.ts";
+import { TOOLS, type Caller } from "./tools.ts";
 
 /**
  * cdl-ops: the operator's MCP server, for questions about every library
  * (docs/observability.md, layer 4), at ops.<domain>/mcp. Operator only,
  * by one key (.keys/ops.key, the OPS_TOKEN secret), never a member's or
  * moderator's: sent as the bearer token, or typed once on the sign-in page
- * (src/signin.ts) by a client that connects with OAuth. It also keeps the
+ * (src/signin.ts) by a client that connects with OAuth. A second key
+ * (.keys/fixer.key, FIXER_TOKEN) opens only the tools that read. It also keeps the
  * alerts Cloudflare posts to /alerts, and sends the weekly digest on Mondays.
  *
  * The MCP is stateless Streamable HTTP: each POST is one JSON-RPC message or
@@ -42,7 +43,27 @@ const failure = (id: Message["id"], code: number, message: string) => ({
 	error: { code, message },
 });
 
-export async function answer(env: Env, message: Message) {
+/** What a caller may use: the fixer's key opens only the tools marked for it. */
+const open = (caller: Caller) =>
+	TOOLS.filter((tool) => caller === "operator" || tool.fixer === true);
+
+/**
+ * Who a grant or an external token proved it was: the operator only for
+ * `operator: true` alone, the fixer only for `fixer: true` alone. Anything
+ * else (neither, both, a wrong type) is nobody, and is refused.
+ */
+export function callerOf(props: unknown): Caller | null {
+	const { operator, fixer } = (props ?? {}) as Record<string, unknown>;
+	if (operator === true && fixer === undefined) return "operator";
+	if (fixer === true && operator === undefined) return "fixer";
+	return null;
+}
+
+export async function answer(
+	env: Env,
+	message: Message,
+	caller: Caller = "operator",
+) {
 	const { id, method, params = {} } = message;
 	if (id === undefined) return null; // A notification: nothing to say.
 	switch (method) {
@@ -60,19 +81,20 @@ export async function answer(env: Env, message: Message) {
 			return reply(id, {});
 		case "tools/list":
 			return reply(id, {
-				tools: TOOLS.map(({ name, description, inputSchema }) => ({
+				tools: open(caller).map(({ name, description, inputSchema }) => ({
 					name,
 					description,
 					inputSchema,
 				})),
 			});
 		case "tools/call": {
-			const tool = TOOLS.find((one) => one.name === params.name);
+			const tool = open(caller).find((one) => one.name === params.name);
 			if (!tool) return failure(id, -32602, `No tool ${String(params.name)}`);
 			try {
 				const result = await tool.run(
 					env,
 					(params.arguments ?? {}) as Record<string, unknown>,
+					caller,
 				);
 				return reply(id, {
 					content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
@@ -167,9 +189,19 @@ async function keepAlert(
 	return new Response(null, { status: 204 });
 }
 
-/** Behind the gate: the operator's key, or a grant made with it. */
+/**
+ * Behind the gate: the operator's key or the fixer's, or a grant made with
+ * one. The provider puts what the key proved in ctx.props; a request that
+ * proved neither one, or both, is refused, never given a default.
+ */
 const mcpHandler = {
-	async fetch(request: Request, env: Env): Promise<Response> {
+	async fetch(
+		request: Request,
+		env: Env,
+		ctx: ExecutionContext & { props?: unknown },
+	): Promise<Response> {
+		const caller = callerOf(ctx.props);
+		if (!caller) return new Response("Not allowed", { status: 403 });
 		if (request.method !== "POST")
 			return new Response("POST JSON-RPC here", {
 				status: 405,
@@ -181,7 +213,9 @@ const mcpHandler = {
 			return Response.json(failure(null, -32700, "Not JSON"), { status: 400 });
 		const answers = (
 			await Promise.all(
-				(Array.isArray(body) ? body : [body]).map((one) => answer(env, one)),
+				(Array.isArray(body) ? body : [body]).map((one) =>
+					answer(env, one, caller),
+				),
 			)
 		).filter(Boolean);
 		if (!answers.length) return new Response(null, { status: 202 });
@@ -206,10 +240,13 @@ function oauth(env: Env): OAuthProvider<Env> {
 		tokenEndpoint: "/token",
 		clientRegistrationEndpoint: "/register",
 		resourceMetadata: { resource },
-		resolveExternalToken: async ({ token, env: given }) =>
-			(await same(token, given.OPS_TOKEN ?? ""))
-				? { props: { operator: true }, audience: resource }
-				: null,
+		resolveExternalToken: async ({ token, env: given }) => {
+			if (await same(token, given.OPS_TOKEN ?? ""))
+				return { props: { operator: true }, audience: resource };
+			if (await same(token, given.FIXER_TOKEN ?? ""))
+				return { props: { fixer: true }, audience: resource };
+			return null;
+		},
 	});
 	return provider;
 }

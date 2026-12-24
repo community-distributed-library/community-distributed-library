@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { digest, sendDigest } from "./digest.ts";
 import type { Env, LibraryStatus } from "./env.ts";
-import worker, { answer } from "./index.ts";
+import worker, { answer, callerOf } from "./index.ts";
 import { CHECK_RUNBOOKS } from "@cdl/contracts";
 import { runbookFor } from "./tools.ts";
 
@@ -103,6 +103,7 @@ function env(status: LibraryStatus = healthy) {
 			]),
 			FROM_ADDRESS: "our-street@example.org",
 			OPS_TOKEN: "the-operators-key_made-like-ops-dot-key",
+			FIXER_TOKEN: "the-fixers-key_made-like-fixer-dot-key",
 			OAUTH_KV: memoryKv(),
 			SELF_URL: "https://ops.test",
 			REGISTER_LIMIT: allow,
@@ -271,6 +272,181 @@ describe("the ops MCP", () => {
 		expect(
 			new URL(denied.headers.get("location")!).searchParams.get("error"),
 		).toBe("access_denied");
+	});
+
+	it("opens to the fixer's key the tools that read, and no other", async () => {
+		const { env: e } = env();
+		const listed = (await answer(
+			e,
+			{ jsonrpc: "2.0", id: 1, method: "tools/list" },
+			"fixer",
+		)) as { result: { tools: { name: string }[] } };
+		expect(listed.result.tools.map((tool) => tool.name).sort()).toEqual([
+			"compare_libraries",
+			"explain_alert",
+			"fleet_status",
+			"job_runs",
+			"library_health",
+			"library_trends",
+			"query_events",
+			"recent_deploys",
+			"sampling_status",
+		]);
+		for (const name of [
+			"run_check",
+			"take_backup",
+			"list_alerts",
+			"delivery_trace",
+		]) {
+			const refused = (await answer(
+				e,
+				{
+					jsonrpc: "2.0",
+					id: 2,
+					method: "tools/call",
+					params: { name, arguments: { slug: "our-street", confirm: true } },
+				},
+				"fixer",
+			)) as { error: { message: string } };
+			expect(refused.error.message).toBe(`No tool ${name}`);
+		}
+	});
+
+	it("takes a caller for the operator only when it proved it was one", () => {
+		expect(callerOf({ operator: true })).toBe("operator");
+		expect(callerOf({ fixer: true })).toBe("fixer");
+		expect(callerOf({})).toBeNull();
+		expect(callerOf(undefined)).toBeNull();
+		expect(callerOf({ operator: false })).toBeNull();
+		expect(callerOf({ fixer: "yes" })).toBeNull();
+		expect(callerOf({ operator: true, fixer: true })).toBeNull();
+	});
+
+	it("lets the fixer's key in as the fixer, by header and by the sign-in page", async () => {
+		const { env: e } = env();
+		const send = (path: string, init?: RequestInit) =>
+			worker.fetch(new Request(`https://ops.test${path}`, init), e, ctx);
+		const names = async (response: Response) =>
+			(
+				(await response.json()) as { result: { tools: { name: string }[] } }
+			).result.tools.map((tool) => tool.name);
+		const list = JSON.stringify({
+			jsonrpc: "2.0",
+			id: 1,
+			method: "tools/list",
+		});
+
+		const byHeader = await send("/mcp", {
+			method: "POST",
+			headers: {
+				authorization: "Bearer the-fixers-key_made-like-fixer-dot-key",
+			},
+			body: list,
+		});
+		expect(byHeader.status).toBe(200);
+		expect(await names(byHeader)).toHaveLength(9);
+		const operator = await send("/mcp", {
+			method: "POST",
+			headers: {
+				authorization: "Bearer the-operators-key_made-like-ops-dot-key",
+			},
+			body: list,
+		});
+		expect(await names(operator)).toContain("run_check");
+
+		const redirect = "https://claude.ai/api/mcp/auth_callback";
+		const client = (await (
+			await send("/register", {
+				method: "POST",
+				headers: { "content-type": "application/json" },
+				body: JSON.stringify({
+					client_name: "Claude",
+					redirect_uris: [redirect],
+					token_endpoint_auth_method: "none",
+				}),
+			})
+		).json()) as { client_id: string };
+		const verifier =
+			"a-verifier-that-is-long-enough-to-count-for-pkce-0123456789";
+		const challenge = btoa(
+			String.fromCharCode(
+				...new Uint8Array(
+					await crypto.subtle.digest(
+						"SHA-256",
+						new TextEncoder().encode(verifier),
+					),
+				),
+			),
+		)
+			.replace(/\+/g, "-")
+			.replace(/\//g, "_")
+			.replace(/=+$/, "");
+		const page = await send(
+			`/authorize?${new URLSearchParams({
+				response_type: "code",
+				client_id: client.client_id,
+				redirect_uri: redirect,
+				state: "the-state",
+				code_challenge: challenge,
+				code_challenge_method: "S256",
+				resource: "https://ops.test/mcp",
+			})}`,
+		);
+		const handle = /name="handle" value="([^"]+)"/.exec(await page.text())![1]!;
+		const cookie = page.headers
+			.getSetCookie()
+			.map((one) => one.split(";")[0])
+			.join("; ");
+		const signed = await send("/authorize", {
+			method: "POST",
+			headers: { cookie, "content-type": "application/x-www-form-urlencoded" },
+			body: new URLSearchParams({
+				handle,
+				key: "the-fixers-key_made-like-fixer-dot-key",
+				decision: "allow",
+			}),
+			redirect: "manual",
+		});
+		expect(signed.status).toBe(302);
+		const back = new URL(signed.headers.get("location")!);
+		const tokens = (await (
+			await send("/token", {
+				method: "POST",
+				headers: { "content-type": "application/x-www-form-urlencoded" },
+				body: new URLSearchParams({
+					grant_type: "authorization_code",
+					code: back.searchParams.get("code")!,
+					client_id: client.client_id,
+					redirect_uri: redirect,
+					code_verifier: verifier,
+					resource: "https://ops.test/mcp",
+				}),
+			})
+		).json()) as { access_token: string };
+		const granted = await send("/mcp", {
+			method: "POST",
+			headers: { authorization: `Bearer ${tokens.access_token}` },
+			body: list,
+		});
+		expect(granted.status).toBe(200);
+		const seen = await names(granted);
+		expect(seen).toHaveLength(9);
+		expect(seen).not.toContain("run_check");
+	});
+
+	it("opens nothing to a fixer's key that is not set", async () => {
+		const { env: e } = env();
+		delete (e as { FIXER_TOKEN?: string }).FIXER_TOKEN;
+		const response = await worker.fetch(
+			new Request("https://ops.test/mcp", {
+				method: "POST",
+				headers: { authorization: "Bearer " },
+				body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "ping" }),
+			}),
+			e,
+			ctx,
+		);
+		expect(response.status).toBe(401);
 	});
 
 	it("introduces itself and lists its tools", async () => {

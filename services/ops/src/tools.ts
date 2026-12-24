@@ -8,15 +8,27 @@ import { core, libraries, type Env, type Library } from "./env.ts";
  * once the operator has said yes.
  */
 
+/**
+ * Who is asking: the operator, by the OPS_TOKEN key, or the fixer, by the
+ * FIXER_TOKEN key, which opens the tools that read and nothing else.
+ */
+export type Caller = "operator" | "fixer";
+
 export interface Tool {
 	name: string;
+	/** Present: the fixer's key opens it too. Absent: the operator's key only. */
+	fixer?: true;
 	description: string;
 	inputSchema: {
 		type: "object";
 		properties: Record<string, unknown>;
 		required?: string[];
 	};
-	run(env: Env, args: Record<string, unknown>): Promise<unknown>;
+	run(
+		env: Env,
+		args: Record<string, unknown>,
+		caller: Caller,
+	): Promise<unknown>;
 }
 
 /**
@@ -124,6 +136,7 @@ export function fixPrompt(fields: {
 export const TOOLS: Tool[] = [
 	{
 		name: "fleet_status",
+		fixer: true,
 		description:
 			"Every library at a glance: whether it works, failing parts, late jobs, failing checks, overdue queues and this week's alerts. Start here for 'is anything wrong?'.",
 		inputSchema: { type: "object", properties: {} },
@@ -167,6 +180,7 @@ export const TOOLS: Tool[] = [
 	},
 	{
 		name: "library_health",
+		fixer: true,
 		description:
 			"One library in depth: its parts, every check and job, its delivery queues, and its last day of requests (counts by outcome, slowest routes).",
 		inputSchema: {
@@ -229,6 +243,7 @@ export const TOOLS: Tool[] = [
 	},
 	{
 		name: "explain_alert",
+		fixer: true,
 		description:
 			"One alert: what Cloudflare said, the library's failing checks and late jobs now, the runbook to read, and a fix prompt for Claude Code filled with the evidence.",
 		inputSchema: {
@@ -279,6 +294,7 @@ export const TOOLS: Tool[] = [
 	},
 	{
 		name: "job_runs",
+		fixer: true,
 		description:
 			"A library's scheduled job runs: 'did every backup run this week?'. Daily jobs' runs and every failure are kept 30 days.",
 		inputSchema: {
@@ -321,6 +337,7 @@ export const TOOLS: Tool[] = [
 	},
 	{
 		name: "query_events",
+		fixer: true,
 		description: `Read-only SQL over ${DATASET} (every library's counts). Columns: index1 library, blob1 kind (request, domain, check, job, snapshot), blob2 name, blob3 outcome, blob4 surface, double2 ms, double3 value, double4 weight; count with SUM(double4), never COUNT(). Every query needs a time range (WHERE timestamp > NOW() - INTERVAL '1' DAY), and may not ORDER BY when it names columns with AS. At most 1000 rows.`,
 		inputSchema: {
 			type: "object",
@@ -344,6 +361,7 @@ export const TOOLS: Tool[] = [
 	},
 	{
 		name: "library_trends",
+		fixer: true,
 		description:
 			"The light business view, week by week, from the exact daily snapshot: members, active members, items, loans, requests and how many were agreed, owners' answer time, invites, asks.",
 		inputSchema: {
@@ -374,6 +392,7 @@ export const TOOLS: Tool[] = [
 	},
 	{
 		name: "compare_libraries",
+		fixer: true,
 		description:
 			"Which library is growing or slowing: one snapshot metric for every library, this week against the first week of the span.",
 		inputSchema: {
@@ -409,6 +428,7 @@ export const TOOLS: Tool[] = [
 	},
 	{
 		name: "recent_deploys",
+		fixer: true,
 		description:
 			"When each library's core was last deployed, so 'it broke after Tuesday's release' can be checked against when failures began.",
 		inputSchema: { type: "object", properties: {} },
@@ -428,6 +448,7 @@ export const TOOLS: Tool[] = [
 	},
 	{
 		name: "sampling_status",
+		fixer: true,
 		description:
 			"How much is kept: each library's configured rates per Worker, and its points per day in cdl_events by kind, with the share kept in full (weight 1).",
 		inputSchema: { type: "object", properties: {} },
