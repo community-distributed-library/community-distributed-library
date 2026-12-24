@@ -1,4 +1,16 @@
 /**
+ * The text after `q=` in one parameter, or undefined when it is not a weight.
+ * No pattern that can backtrack: trim, check the start, trim the rest. A line
+ * break inside the value was never a weight, and still is not.
+ */
+function weightOf(param: string): string | undefined {
+	const trimmed = param.trim();
+	if (!trimmed.startsWith("q=")) return undefined;
+	const value = trimmed.slice(2).trim();
+	return /[\n\r\u2028\u2029]/.test(value) ? undefined : value;
+}
+
+/**
  * Whether a request's Accept header names text/markdown, and likes it at
  * least as much as HTML. A browser never names it, so it always gets HTML; an
  * agent that asks for Markdown first, or only, gets Markdown.
@@ -16,7 +28,7 @@ export function prefersMarkdown(accept: string): boolean {
 		// A weight is a number from 0 to 1. More than 1 counts as 1; anything
 		// that is no number (q=abc, q=1.2.3, q=-1) is no wish for that type.
 		const q = params
-			.map((param) => /^\s*q=(.*?)\s*$/.exec(param)?.[1])
+			.map((param) => weightOf(param))
 			.find((value) => value !== undefined);
 		const weight =
 			q === undefined
