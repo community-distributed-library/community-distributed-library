@@ -306,6 +306,14 @@ export interface Facts {
 		status: string;
 		conclusion: string | null;
 	}[];
+	/**
+	 * True when the check runs read are all GitHub counts (`total_count`);
+	 * false when it counts more, or does not say. Statuses need no flag:
+	 * they come newest first, and the gate reads only the newest of one
+	 * context from one creator, so a real one pushed off the first page
+	 * reads as absent, which waits.
+	 */
+	checksComplete: boolean;
 	/** Newest first, as GitHub gives them. */
 	statuses: { context: string; state: string; creator: string }[];
 	issue: { open: boolean; labels: string[] };
@@ -341,7 +349,7 @@ export async function facts(
 	const runs = (await ask(
 		"GET",
 		`/commits/${head}/check-runs?per_page=100`,
-	)) as { check_runs?: Record<string, any>[] };
+	)) as { total_count?: number; check_runs?: Record<string, any>[] };
 	const statuses = await list(`/commits/${head}/statuses?per_page=100`);
 	const tracked = (await ask("GET", `/issues/${issue}`)) as Record<string, any>;
 	const merged = found.merged === true;
@@ -369,6 +377,7 @@ export async function facts(
 			status: String(run.status),
 			conclusion: run.conclusion ? String(run.conclusion) : null,
 		})),
+		checksComplete: runs.total_count === (runs.check_runs ?? []).length,
 		statuses: statuses.map((one) => ({
 			context: String(one.context),
 			state: String(one.state),

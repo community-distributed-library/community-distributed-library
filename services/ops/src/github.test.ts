@@ -217,6 +217,7 @@ const settled = {
 		labels: [{ name: "alert" }, { name: "claude" }],
 	},
 	"/commits/abc123/check-runs?per_page=100": {
+		total_count: 1,
 		check_runs: [
 			{
 				name: "check",
@@ -285,6 +286,7 @@ describe("the facts of a pull request", () => {
 					conclusion: "success",
 				},
 			],
+			checksComplete: true,
 			statuses: [
 				{
 					context: "review/verdict",
@@ -354,6 +356,40 @@ describe("the facts of a pull request", () => {
 		expect(found.files).toHaveLength(101);
 		expect(found.filesComplete).toBe(true);
 		expect(calls.some((call) => call.url.includes("page=3"))).toBe(false);
+	});
+});
+
+describe("how many checks were read", () => {
+	const run = (i: number) => ({
+		name: `check-${i}`,
+		app: { slug: "github-actions" },
+		status: "completed",
+		conclusion: "success",
+	});
+	const reading = (total: number | undefined, read: number) =>
+		answering({
+			"/pulls/5": pullAnswer(),
+			"/pulls/5/files?per_page=100&page=1": [file("a.ts"), file("b.ts")],
+			...settled,
+			"/commits/abc123/check-runs?per_page=100": {
+				...(total === undefined ? {} : { total_count: total }),
+				check_runs: Array.from({ length: read }, (_, i) => run(i)),
+			},
+		});
+
+	it("is incomplete when GitHub has more than it listed", async () => {
+		reading(101, 100);
+		expect((await facts(env(db()), 5, 7, 1000)).checksComplete).toBe(false);
+	});
+
+	it("is incomplete when GitHub did not say how many", async () => {
+		reading(undefined, 1);
+		expect((await facts(env(db()), 5, 7, 1000)).checksComplete).toBe(false);
+	});
+
+	it("is complete when the count matches", async () => {
+		reading(100, 100);
+		expect((await facts(env(db()), 5, 7, 1000)).checksComplete).toBe(true);
 	});
 });
 
