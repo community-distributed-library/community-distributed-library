@@ -393,6 +393,82 @@ describe("how many checks were read", () => {
 	});
 });
 
+describe("a pull request with parts missing reads as the safe side", () => {
+	const answers = (
+		pulled: Record<string, unknown>,
+		run: Record<string, unknown>,
+		status: Record<string, unknown>,
+	) =>
+		answering({
+			"/pulls/5": pulled,
+			"/pulls/5/files?per_page=100&page=1": [file("a.ts"), file("b.ts")],
+			...settled,
+			"/commits/abc123/check-runs?per_page=100": {
+				total_count: 1,
+				check_runs: [run],
+			},
+			"/commits/abc123/statuses?per_page=100": [status],
+		});
+	const bare = { name: "check", status: "completed", conclusion: "success" };
+
+	it("gives no app to a check run without one", async () => {
+		answers(pullAnswer(), bare, { context: "c", state: "success" });
+		expect((await facts(env(db()), 5, 7, 1000)).checks[0]?.app).toBe("");
+	});
+
+	it("gives no creator to a status without one", async () => {
+		answers(pullAnswer(), bare, { context: "c", state: "success" });
+		expect((await facts(env(db()), 5, 7, 1000)).statuses[0]?.creator).toBe("");
+	});
+
+	it("is not complete when GitHub did not say how many files changed", async () => {
+		const { changed_files: _, ...pulled } = pullAnswer();
+		answers(pulled, bare, { context: "c", state: "success" });
+		expect((await facts(env(db()), 5, 7, 1000)).filesComplete).toBe(false);
+	});
+
+	it("is not ours when the head repository is gone", async () => {
+		answers(
+			pullAnswer({ head: { ref: "x", sha: "abc123", repo: null } }),
+			bare,
+			{ context: "c", state: "success" },
+		);
+		expect((await facts(env(db()), 5, 7, 1000)).ours).toBe(false);
+	});
+});
+
+describe("an answer that cannot be trusted", () => {
+	it("throws when GitHub's answer to a read is not JSON", async () => {
+		answering({
+			"/pulls/5": pullAnswer(),
+			"/pulls/5/files?per_page=100&page=1": [file("a.ts"), file("b.ts")],
+			...settled,
+			"/issues/7": () => new Response("<html>", { status: 200 }),
+		});
+		await expect(facts(env(db()), 5, 7, 1000)).rejects.toThrow();
+	});
+
+	it("throws when the installation's pass has no token", async () => {
+		vi.stubGlobal(
+			"fetch",
+			vi.fn(async () => Response.json({})),
+		);
+		await expect(facts(env(db()), 5, 7, 1000)).rejects.toThrow(
+			"GitHub gave no token",
+		);
+	});
+
+	it("throws when the installation's pass is empty", async () => {
+		vi.stubGlobal(
+			"fetch",
+			vi.fn(async () => Response.json({ token: "" })),
+		);
+		await expect(merge(env(db()), 5, "abc123", 1000)).rejects.toThrow(
+			"GitHub gave no token",
+		);
+	});
+});
+
 describe("merging a pull request", () => {
 	const merging = (answer: () => Response) =>
 		answering({ "/pulls/5/merge": answer });

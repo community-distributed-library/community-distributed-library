@@ -138,7 +138,10 @@ async function session(
 			throw new Error(`GitHub answered ${answer.status}`);
 		return {
 			status: answer.status,
-			body: (await answer.json().catch(() => ({}))) as Record<string, unknown>,
+			// Only an answer that was expected to say nothing may be unreadable.
+			body: (await (tolerate.includes(answer.status)
+				? answer.json().catch(() => ({}))
+				: answer.json())) as Record<string, unknown>,
 		};
 	};
 	const {
@@ -148,6 +151,8 @@ async function session(
 		"POST",
 		`${API}/app/installations/${env.GITHUB_INSTALLATION}/access_tokens`,
 	);
+	if (typeof token !== "string" || token === "")
+		throw new Error("GitHub gave no token");
 	const attempt = (
 		method: string,
 		path: string,
