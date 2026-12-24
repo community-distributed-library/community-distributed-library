@@ -155,16 +155,22 @@ const MERGING = "merging";
 
 /**
  * Marks a `proposed` row as being merged by the rules, before GitHub is
- * asked. True when it is marked, by this call or an earlier one.
+ * asked. "set" when this call marked it, "joined" when an earlier call had
+ * (only the call that set it may `release` it), false when the row is not
+ * `proposed` or is marked for something else.
  */
-export async function claim(env: Env, id: string): Promise<boolean> {
+export async function claim(
+	env: Env,
+	id: string,
+): Promise<"set" | "joined" | false> {
 	const { meta } = await env.DB.prepare(
-		`UPDATE repairs SET reason = ?
-		 WHERE id = ? AND state = 'proposed' AND (reason IS NULL OR reason = ?)`,
+		"UPDATE repairs SET reason = ? WHERE id = ? AND state = 'proposed' AND reason IS NULL",
 	)
-		.bind(MERGING, id, MERGING)
+		.bind(MERGING, id)
 		.run();
-	return meta.changes === 1;
+	if (meta.changes === 1) return "set";
+	const row = await byId(env, id);
+	return row?.state === "proposed" && claimed(row) ? "joined" : false;
 }
 
 /** Takes the mark off a row that is still `proposed`. */

@@ -11,7 +11,15 @@ import { database } from "../test/d1";
 import type { Env } from "./env.ts";
 import { consider, DAILY_FIRES, end, LINES, start } from "./repair.ts";
 import { RULES } from "./gate.ts";
-import { begin, byId, byKey, turn } from "./repairs.ts";
+import {
+	begin,
+	byId,
+	byKey,
+	claim,
+	claimed,
+	release,
+	turn,
+} from "./repairs.ts";
 
 let privateKey = "";
 beforeAll(async () => {
@@ -708,6 +716,18 @@ describe("the gate acts", () => {
 		expect(comments).toEqual([LINES.merged_by_hand(12)]);
 		expect(sent).toHaveLength(0);
 	});
+	it("keeps the claim when a call that joined it is told not yet", async () => {
+		const row = await proposedRepair();
+		onMerge = async () => {
+			mergeAnswer = () => Response.json({}, { status: 405 });
+			expect(await consider(e, row, 300)).toBe("not_yet");
+			expect(claimed((await byId(e, row.id))!)).toBe(true);
+			mergeAnswer = () => Response.json({ sha: "merge-sha" });
+		};
+		expect(await consider(e, row, 300)).toBe("merged");
+		expect(comments).toEqual([LINES.merged(12)]);
+		expect(sent).toHaveLength(1);
+	});
 	it("does nothing at all while the switch is off", async () => {
 		const row = await proposedRepair();
 		await turn(e, false);
@@ -756,5 +776,38 @@ describe("the lines of the gate", () => {
 		for (const line of [LINES.merged_by_hand(12), LINES.closed(12)])
 			expect(line).toMatch(/^[A-Za-z0-9 #.,:`_'-]+$/);
 		expect(LINES.merged(12)).toMatch(/^[A-Za-z0-9 #.,:;`_'-]+$/);
+	});
+});
+
+describe("the claim on a repair", () => {
+	const proposedRow = async () => {
+		const row = (await begin(e, { key: "k1", issue: 7, alert: "a1" }, 100))!;
+		await e.DB.prepare(
+			"UPDATE repairs SET state = 'proposed', pull = 12 WHERE id = ?",
+		)
+			.bind(row.id)
+			.run();
+		return row.id;
+	};
+	it("is set once, joined after, and released by whoever asks", async () => {
+		const id = await proposedRow();
+		expect(await claim(e, id)).toBe("set");
+		expect(claimed((await byId(e, id))!)).toBe(true);
+		expect(await claim(e, id)).toBe("joined");
+		await release(e, id);
+		expect(claimed((await byId(e, id))!)).toBe(false);
+	});
+	it("is refused for a row that is not proposed or is marked for another reason", async () => {
+		const id = await proposedRow();
+		await e.DB.prepare("UPDATE repairs SET reason = 'size' WHERE id = ?")
+			.bind(id)
+			.run();
+		expect(await claim(e, id)).toBe(false);
+		await release(e, id);
+		expect((await byId(e, id))!.reason).toBe("size");
+		await e.DB.prepare("UPDATE repairs SET state = 'waiting' WHERE id = ?")
+			.bind(id)
+			.run();
+		expect(await claim(e, id)).toBe(false);
 	});
 });

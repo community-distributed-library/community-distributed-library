@@ -328,10 +328,13 @@ export async function consider(
 	}
 	// Marked before GitHub is asked, so a merge that is not written down
 	// is still known for the rules' own.
-	if (!(await claim(env, repair.id))) return "left";
+	const mark = await claim(env, repair.id);
+	if (!mark) return "left";
 	const done = await merge(env, number, found.head, now);
 	if (!done.merged) {
-		await release(env, repair.id);
+		// The call that marked the row takes the mark off; one that joined
+		// leaves it to the call still merging.
+		if (mark === "set") await release(env, repair.id);
 		return "not_yet";
 	}
 	const moved = await move(
