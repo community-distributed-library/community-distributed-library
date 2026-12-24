@@ -1,4 +1,5 @@
 import { CHECK_RUNBOOKS } from "@cdl/contracts";
+import { starve } from "./evidence.ts";
 import { core, libraries, type Env, type Library } from "./env.ts";
 
 /**
@@ -251,7 +252,7 @@ export const TOOLS: Tool[] = [
 			properties: { id: { type: "string", description: "From list_alerts" } },
 			required: ["id"],
 		},
-		async run(env, args) {
+		async run(env, args, caller) {
 			const alert = await env.DB.prepare("SELECT * FROM alerts WHERE id = ?")
 				.bind(String(args.id))
 				.first<{
@@ -271,6 +272,21 @@ export const TOOLS: Tool[] = [
 							.map((check) => `${check.name} = ${check.value}`)
 					: [];
 			const runbook = runbookFor(`${alert.text} ${failing.join(" ")}`);
+			if (caller === "fixer") {
+				// A stranger can shape an alert's words: the fixer reads them starved.
+				const text = starve(alert.text);
+				return {
+					alert: {
+						id: alert.id,
+						received_at: alert.received_at,
+						library: alert.library,
+						name: text.split("\n")[0],
+						text,
+					},
+					now,
+					runbook,
+				};
+			}
 			const evidence = [
 				alert.text.slice(0, 500),
 				...failing.map((line) => `check ${line}`),
