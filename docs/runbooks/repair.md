@@ -137,9 +137,10 @@ its own pull request, or write a status.
 3. **A push ruleset.** Only the routine's identity creates `claude/**` branches, and workflow files
    change only through the owner.
 4. **The ops App.** This repository only. **Contents: write**, **Pull requests: write**,
-   **Actions: read**, **Issues: write**, **Metadata: read**. No **Workflows**, no
-   **Administration**. It also reads check runs and commit statuses, which any token may read in a
-   public repository; in a private one it needs **Checks: read** and **Commit statuses: read** too.
+   **Actions: read**, **Issues: write**, **Metadata: read**, **Checks: read** and
+   **Commit statuses: read**. No **Workflows**, no **Administration**. The two last ones give it
+   nothing to write: GitHub offers the events Check suite, Check run and Status only to an App
+   that has them, in a public repository too.
 
 ## Turn it on, once (the owner)
 
