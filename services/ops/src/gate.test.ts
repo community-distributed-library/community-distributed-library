@@ -293,6 +293,32 @@ describe("judge", () => {
 		expect(judge(none, true)).toEqual({ decision: "not_yet" });
 	});
 
+	it("waits for a person when the reading asks for one: a pending verdict with its words", () => {
+		const facts = passing();
+		facts.statuses[0]!.state = "pending";
+		facts.statuses[0]!.description = "Read before merging.";
+		expect(judge(facts, true)).toEqual({ decision: "wait", rule: "review" });
+	});
+
+	it("does not take a later success over a reading that asked for a person", () => {
+		const facts = passing();
+		facts.statuses.push({
+			context: "review/verdict",
+			state: "pending",
+			description: "Read before merging.",
+			creator: "github-actions[bot]",
+		});
+		expect(judge(facts, true)).toEqual({ decision: "wait", rule: "review" });
+	});
+
+	it("says not yet for a reading that asks for a person but is not the review's own run", () => {
+		const facts = passing();
+		facts.statuses[0]!.state = "pending";
+		facts.statuses[0]!.description = "Read before merging.";
+		facts.verdictRun = null;
+		expect(judge(facts, true)).toEqual({ decision: "not_yet" });
+	});
+
 	it("counts a verdict by anyone but GitHub Actions as absent", () => {
 		const facts = passing();
 		facts.statuses = [

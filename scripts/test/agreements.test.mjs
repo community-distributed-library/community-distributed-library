@@ -274,4 +274,16 @@ describe("the Review workflow", () => {
 			.map((name) => name.trim());
 		assert.ok(allowed.includes("github-actions"));
 	});
+	// A reading that asks for a person is a pending status with fixed words,
+	// and the ops Worker's gate knows it by those words.
+	test("asks for a person in the words the merge gate reads", () => {
+		const words = read("services/ops/src/gate.ts").match(
+			/READ_BEFORE_MERGING = "([^"]+)"/,
+		)[1];
+		assert.ok(
+			read(".github/workflows/review.yml").includes(
+				`read) state=pending description="${words}"`,
+			),
+		);
+	});
 });

@@ -232,6 +232,7 @@ const settled = {
 		{
 			context: "review/verdict",
 			state: "success",
+			description: "Nothing found.",
 			creator: { login: "github-actions[bot]" },
 			target_url: "https://github.com/example/library/actions/runs/99",
 		},
@@ -301,6 +302,7 @@ describe("the facts of a pull request", () => {
 				{
 					context: "review/verdict",
 					state: "success",
+					description: "Nothing found.",
 					creator: "github-actions[bot]",
 				},
 			],
