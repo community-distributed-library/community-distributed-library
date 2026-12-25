@@ -33,6 +33,16 @@ import type { Facts } from "./github.ts";
  */
 
 /**
+ * The words of the status the review writes when it wants a person to read
+ * the change: `.github/workflows/review.yml` writes the same (a test holds
+ * the two together).
+ */
+export const READ_BEFORE_MERGING = "Read before merging.";
+
+const asksForAPerson = (status: { state: string; description?: string }) =>
+	status.state === "pending" && status.description === READ_BEFORE_MERGING;
+
+/**
  * The workflow whose run may write the verdict. On a `pull_request` event
  * GitHub runs the pull request's own copy of it, so a pull request that
  * changes it could write its own verdict: such a one is refused by `paths`,
@@ -468,7 +478,11 @@ export function judge(facts: Facts, on: boolean): Verdict {
 			one.context === "review/verdict" && one.creator === "github-actions[bot]",
 	);
 	const verdict = verdicts[0];
-	if (!verdict || verdict.state === "pending") return { decision: "not_yet" };
+	// A reading that asks for a person is written as pending, with these
+	// words, so that it does not look like a failed check. Any other pending
+	// verdict is a reading still to come.
+	if (!verdict || (verdict.state === "pending" && !asksForAPerson(verdict)))
+		return { decision: "not_yet" };
 	// Any workflow can write a status as GitHub Actions. The verdict counts
 	// only when the run it links is the review workflow's, on this head and
 	// branch, for a pull request; otherwise it is absent.

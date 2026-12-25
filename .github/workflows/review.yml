@@ -115,7 +115,8 @@ jobs:
       # Always a comment when Claude ran, so that silence never passes for
       # "nothing found". The verdict is then written as a status, by the job's
       # own token, so that its creator is github-actions[bot]; only "nothing"
-      # is success. The status links this run (target_url), which is how the
+      # is success. "Read before merging" is pending, not a failure: nothing
+      # broke, a person is waited for. The status links this run (target_url), which is how the
       # ops Worker tells it from a status another workflow wrote. The action
       # may skip itself, with no conclusion, on a pull request that changes
       # this file: then there is nothing to post, and the ops Worker would not
@@ -139,7 +140,7 @@ jobs:
           echo "Verdict: $verdict" >> "$GITHUB_STEP_SUMMARY"
           case "$verdict" in
             nothing) state=success description="Nothing found." ;;
-            read) state=failure description="Read before merging." ;;
+            read) state=pending description="Read before merging." ;;
             stop) state=failure description="Do not merge yet." ;;
             *) state=failure description="The review did not finish." ;;
           esac

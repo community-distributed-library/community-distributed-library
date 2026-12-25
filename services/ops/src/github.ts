@@ -324,7 +324,13 @@ export interface Facts {
 	 */
 	checksComplete: boolean;
 	/** Newest first, as GitHub gives them. */
-	statuses: { context: string; state: string; creator: string }[];
+	statuses: {
+		context: string;
+		state: string;
+		/** The status's own words: the review says in them what it concluded. */
+		description?: string;
+		creator: string;
+	}[];
 	/**
 	 * The workflow run that wrote the newest `review/verdict` of GitHub
 	 * Actions, from the run its link names: which workflow file, which commit,
@@ -440,6 +446,7 @@ export async function facts(
 		statuses: statuses.map((one) => ({
 			context: String(one.context),
 			state: String(one.state),
+			description: String(one.description ?? ""),
 			creator: String(one.creator?.login ?? ""),
 		})),
 		verdictRun,
