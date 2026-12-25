@@ -150,7 +150,7 @@ another identity.
    passed, so no other workflow has a job of either name). `review` itself is skipped for a draft,
    which cannot merge, and for a fork's pull request, which has no `check`. This holds for a pull
    request that leaves the workflow files alone: one that changes them runs its own copy, and can
-   make either name pass. The ops App cannot change them and the merge gate refuses `.github`; the
+   make either name pass, with the reader's key in reach. The ops App cannot change them and the merge gate refuses `.github`; the
    Claude GitHub App can, so the owner looks for `.github/workflows` in every pull request an
    issue's session wrote. The ops App has no bypass: what it merges has both checks
    like anything else. No approving review is asked for: where one person owns the repository,

@@ -298,10 +298,13 @@ describe("the checks main requires", () => {
 		const folder = join(root, ".github", "workflows");
 		for (const file of readdirSync(folder)) {
 			const text = readFileSync(join(folder, file), "utf8");
-			const jobs = text
-				.slice(text.indexOf("\njobs:\n"))
-				.match(/^  [\w-]+:\n/gm)
-				.map((line) => line.trim().slice(0, -1));
+			// A job's id, also one in quotes or with a comment after it.
+			const jobs = [
+				...text
+					.slice(text.indexOf("\njobs:\n"))
+					.matchAll(/^  ["']?([\w-]+)["']?:(?: |$)/gm),
+			].map((found) => found[1]);
+			assert.ok(jobs.length > 0, file);
 			if (file !== "ci.yml") assert.ok(!jobs.includes("check"), file);
 			if (file !== "review.yml") assert.ok(!jobs.includes("review"), file);
 		}
