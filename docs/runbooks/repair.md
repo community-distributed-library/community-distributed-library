@@ -155,8 +155,7 @@ another identity.
    `.github/CODEOWNERS` gives the whole of `.github/` to the owner. A pull request somebody else
    wrote cannot change a workflow until the owner has reviewed it; the owner's own, which nobody
    else can review, the owner lets past. The ops App has no bypass: what it merges has both checks
-   like anything else. No approving review is asked for: where one person owns the repository,
-   nobody could give it, and every merge would go past the rule. Not the status `review/verdict`:
+   like anything else. No approving review is asked for anywhere else: where one person owns the repository, nobody could give it, and every merge would go past the rule. Not the status `review/verdict`:
    it stays pending whenever the reader asks for a person, and that is an answer, not a fault; the
    merge gate asks for "Nothing found." itself. The owner lets past, on purpose and after reading
    it: a pull request that changes `review.yml` (the reader skips itself), one from a fork, and
