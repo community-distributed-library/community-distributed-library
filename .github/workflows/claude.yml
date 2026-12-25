@@ -53,6 +53,7 @@ jobs:
       cancel-in-progress: false
     outputs:
       opened: ${{ steps.open.outputs.number }}
+      branch: ${{ steps.claude.outputs.branch_name }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -101,8 +102,12 @@ jobs:
 
   # A pull request opened with the built-in token starts no workflow, so the
   # Review workflow is asked for by number. Its own job, so that the job
-  # Claude works in holds no right to start workflows.
-  review:
+  # Claude works in holds no right to start workflows. It is asked for on the
+  # pull request's branch: main requires the check `review`, and a run's
+  # check belongs to the commit it ran on, which would otherwise be main's.
+  # The job is not named `review` itself: a skipped job of that name would
+  # count as that check, passed.
+  ask-review:
     needs: work
     if: needs.work.outputs.opened != ''
     runs-on: ubuntu-latest
@@ -112,4 +117,5 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
           OPENED: ${{ needs.work.outputs.opened }}
-        run: gh workflow run review.yml --repo "$GITHUB_REPOSITORY" -f number="$OPENED"
+          BRANCH: ${{ needs.work.outputs.branch }}
+        run: gh workflow run review.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH" -f number="$OPENED"

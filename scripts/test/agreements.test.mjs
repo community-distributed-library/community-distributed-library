@@ -294,6 +294,27 @@ describe("the checks main requires", () => {
 		// It judges by the reader's own answer, as the comment does.
 		assert.match(last, /steps\.claude\.outputs\.structured_output/);
 	});
+	test("no other workflow has a job of either name, and CI never passes by leave", () => {
+		const folder = join(root, ".github", "workflows");
+		for (const file of readdirSync(folder)) {
+			const text = readFileSync(join(folder, file), "utf8");
+			const jobs = text
+				.slice(text.indexOf("\njobs:\n"))
+				.match(/^  [\w-]+:\n/gm)
+				.map((line) => line.trim().slice(0, -1));
+			if (file !== "ci.yml") assert.ok(!jobs.includes("check"), file);
+			if (file !== "review.yml") assert.ok(!jobs.includes("review"), file);
+		}
+		assert.doesNotMatch(ci, /continue-on-error/);
+	});
+	// A run that is asked for belongs to the commit of the branch it is asked
+	// for on: main's, unless the pull request's branch is named.
+	test("a review the Claude workflow asks for runs on the pull request's branch", () => {
+		assert.match(
+			read(".github/workflows/claude.yml"),
+			/gh workflow run review\.yml .*--ref "\$BRANCH"/,
+		);
+	});
 	test("the runbook names the two checks", () => {
 		assert.match(
 			read("docs/runbooks/repair.md"),

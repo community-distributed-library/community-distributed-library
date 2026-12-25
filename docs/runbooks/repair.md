@@ -144,10 +144,15 @@ another identity.
    (`propose_repair`). What reaches GitHub is then bounded by the ops App's rights and by what the
    ops Worker refuses, not by what the owner may do.
 2. **Main's ruleset.** It requires the checks `check` and `review` by name, and a pull request; the
-   owner may let a pull request past it, and nobody pushes to main without one. So nothing merges
-   that CI did not pass and the second reader did not read: the `review` job fails when no
-   reading happened, and no job of either name can be skipped
-   (a skipped job counts as passed). The ops App has no bypass: what it merges has both checks
+   owner may let a pull request past it, and nobody pushes to main without one. So a pull request merges
+   only when CI passed and the second reader read it, or the owner lets it past: the `review` job
+   fails when no reading happened, and CI's `check` is never skipped (a skipped job counts as
+   passed, so no other workflow has a job of either name). `review` itself is skipped for a draft,
+   which cannot merge, and for a fork's pull request, which has no `check`. This holds for a pull
+   request that leaves the workflow files alone: one that changes them runs its own copy, and can
+   make either name pass. The ops App cannot change them and the merge gate refuses `.github`; the
+   Claude GitHub App can, so the owner looks for `.github/workflows` in every pull request an
+   issue's session wrote. The ops App has no bypass: what it merges has both checks
    like anything else. No approving review is asked for: where one person owns the repository,
    nobody could give it, and every merge would go past the rule. Not the status `review/verdict`:
    it stays pending whenever the reader asks for a person, and that is an answer, not a fault; the

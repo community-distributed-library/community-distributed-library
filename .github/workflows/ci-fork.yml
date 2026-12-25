@@ -14,8 +14,10 @@ on:
 permissions:
   contents: read
 
+# A name of its own: the jobs it calls have their group in ci.yml, and two
+# groups of one name in one run would stop it.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: fork-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
