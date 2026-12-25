@@ -331,6 +331,11 @@ describe("the checks main requires", () => {
 			read("docs/runbooks/repair.md"),
 			/Require review from Code\s+Owners/,
 		);
+		// An approval that outlived a later push would cover a change nobody read.
+		assert.match(
+			read("docs/runbooks/repair.md"),
+			/Dismiss\s+stale\s+pull\s+request\s+approvals/,
+		);
 	});
 	test("the runbook names the two checks", () => {
 		assert.match(

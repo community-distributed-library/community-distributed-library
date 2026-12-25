@@ -186,8 +186,7 @@ These steps are the owner's, after [the four decisions above](#before-this-is-tu
 5. **Main's ruleset.** In **Settings → Rules → Rulesets**, on the ruleset for the default branch:
    **Require status checks to pass**, with `check` and `review`, each with **GitHub Actions** as
    its source (so that no other app can write a status of that name); **Require review from Code
-   Owners** under **Require a pull request before merging**, with your own name in
-   `.github/CODEOWNERS`; and each bypass set to **For pull requests only**. Look at any pull request after: it cannot merge until both checks
+   Owners** under **Require a pull request before merging**, with your own name in `.github/CODEOWNERS`, and **Dismiss stale pull request approvals when new commits are pushed**, so that an approval covers only what you read; and each bypass set to **For pull requests only**. Look at any pull request after: it cannot merge until both checks
    are there and passed, and the owner sees a box to let it past.
 6. **Let the rules merge** with `set_merges` (it asks you to confirm). It is a switch of its own:
    `set_repairs` starts sessions, `set_merges` lets the ops Worker merge what they propose. With
