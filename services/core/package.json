@@ -11,7 +11,7 @@
   "dependencies": {
     "@cdl/contracts": "*",
     "@cdl/languages": "*",
-    "hono": "^4.13.19"
+    "hono": "^4.13.26"
   },
   "devDependencies": {
     "@cloudflare/vitest-pool-workers": "^0.23.0",
