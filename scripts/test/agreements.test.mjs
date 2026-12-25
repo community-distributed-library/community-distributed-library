@@ -248,6 +248,15 @@ describe("the Deploy workflow", () => {
 		assert.ok(setups.length > 0);
 		assert.equal(off.length, setups.length);
 	});
+	// A run by hand starts on any branch. Nothing of that branch is fetched
+	// before the run is known to be main's.
+	test("refuses a run by hand from another branch before it checks out", () => {
+		const plan = read(".github/workflows/deploy.yml").split("\n  plan:")[1];
+		const refusal = plan.indexOf("Releases go from main");
+		const checkout = plan.indexOf("actions/checkout@");
+		assert.ok(refusal > 0 && checkout > 0);
+		assert.ok(refusal < checkout);
+	});
 });
 
 describe("the Review workflow", () => {

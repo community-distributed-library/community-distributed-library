@@ -76,15 +76,13 @@ jobs:
       staging: ${{ steps.what.outputs.staging }}
       production: ${{ steps.what.outputs.production }}
     steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ env.SHA }}
-          fetch-depth: 0
-          persist-credentials: false
+      # Before anything is checked out: a run by hand starts on any branch,
+      # and nothing of a branch that is not main is fetched.
       - name: A run by hand releases main, and only what CI passed
         if: github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           if [ "$GITHUB_REF" != refs/heads/main ]; then
             echo "::error::Releases go from main, not $GITHUB_REF_NAME."
@@ -95,6 +93,11 @@ jobs:
             echo "::error::CI has not passed on $SHA."
             exit 1
           fi
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.SHA }}
+          fetch-depth: 0
+          persist-credentials: false
       # Which target the commits since its last release touch. Docs, tests
       # of the scripts and the plugin need none; the landing page and the
       # shared Workers go out with production only.
