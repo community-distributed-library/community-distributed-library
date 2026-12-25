@@ -143,10 +143,20 @@ another identity.
    session clones the public repository like any stranger, and proposes through the ops Worker
    (`propose_repair`). What reaches GitHub is then bounded by the ops App's rights and by what the
    ops Worker refuses, not by what the owner may do.
-2. **Main's ruleset.** One approving review (or a code owner's) for everyone, `check` required, and
-   a bypass only for the ops App (for pull requests only) and the owner.
-3. **A push ruleset.** Only the routine's identity creates `claude/**` branches, and workflow files
-   change only through the owner.
+2. **Main's ruleset.** It requires the checks `check` and `review` by name, and a pull request; the
+   owner may let a pull request past it, and nobody pushes to main without one. So nothing merges
+   that CI did not pass and the second reader did not read: the `review` job fails when no
+   reading happened, and no job of either name can be skipped
+   (a skipped job counts as passed). The ops App has no bypass: what it merges has both checks
+   like anything else. No approving review is asked for: where one person owns the repository,
+   nobody could give it, and every merge would go past the rule. Not the status `review/verdict`:
+   it stays pending whenever the reader asks for a person, and that is an answer, not a fault; the
+   merge gate asks for "Nothing found." itself. The owner lets past, on purpose and after reading
+   it: a pull request that changes `review.yml` (the reader skips itself), one from a fork, and
+   one from Dependabot (neither is given the reader's key).
+3. **Who makes `claude/…` branches.** No rule. The session cannot, the ops Worker takes as a
+   repair's only a pull request it opened itself, and workflow files change only through the
+   owner: the App has no right to them, and the ops Worker refuses the path.
 4. **The ops App.** This repository only. **Contents: write**, **Pull requests: write**,
    **Actions: read**, **Issues: write**, **Metadata: read**, **Checks: read** and
    **Commit statuses: read**. No **Workflows**, no **Administration**. The two last ones give it

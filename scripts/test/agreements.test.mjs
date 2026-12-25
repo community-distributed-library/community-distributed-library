@@ -259,6 +259,49 @@ describe("the Deploy workflow", () => {
 	});
 });
 
+// Main requires the checks `check` and `review` by name. A job that is
+// skipped counts as passed, so neither name may also belong to a job that
+// can be skipped while the real one fails or never runs.
+describe("the checks main requires", () => {
+	const ci = read(".github/workflows/ci.yml");
+	const fork = read(".github/workflows/ci-fork.yml");
+	const review = read(".github/workflows/review.yml");
+	test("CI runs once for a commit of this repository, with no skipped twin", () => {
+		// No pull request event here: that run's jobs would be skipped for a
+		// branch of this repository, and a skipped `check` passes for a red one.
+		assert.match(ci, /^on:\n  push:\n  workflow_call:\n/m);
+		assert.doesNotMatch(ci, /pull_request/);
+		assert.match(ci, /^  check:\n/m);
+		assert.doesNotMatch(ci, /^    if:/m);
+	});
+	test("a pull request from a fork runs the same CI under another name", () => {
+		assert.match(fork, /^on:\n  pull_request:\n/m);
+		assert.match(
+			fork,
+			/^  fork:\n    if: github\.event\.pull_request\.head\.repo\.full_name != github\.repository\n    uses: \.\/\.github\/workflows\/ci\.yml\n/m,
+		);
+		// The only job there: none of its own is named `check` or `review`.
+		assert.deepEqual(
+			fork.slice(fork.indexOf("\njobs:\n")).match(/^  [\w-]+:\n/gm),
+			["  fork:\n"],
+		);
+	});
+	test("the review fails when nothing was read", () => {
+		const last = review.slice(review.lastIndexOf("      - name: "));
+		assert.match(last, /^      - name: Fail when nothing was read\n/);
+		assert.match(last, /if: always\(\)\n/);
+		assert.match(last, /exit 1/);
+		// It judges by the reader's own answer, as the comment does.
+		assert.match(last, /steps\.claude\.outputs\.structured_output/);
+	});
+	test("the runbook names the two checks", () => {
+		assert.match(
+			read("docs/runbooks/repair.md"),
+			/requires the checks `check` and `review`/,
+		);
+	});
+});
+
 describe("the Review workflow", () => {
 	// The Claude workflow opens a pull request with the workflow's own token,
 	// which starts no workflow, so it asks for the review by number. That run's

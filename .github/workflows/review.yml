@@ -121,8 +121,9 @@ jobs:
       # broke, a person is waited for. The status links this run (target_url), which is how the
       # ops Worker tells it from a status another workflow wrote. The action
       # may skip itself, with no conclusion, on a pull request that changes
-      # this file: then there is nothing to post, and the ops Worker would not
-      # merge that pull request whatever a status said.
+      # this file: then there is nothing to post, the ops Worker would not
+      # merge that pull request whatever a status said, and the last step
+      # fails the job.
       - name: Post the review
         if: always() && steps.claude.outputs.conclusion != ''
         env:
@@ -151,3 +152,20 @@ jobs:
             -f state="$state" \
             -f description="$description" \
             -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > /dev/null
+
+      # Main requires this job, `review`, by name. A reading that did not
+      # happen is not a pass: the job is red when the reader gave no answer,
+      # whether it did not finish or the action skipped itself (it does on a
+      # pull request that changes this file). The owner then reads that pull
+      # request and lets it past the rule. What the reader found is not judged
+      # here: "Read before merging" and "Do not merge yet" are answers, and
+      # the comment and the status say them.
+      - name: Fail when nothing was read
+        if: always()
+        env:
+          ANSWER: ${{ steps.claude.outputs.structured_output }}
+        run: |
+          if [ -z "$(jq -r '.comment // empty' <<< "$ANSWER" 2> /dev/null || true)" ]; then
+            echo "::error::This pull request has not had its second reading."
+            exit 1
+          fi

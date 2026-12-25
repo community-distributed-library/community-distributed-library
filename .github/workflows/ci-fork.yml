@@ -1,0 +1,24 @@
+name: CI (fork)
+
+# A pull request from a fork has no push in this repository, so CI runs for it
+# here, as a pull request: the same jobs as ci.yml, named `fork / check` and
+# so on. It holds no secret and may only read. For a branch of this repository
+# the one job is skipped: the push already ran CI for that commit.
+#
+# Main requires the check `check`, which a fork's pull request never has, by
+# design: a stranger's change is merged by the owner, who reads it and lets it
+# past the rule.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fork:
+    if: github.event.pull_request.head.repo.full_name != github.repository
+    uses: ./.github/workflows/ci.yml
