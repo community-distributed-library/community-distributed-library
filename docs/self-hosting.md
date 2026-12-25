@@ -189,9 +189,9 @@ Opening a library also sets up how you hear about trouble, and how to ask about 
 
   Where repairs are used ([runbooks/repair.md](runbooks/repair.md)), the App is installed on this
   repository only, with **Contents: write**, **Pull requests: write**, **Actions: read**,
-  **Issues: write** and **Metadata: read**: no **Workflows** and no **Administration**. It also
-  reads check runs and commit statuses, which any token may read in a public repository; in a
-  private one add **Checks: read** and **Commit statuses: read**. Read the runbook's
+  **Issues: write**, **Metadata: read**, **Checks: read** and **Commit statuses: read**: no
+  **Workflows** and no **Administration**. Without the two last ones GitHub does not offer the
+  events Check suite, Check run and Status, in a public repository too. Read the runbook's
   [four decisions](runbooks/repair.md#before-this-is-turned-on-the-owner-decides) first: until
   they are settled, the merge gate is advisory. Its webhook (active) points at `https://ops.<your domain>/github`, content type
   JSON, with the secret in `.keys/github-webhook.key` (`npm run ops` makes it and sets it on the
