@@ -1,4 +1,6 @@
+import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
+import { createTestHarness } from "wrangler";
 import {
 	NOT_FOUND_PATH,
 	localeOf,
@@ -180,4 +182,50 @@ describe("withNotFoundPage", () => {
 		expect(answer.status).toBe(404);
 		expect(await answer.text()).toBe("");
 	});
+});
+
+/** In workerd, with the settings the site runs with: not-found-page.worker.ts. */
+describe("a visitor who hangs up while the page renders", () => {
+	async function hangUp(cutShort: boolean) {
+		const server = createTestHarness({
+			workers: [
+				{
+					config: {
+						name: "not-found",
+						main: fileURLToPath(
+							new URL("./not-found-page.worker.ts", import.meta.url),
+						),
+						compatibility_date: "2026-08-22",
+						compatibility_flags: ["nodejs_compat"],
+						services: [{ binding: "SELF", service: "not-found" }],
+						vars: { CUT_SHORT: cutShort },
+					},
+				},
+			],
+		});
+		try {
+			await server.listen();
+			return await (await server.fetch("/hang-up")).json();
+		} finally {
+			await server.close();
+		}
+	}
+
+	it("leaves the page to those who wait for it and those who come after", async () => {
+		expect(await hangUp(false)).toEqual({
+			first: "AbortError",
+			waiting: "<p>lost</p>",
+			later: "<p>lost</p>",
+			renders: 1,
+		});
+	}, 30_000);
+
+	it("has the page rendered again when its render was cut short", async () => {
+		expect(await hangUp(true)).toEqual({
+			first: "AbortError",
+			waiting: "<p>lost</p>",
+			later: "<p>lost</p>",
+			renders: 2,
+		});
+	}, 30_000);
 });

@@ -111,7 +111,10 @@ export function withNotFoundPage(
 	): Promise<Stored | null> {
 		const kept = pages.get(locale);
 		if (kept) {
-			const stored = await kept;
+			// The runtime ties a promise to the request that made it: when that
+			// request ended before the render did, waiting for it throws, for
+			// good. The page is then rendered again below.
+			const stored = await kept.catch(() => null);
 			if (stored && stored.until > now()) return stored;
 			// Another request may have started a fresh render meanwhile.
 			if (pages.get(locale) !== kept) return page(origin, locale, env, ctx);
@@ -119,6 +122,8 @@ export function withNotFoundPage(
 		// One render at a time per language, however many requests are waiting.
 		const rendering = render(origin, locale, env, ctx);
 		pages.set(locale, rendering);
+		// Others wait for this render, so it goes on when its visitor hangs up.
+		ctx.waitUntil(rendering);
 		const stored = await rendering;
 		// A failed render is not kept: the next request tries again.
 		if (!stored && pages.get(locale) === rendering) pages.delete(locale);
