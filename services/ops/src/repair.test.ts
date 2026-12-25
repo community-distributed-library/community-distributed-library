@@ -17,6 +17,7 @@ import {
 	byKey,
 	claim,
 	claimed,
+	allowMerges,
 	release,
 	turn,
 } from "./repairs.ts";
@@ -99,6 +100,7 @@ beforeEach(async () => {
 		ROUTINE_TOKEN: "the-routines-token",
 	} as unknown as Env;
 	await turn(e, true);
+	await allowMerges(e, true);
 	vi.stubGlobal(
 		"fetch",
 		vi.fn(async (url: string, init: RequestInit) => {
@@ -790,9 +792,38 @@ describe("the gate acts", () => {
 		expect(comments).toEqual([LINES.merged(12)]);
 		expect(sent).toHaveLength(1);
 	});
-	it("does nothing at all while the switch is off", async () => {
+	it("leaves the pull request to a person while merging is off, and asks GitHub nothing", async () => {
+		const row = await proposedRepair();
+		await allowMerges(e, false);
+		vi.mocked(fetch).mockClear();
+		expect(await consider(e, row, 300)).toBe("waiting");
+		// One call: the line on the issue. No fact is read.
+		expect(
+			vi
+				.mocked(fetch)
+				.mock.calls.filter(
+					([url]) => !/access_tokens|\/comments/.test(String(url)),
+				),
+		).toHaveLength(0);
+		expect(await byId(e, row.id)).toMatchObject({
+			state: "waiting",
+			reason: "off",
+		});
+		expect(comments).toEqual([LINES.waiting(12, "off")]);
+		// Said once: the row has moved, so a second look leaves it.
+		expect(await consider(e, (await byId(e, row.id))!, 301)).toBe("left");
+		expect(comments).toHaveLength(1);
+	});
+	it("merges by the rules while merging is on, though no new repair starts", async () => {
 		const row = await proposedRepair();
 		await turn(e, false);
+		expect(await consider(e, row, 300)).toBe("merged");
+		expect(comments).toEqual([LINES.merged(12)]);
+	});
+	it("does nothing at all while both switches are off", async () => {
+		const row = await proposedRepair();
+		await turn(e, false);
+		await allowMerges(e, false);
 		vi.mocked(fetch).mockClear();
 		expect(await consider(e, row, 300)).toBe("left");
 		expect(fetch).not.toHaveBeenCalled();

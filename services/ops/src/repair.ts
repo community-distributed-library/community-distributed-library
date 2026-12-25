@@ -14,6 +14,7 @@ import {
 	claim,
 	claimed,
 	isOn,
+	mergesOn,
 	release,
 	move,
 	unmark,
@@ -279,9 +280,29 @@ export async function consider(
 ): Promise<"merged" | "waiting" | "not_yet" | "stopped" | "left"> {
 	const number = repair.pull;
 	if (repair.state !== "proposed" || number === null) return "left";
-	// A repair stops where it is while the switch is off: nothing is asked
-	// of GitHub, and nothing is written.
-	if (!(await isOn(env))) return "left";
+	if (!(await mergesOn(env))) {
+		// With both switches off a repair stops where it is: nothing is asked
+		// of GitHub, and nothing is written.
+		if (!(await isOn(env))) return "left";
+		// Repairs run and every merge is a person's: said once, and no fact
+		// is read.
+		const moved = await move(
+			env,
+			repair.id,
+			["proposed"],
+			"waiting",
+			{ reason: "off" },
+			now,
+		);
+		if (!moved) return "left";
+		log.info("repair.waiting", {
+			repair: repair.id,
+			pull: number,
+			rule: "off",
+		});
+		await say(env, repair.issue, LINES.waiting(number, "off"), now);
+		return "waiting";
+	}
 	const found = await facts(env, number, repair.issue, now);
 	if (found.merged) {
 		// The row as it is now: a merge the rules began carries its mark.

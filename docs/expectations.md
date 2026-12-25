@@ -457,6 +457,7 @@ ends at a pull request a person merges: nothing merges or releases by itself.
   failure's words makes a new failure each time; the 6th says so on its issue, emails the
   operator, and starts nothing), and the routine's limit of 30 an hour.
 - **Switch:** `set_repairs` on the ops MCP; with it off, failures become issues and nothing more.
+  It starts sessions only: whether the rules may merge what a session proposes is `set_merges`.
 - **Release:** 2026-12-24, with the routine's id and token set on the ops Worker by `npm run ops`.
 - **First run:** 2026-12-25 at 00:01 UTC, started by hand (`repair_alert`) with repairs off, for an
   alert of the web Worker some days old. The ops Worker wrote "A repair has started" on the issue.
@@ -487,7 +488,8 @@ lists the rules and what each asks of a person.
   reading, and staging. The gate is crude on purpose and errs towards waiting. Merge by a session
   that goes round the gate: until the owner settles the four points in the runbook ("Before this
   is turned on, the owner decides"), the gate is advisory.
-- **Switch:** `set_repairs` off (nothing is read or written), the label `hold` on one issue, or roll
+- **Switch:** `set_merges` off (no pull request is read or merged; apart from `set_repairs`, so
+  repairs can run while every merge is a person's), the label `hold` on one issue, or roll
   the Worker back.
 - **Release:** not yet. **First run:** by hand, recorded here when it happens.
 

@@ -2,7 +2,7 @@ import { CHECK_RUNBOOKS } from "@cdl/contracts";
 import { starve } from "./evidence.ts";
 import { configured, part, ticket } from "./github.ts";
 import { again, end } from "./repair.ts";
-import { ENDINGS, turn, type Ending } from "./repairs.ts";
+import { allowMerges, ENDINGS, turn, type Ending } from "./repairs.ts";
 import { isScanner } from "./relay.ts";
 import { core, libraries, type Env, type Library } from "./env.ts";
 
@@ -594,7 +594,7 @@ export const TOOLS: Tool[] = [
 	{
 		name: "set_repairs",
 		description:
-			"Turn the repair loop on or off: while on, a failure that becomes a GitHub issue starts a private session that looks for its cause and proposes a fix. It runs with nobody watching. Ask the operator first; call with confirm: true once they agree.",
+			"Turn the repair loop on or off: while on, a failure that becomes a GitHub issue starts a private session that looks for its cause and proposes a fix in a pull request. It runs with nobody watching. Whether the rules may merge that pull request is set_merges. Ask the operator first; call with confirm: true once they agree.",
 		inputSchema: {
 			type: "object",
 			properties: {
@@ -613,6 +613,30 @@ export const TOOLS: Tool[] = [
 				};
 			await turn(env, args.on);
 			return { repairs: args.on ? "on" : "off" };
+		},
+	},
+	{
+		name: "set_merges",
+		description:
+			"Let the rules merge a repair's pull request, or stop them: while on, the ops Worker merges one when every rule of its gate holds, and a merge goes to the staging library. While off, a repair's pull request waits for a person. Apart from set_repairs. Ask the operator first; call with confirm: true once they agree.",
+		inputSchema: {
+			type: "object",
+			properties: {
+				on: { type: "boolean", description: "true to let the rules merge" },
+				confirm,
+			},
+			required: ["on"],
+		},
+		async run(env, args) {
+			if (typeof args.on !== "boolean")
+				throw new Error("Say on: true or false.");
+			if (args.confirm !== true)
+				return {
+					wouldRun: `turn merging by the rules ${args.on ? "on" : "off"}`,
+					ask: "Ask the operator, then call again with confirm: true.",
+				};
+			await allowMerges(env, args.on);
+			return { merges: args.on ? "on" : "off" };
 		},
 	},
 	{
