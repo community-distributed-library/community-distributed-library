@@ -26,6 +26,7 @@ import {
 	claim,
 	claimed,
 	allowMerges,
+	hold,
 	release,
 	turn,
 } from "./repairs.ts";
@@ -388,10 +389,13 @@ describe("ending a repair", () => {
 	});
 	it("refuses an account that is not text, is empty, too long or would close an issue, and ends nothing", async () => {
 		const id = await fired();
-		for (const note of [7, "", "  ", "x".repeat(1001), "Fixes #7"])
+		for (const note of [7, "", "  ", "x".repeat(1001)])
 			await expect(
 				end(e, { id, ending: "person_needed", note }, 200),
 			).rejects.toThrow("Give the account in plain words");
+		await expect(
+			end(e, { id, ending: "person_needed", note: "Fixes #7" }, 200),
+		).rejects.toThrow("Do not close an issue: a person does.");
 		expect((await byId(e, id))!.state).toBe("fired");
 		expect(comments).toHaveLength(0);
 		expect(sent).toHaveLength(0);
@@ -627,7 +631,8 @@ describe("a session proposes through the ops Worker", () => {
 		expect(await byId(e, id)).toMatchObject({ state: "proposed", pull: 31 });
 		expect(comments).toEqual([LINES.proposed(31)]);
 		const branch = written.find((one) => one.path === "/git/refs")!.body.ref;
-		expect(branch).toMatch(/^refs\/heads\/claude\/repair-[a-z0-9-]+$/);
+		// The whole id: a part of one could be another repair's too.
+		expect(branch).toBe(`refs/heads/claude/repair-${id}`);
 		expect(written.at(-1)).toEqual({
 			path: "/pulls",
 			body: {
@@ -675,6 +680,54 @@ describe("a session proposes through the ops Worker", () => {
 			"That repair is not waiting for an ending.",
 		);
 		expect(written).toHaveLength(0);
+	});
+	it("writes to GitHub for one call only when two come at once", async () => {
+		const id = await fired();
+		const both = await Promise.allSettled([
+			propose(e, { id, ...change() }, 200),
+			propose(e, { id, ...change() }, 200),
+		]);
+		expect(both.map((one) => one.status).sort()).toEqual([
+			"fulfilled",
+			"rejected",
+		]);
+		expect(written.filter((one) => one.path === "/pulls")).toHaveLength(1);
+		expect(written.filter((one) => one.path === "/git/refs")).toHaveLength(1);
+		expect(comments).toEqual([LINES.proposed(31)]);
+		// Nothing of the hold is left: the rules can claim the row.
+		expect((await byId(e, id))!.reason).toBeNull();
+		expect(await claim(e, id)).toBe("set");
+	});
+	it("takes no ending while a proposal is being written", async () => {
+		const id = await fired();
+		expect(await hold(e, id)).toBeTruthy();
+		await expect(end(e, { id, ending: "nothing_to_fix" }, 200)).rejects.toThrow(
+			"That repair is not waiting for an ending.",
+		);
+		await expect(propose(e, { id, ...change() }, 200)).rejects.toThrow(
+			"That repair is not waiting for an ending.",
+		);
+		expect(written).toHaveLength(0);
+	});
+	it("keeps a repair the owner started by hand theirs when GitHub refuses", async () => {
+		await fired();
+		await turn(e, false);
+		await again(e, { issue: 7, key: "k1", alert: "a1" }, 300);
+		const id = (await byKey(e, "k1"))!.id;
+		store = "refuses";
+		await expect(propose(e, { id, ...change() }, 400)).rejects.toThrow(
+			"The GitHub App may not write to the repository.",
+		);
+		expect(await end(e, { id, ending: "person_needed" }, 410)).toEqual({
+			state: "stopped",
+		});
+	});
+	it("refuses a note that names someone", async () => {
+		const id = await fired();
+		await expect(
+			end(e, { id, ending: "person_needed", note: "Ask @someone." }, 200),
+		).rejects.toThrow("Plain words only");
+		expect((await byId(e, id))!.state).toBe("fired");
 	});
 	it("leaves the repair started when GitHub refuses, so that the session can end another way", async () => {
 		const id = await fired();

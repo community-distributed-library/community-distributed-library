@@ -1,7 +1,7 @@
 import { log } from "@cdl/contracts";
 import type { Env } from "./env.ts";
 import { comment, facts, merge, open, pull } from "./github.ts";
-import { CLOSES, proposal } from "./proposal.ts";
+import { plain, proposal } from "./proposal.ts";
 import { judge, type Rule } from "./gate.ts";
 import { mailEach } from "./relay.ts";
 import { fire } from "./routine.ts";
@@ -14,7 +14,10 @@ import {
 	byKey,
 	claim,
 	claimed,
+	held,
+	hold,
 	isOn,
+	letGo,
 	mergesOn,
 	SILENCE,
 	release,
@@ -212,23 +215,19 @@ export async function end(
 	// Why there is no fix, in the session's words: it holds no GitHub
 	// credential, so the ops Worker writes them for it.
 	const note = given.ending === "pull_request" ? undefined : given.note;
-	if (
-		note !== undefined &&
-		(typeof note !== "string" ||
-			note.trim() === "" ||
-			note.length > 1000 ||
-			CLOSES.test(note))
-	)
-		throw new Error(
-			'Give the account in plain words, 1000 letters at most, without "Closes" or "Fixes".',
-		);
+	if (note !== undefined) {
+		if (typeof note !== "string" || note.trim() === "" || note.length > 1000)
+			throw new Error("Give the account in plain words, 1000 letters at most.");
+		plain(note);
+	}
 	// A repair in flight stops where it is when the switch goes off. One the
 	// owner started by hand is theirs to hear the end of, whatever it says.
 	const row = await byId(env, given.id);
 	if (!(await isOn(env)) && !(row && byHand(row)))
 		throw new Error("Repairs are off.");
-	// An id it does not know and one that has ended are refused alike.
-	if (!row || row.state !== "fired") throw new Error(REFUSED);
+	// An id it does not know, one that has ended and one whose proposal is
+	// being written are refused alike.
+	if (!row || row.state !== "fired" || held(row)) throw new Error(REFUSED);
 	if (given.ending === "pull_request") {
 		const number = given.pull;
 		if (!Number.isInteger(number) || number === undefined || number < 1)
@@ -305,18 +304,28 @@ export async function propose(
 		throw new Error("Repairs are off.");
 	if (!row || row.state !== "fired") throw new Error(REFUSED);
 	const change = proposal(given);
-	const number = await open(
-		env,
-		{
-			branch: `claude/repair-${row.id.slice(0, 8)}`,
-			title: change.title,
-			// The two first lines are what the ops Worker knows a repair's pull
-			// request by; the session's account follows.
-			body: `Repair ${row.id}\n\nIssue #${row.issue}\n\n${change.body}`,
-			files: change.files,
-		},
-		now,
-	);
+	// One call writes to GitHub, and no other: two at once, or many in one
+	// request, would move the branch under a pull request already recorded.
+	if (!(await hold(env, row.id))) throw new Error(REFUSED);
+	let number: number;
+	try {
+		number = await open(
+			env,
+			{
+				// The whole id: a part of one could be another repair's too.
+				branch: `claude/repair-${row.id}`,
+				title: change.title,
+				// The two first lines are what the ops Worker knows a repair's pull
+				// request by; the session's account follows.
+				body: `Repair ${row.id}\n\nIssue #${row.issue}\n\n${change.body}`,
+				files: change.files,
+			},
+			now,
+		);
+	} catch (error) {
+		await letGo(env, row.id, false);
+		throw error;
+	}
 	const moved = await move(
 		env,
 		row.id,
@@ -325,8 +334,8 @@ export async function propose(
 		{ pull: number },
 		now,
 	);
+	await letGo(env, row.id, true);
 	if (!moved) throw new Error(REFUSED);
-	await unmark(env, row.id);
 	await say(env, row.issue, LINES.proposed(number), now);
 	return { state: "proposed", pull: number };
 }

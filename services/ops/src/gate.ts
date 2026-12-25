@@ -305,11 +305,8 @@ const FORBIDDEN_SEGMENTS = new Set([
 ]);
 const FORBIDDEN_NAMES =
 	/^(agents\.md|claude\.md|package\.json|package-lock\.json|wrangler\.jsonc|wrangler\..+\.json)$/;
-const FORBIDDEN_PREFIXES = [
-	"services/ops/",
-	"packages/languages/",
-	"packages/design/",
-];
+const OPS = "services/ops/";
+const FORBIDDEN_PREFIXES = [OPS, "packages/languages/", "packages/design/"];
 const FORBIDDEN_FILES = [
 	"services/core/src/checks.ts",
 	// The runbook of each check, which the ops Worker also reads (tools.ts).
@@ -329,8 +326,14 @@ const ALLOWED_ROOTS = [
 	/^packages\/[^/]+\/src\//,
 ];
 
-/** Whether a repair may touch this path at all. */
-function allowed(path: string): boolean {
+/**
+ * Whether a path is code in a place a repair works in: the fence a session's
+ * proposal meets before anything is written to GitHub (proposal.ts), and the
+ * first half of what the gate lets merge alone. It keeps out what runs in CI
+ * or is read as instructions there: package files, settings, scripts, docs,
+ * dot folders, migrations.
+ */
+export function placed(path: string): boolean {
 	if (!CODE_NAME.test(path)) return false;
 	// In the browser tests only the specs run alone; setup, fixtures and
 	// helpers run in CI too, and wait for a person.
@@ -351,6 +354,14 @@ function allowed(path: string): boolean {
 		return false;
 	if (FORBIDDEN_NAMES.test(parts[parts.length - 1]!.toLowerCase()))
 		return false;
+	// The ops Worker holds these fences: it is never a repair's to change.
+	return !lower.startsWith(OPS);
+}
+
+/** Whether a repair's change to this path may merge with nobody reading it. */
+function allowed(path: string): boolean {
+	if (!placed(path)) return false;
+	const lower = path.toLowerCase();
 	if (FORBIDDEN_PREFIXES.some((prefix) => lower.startsWith(prefix)))
 		return false;
 	if (FORBIDDEN_FILES.includes(lower)) return false;

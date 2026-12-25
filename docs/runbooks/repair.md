@@ -25,8 +25,13 @@ How it goes:
    or says that there is nothing in the code to fix, or that a person is needed
    (`repair_outcome`, with a note saying why). The session holds no GitHub credential. The ops
    Worker opens the pull request for it, as its GitHub App, on a branch `claude/repair-…`, and
-   writes the note on the issue. It refuses a change under `.github`, more than 20 files or more
-   than 500 kB, and the App has no right to change a workflow, so GitHub refuses one as well.
+   writes the note on the issue. It takes only code (`.ts`, `.tsx`) under `services/*/src`,
+   `packages/*/src` and the web app's `app`, `lib` and browser specs, and never the ops Worker's
+   own: no package file, settings, script, document, migration or dot folder, since a pull request
+   runs in CI and is read by a second session. It refuses more than 20 files or 500 kB, and words
+   that would name somebody (`@`), close an issue or stop the checks. One call writes to GitHub
+   for a repair, and no other. The App has no right to change a workflow, so GitHub refuses one as
+   well.
 3. The pull request is not a draft, so CI runs on it and the Review workflow
    (`.github/workflows/review.yml`) leaves one comment on it, from a second Claude session that
    reads the diff, and a commit status `review/verdict`: `success` only when the reading found
@@ -266,8 +271,11 @@ Then end in exactly one of these three ways, with one call to the ops MCP, once,
 - A fix: call propose_repair with the repair id, a title that says in one plain sentence what
   changes, a plain account of the fault and the fix, and every file you changed or added as its
   whole text (git status tells you which; null for one you deleted). The ops Worker opens the
-  pull request. Do not say "Closes" or "Fixes": a person closes the issue. If it refuses, read
-  why, and either mend the proposal or end as "a person is needed".
+  pull request. It takes only .ts and .tsx files under services/*/src, packages/*/src,
+  apps/web/app, apps/web/lib and the specs in apps/web/e2e, and nothing of services/ops: if the
+  fix needs anything else (a migration, a package, a script, a document), end as "a person is
+  needed" and say what. Do not say "Closes" or "Fixes", and write no "@": a person closes the
+  issue. If it refuses, read why, and either mend the proposal or end as "a person is needed".
 - Nothing in the code to fix: call repair_outcome with "nothing_to_fix" and a note saying why.
 - A person is needed: call repair_outcome with "person_needed" and a note saying what would be
   needed.

@@ -4,7 +4,7 @@ import { begin, byKey, isOn, byId, mergesOn, move, turn } from "./repairs.ts";
 import { LINES } from "./repair.ts";
 import { digest, sendDigest } from "./digest.ts";
 import type { Env, LibraryStatus } from "./env.ts";
-import worker, { answer, callerOf } from "./index.ts";
+import worker, { answer, callerOf, MAX_CALLS, MAX_REQUEST } from "./index.ts";
 import { CHECK_RUNBOOKS } from "@cdl/contracts";
 import { runbookFor } from "./tools.ts";
 
@@ -396,6 +396,32 @@ describe("the ops MCP", () => {
 		expect(callerOf({ operator: false })).toBeNull();
 		expect(callerOf({ fixer: "yes" })).toBeNull();
 		expect(callerOf({ operator: true, fixer: true })).toBeNull();
+	});
+
+	it("reads no more than a bounded request, and answers no more than a few calls at once", async () => {
+		const { env: e } = env();
+		const send = (body: string) =>
+			worker.fetch(
+				new Request("https://ops.test/mcp", {
+					method: "POST",
+					headers: {
+						authorization: "Bearer the-fixers-key_made-like-fixer-dot-key",
+					},
+					body,
+				}),
+				e,
+				ctx,
+			);
+		const list = { jsonrpc: "2.0", id: 1, method: "tools/list" };
+		expect((await send(JSON.stringify([list, list]))).status).toBe(200);
+		const many = await send(
+			JSON.stringify(Array.from({ length: MAX_CALLS + 1 }, () => list)),
+		);
+		expect(many.status).toBe(400);
+		const large = await send(
+			JSON.stringify({ ...list, params: { pad: "x".repeat(MAX_REQUEST) } }),
+		);
+		expect(large.status).toBe(413);
 	});
 
 	it("lets the fixer's key in as the fixer, by header and by the sign-in page", async () => {
