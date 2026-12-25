@@ -318,6 +318,20 @@ describe("the checks main requires", () => {
 			/gh workflow run review\.yml .*--ref "\$BRANCH"/,
 		);
 	});
+	// A pull request that changes a workflow runs its own copy of it, and so
+	// can make either check pass. Main asks for a code owner's review, and
+	// this file says whose: GitHub's whole folder, the file itself with it.
+	test("GitHub's folder has an owner, whose review main asks for", () => {
+		const owners = read(".github", "CODEOWNERS")
+			.split("\n")
+			.filter((line) => line.trim() && !line.startsWith("#"));
+		assert.equal(owners.length, 1);
+		assert.match(owners[0], /^\/\.github\/ @[\w-]+(\/[\w-]+)?$/);
+		assert.match(
+			read("docs/runbooks/repair.md"),
+			/Require review from Code\s+Owners/,
+		);
+	});
 	test("the runbook names the two checks", () => {
 		assert.match(
 			read("docs/runbooks/repair.md"),

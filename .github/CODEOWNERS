@@ -1,0 +1,13 @@
+# Whose review a change to GitHub's folder needs. Main's ruleset asks for a
+# code owner's review (docs/runbooks/repair.md, "Before this is turned on"):
+# a pull request that changes a workflow runs its own copy of it, with the
+# second reader's key in reach, and can make a required check pass. So a
+# pull request somebody else wrote (a Claude session from an issue, a
+# stranger's fork) cannot change one unless the owner has reviewed it. The
+# owner's own pull requests cannot be reviewed by the owner: the owner lets
+# those past the rule, on purpose. This file is in the folder, so it is
+# covered too.
+#
+# Running your own copy of this project: put your own name here, or your
+# pull requests to this folder will wait for somebody who is not there.
+/.github/ @omrilotan
