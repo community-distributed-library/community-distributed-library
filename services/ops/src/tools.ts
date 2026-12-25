@@ -1,7 +1,8 @@
 import { CHECK_RUNBOOKS } from "@cdl/contracts";
 import { starve } from "./evidence.ts";
 import { configured, part, ticket } from "./github.ts";
-import { again, DAILY_FIRES, end } from "./repair.ts";
+import { again, DAILY_FIRES, end, propose } from "./repair.ts";
+import { MAX_BYTES, MAX_FILES } from "./proposal.ts";
 import {
 	allowMerges,
 	ENDINGS,
@@ -562,10 +563,63 @@ export const TOOLS: Tool[] = [
 		},
 	},
 	{
+		name: "propose_repair",
+		fixer: true,
+		description: `Propose the fix of a repair: the ops Worker opens the pull request for you, since your session holds no GitHub credential. Give a title that says what changes, a plain account of the fault and the fix, and every file that changes as its whole new text (null deletes it). At most ${MAX_FILES} files and ${MAX_BYTES / 1000} kB together; nothing under .github. Call it once, last, after the tests pass; it ends the repair, so do not call repair_outcome after it. Never put a library's name, a host, a production id or the failure's own words in any of it: it is public.`,
+		inputSchema: {
+			type: "object",
+			properties: {
+				repair: { type: "string", description: "The repair id you were given" },
+				title: {
+					type: "string",
+					description: "One line, 120 letters at most: what changes",
+				},
+				body: {
+					type: "string",
+					description:
+						'The fault and the fix, in plain words, 4000 letters at most. Not "Closes" or "Fixes": a person closes the issue.',
+				},
+				files: {
+					type: "array",
+					description: "Every file that changes",
+					items: {
+						type: "object",
+						properties: {
+							path: {
+								type: "string",
+								description:
+									"From the repository's root, e.g. services/core/src/x.ts",
+							},
+							content: {
+								type: ["string", "null"],
+								description: "The file's whole new text, or null to delete it",
+							},
+						},
+						required: ["path", "content"],
+					},
+				},
+			},
+			required: ["repair", "title", "body", "files"],
+		},
+		async run(env, args) {
+			if (typeof args.repair !== "string") throw new Error("Say the repair.");
+			return propose(
+				env,
+				{
+					id: args.repair,
+					title: args.title,
+					body: args.body,
+					files: args.files,
+				},
+				Math.floor(Date.now() / 1000),
+			);
+		},
+	},
+	{
 		name: "repair_outcome",
 		fixer: true,
 		description:
-			"Say how a repair session ended: a pull request (with its number), nothing in the code to fix, or a person needed. Call it once, last. The repair id is the one in your instructions.",
+			"Say how a repair session ended without a fix: nothing in the code to fix, or a person needed, with a note saying why. (A fix is proposed with propose_repair, which ends the repair itself. A session that opened its own pull request names it here, as pull_request with its number.) Call it once, last. The repair id is the one in your instructions.",
 		inputSchema: {
 			type: "object",
 			properties: {
@@ -578,6 +632,11 @@ export const TOOLS: Tool[] = [
 				pull: {
 					type: "integer",
 					description: "The pull request's number, for pull_request",
+				},
+				note: {
+					type: "string",
+					description:
+						"For nothing_to_fix and person_needed: why, in plain words, 1000 letters at most. It is written on the public issue: no library's name, host, production id or word of the failure.",
 				},
 			},
 			required: ["repair", "outcome"],
@@ -594,6 +653,7 @@ export const TOOLS: Tool[] = [
 					id: args.repair,
 					ending: args.outcome as Ending,
 					...(typeof args.pull === "number" ? { pull: args.pull } : {}),
+					...(args.note === undefined ? {} : { note: args.note }),
 				},
 				Math.floor(Date.now() / 1000),
 			);

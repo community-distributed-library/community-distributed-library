@@ -274,6 +274,17 @@ describe("the Review workflow", () => {
 			.map((name) => name.trim());
 		assert.ok(allowed.includes("github-actions"));
 	});
+	// A repair's pull request is opened by the ops Worker's GitHub App, whose
+	// name differs from one operator to the next: it comes from a variable,
+	// and where none is set the list still holds only names that are bots.
+	test("accepts the ops App's pull requests, named by a variable", () => {
+		const allowed = read(".github/workflows/review.yml")
+			.match(/allowed_bots: (.+)/)[1]
+			.split(",")
+			.map((name) => name.trim());
+		assert.ok(allowed.includes("${{ vars.OPS_APP_SLUG || 'github-actions' }}"));
+		assert.match(read("docs/runbooks/repair.md"), /`OPS_APP_SLUG`/);
+	});
 	// A reading that asks for a person is a pending status with fixed words,
 	// and the ops Worker's gate knows it by those words.
 	test("asks for a person in the words the merge gate reads", () => {

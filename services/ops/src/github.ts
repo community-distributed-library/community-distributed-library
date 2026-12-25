@@ -490,3 +490,74 @@ export async function merge(
 		? { merged: true, sha: String(body.sha ?? "") }
 		: { merged: false, status };
 }
+
+/**
+ * Opens a pull request for a repair session, which holds no GitHub
+ * credential of its own: one commit on main's head with the files it
+ * handed over, on a `claude/…` branch, as the app. The caller has checked
+ * the files (proposal.ts). Needs `Contents: write` and `Pull requests:
+ * write`; the app has no `Workflows`, so GitHub refuses a workflow file
+ * whatever was checked. A file keeps no executable bit.
+ */
+export async function open(
+	env: Env,
+	change: {
+		branch: string;
+		title: string;
+		body: string;
+		files: { path: string; content: string | null }[];
+	},
+	now = Math.floor(Date.now() / 1000),
+): Promise<number> {
+	if (!configured(env)) throw new Error("No GitHub App is set up.");
+	if (!/^claude\/[a-z0-9-]+$/.test(change.branch))
+		throw new Error("Not a branch for a repair.");
+	const { ask, attempt } = await session(env, now);
+	const write: Ask = (method, path, body) =>
+		ask(method, path, body).catch((error: unknown) => {
+			if (error instanceof Error && error.message.endsWith("403"))
+				throw new Error("The GitHub App may not write to the repository.");
+			throw error;
+		});
+	const head = await ask("GET", "/git/ref/heads/main");
+	const base = String((head.object as { sha?: string } | undefined)?.sha ?? "");
+	const parent = await ask("GET", `/git/commits/${base}`);
+	const tree = await write("POST", "/git/trees", {
+		base_tree: String((parent.tree as { sha?: string } | undefined)?.sha ?? ""),
+		tree: change.files.map(({ path, content }) => ({
+			path,
+			mode: "100644",
+			type: "blob",
+			...(content === null ? { sha: null } : { content }),
+		})),
+	});
+	const commit = await write("POST", "/git/commits", {
+		message: change.title,
+		tree: String(tree.sha ?? ""),
+		parents: [base],
+	});
+	const sha = String(commit.sha ?? "");
+	// A try that failed after this step left the branch behind: it is the
+	// repair's own, so it is moved.
+	const made = await attempt(
+		"POST",
+		"/git/refs",
+		{ ref: `refs/heads/${change.branch}`, sha },
+		[422],
+	);
+	if (made.status === 422)
+		await write("PATCH", `/git/refs/heads/${change.branch}`, {
+			sha,
+			force: true,
+		});
+	const pulled = await write("POST", "/pulls", {
+		title: change.title,
+		body: change.body,
+		head: change.branch,
+		base: "main",
+	});
+	const number = Number(pulled.number);
+	if (!Number.isInteger(number) || number < 1)
+		throw new Error("GitHub gave no pull request.");
+	return number;
+}
