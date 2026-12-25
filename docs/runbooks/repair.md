@@ -285,6 +285,7 @@ The ops Worker writes these, and only these. The words are fixed
 | "This repair's pull request #N waits for a person: rule `<name>`."                            | A rule of the gate refused it. The name is one of the table [below](#the-merge-gate). It is said once; the ops Worker does not merge this pull request.                                                                                       | Read the pull request as for any change, and merge it, change it or close it. The rule says what to look at.                                             |
 | "The session found nothing in the code to fix. …"                                             | The session ended with "nothing in the code to fix". Its reasons are its own comment on the issue.                                                                                                                                            | Read its comment. If it is right, close the issue. If not, [fire by hand](#fire-one-by-hand) or repair it yourself.                                      |
 | "The session could not explain this failure. A person is needed."                             | The session ended with "a person is needed", and the operator is emailed. Its comment says what would help.                                                                                                                                   | Read its comment and the alert's runbook, and work from the [Bounds](README.md#bounds).                                                                  |
+| "The session did not say how it ended. A person is needed."                                   | Six hours passed with no word from the session: it stopped, lost its way, or was refused. The repair is stopped and the operator is emailed.                                                                                                  | Look at the session in Claude Code, and at the repository for a `claude/` branch or a pull request it left. A report that comes later is refused.        |
 | "Repairs have started 5 times in a day, so none starts for this failure. A person is needed." | Five repairs began in the last 24 hours, so this one did not, and no row was made. The operator is emailed once for the issue. A person-made fire by hand does not look at the cap, but it counts towards it.                                 | Repair it yourself, or [fire by hand](#fire-one-by-hand) once you have read the alert. Repairs start again by themselves as the day passes.              |
 
 A failure of the ops Worker itself never starts a repair, by itself or by hand: its own errors
@@ -322,15 +323,17 @@ text. Read the alert with your own key (`explain_alert` on the ops MCP, signed i
   and how many are in each state. It changes nothing.
 - **All repairs:** ask the ops MCP to turn repairs off (`set_repairs`, `on: false`, and confirm).
   No new failure starts a session, and a session already started is refused when it says how it
-  ended ("Repairs are off."): nothing is moved or written. It is not stopped, and its row stays
-  `fired`; turn repairs on again before it ends, or stop the session itself.
+  ended ("Repairs are off."): nothing is moved or written. It is not stopped; turn repairs on
+  again before it ends, or stop the session itself. Six hours after it started the repair is
+  stopped with the line "The session did not say how it ended".
 - **A merge by the rules, from now on:** `set_merges` off. The ops Worker then reads nothing of a
   pull request and merges none; with repairs still on, it writes one line on the issue saying
   the pull request waits for a person. To keep one pull request out, put `hold` on its issue.
 - **One session:** stop it from the session list in Claude Code. Closing the issue does not tell
   the ops Worker anything yet; it only ends your own interest in it.
 - **The whole thing:** `set_repairs` off and `set_merges` off is the stop: with both off the ops
-  Worker reads and writes nothing for a repair. Deleting the routine in Claude Code does not
+  Worker reads and writes nothing for a repair, but for one line: a repair whose session said
+  nothing for six hours is stopped and said so, whatever the switches say. Deleting the routine in Claude Code does not
   stop the ops Worker trying: each new failure then says "A repair could not be started" and
   logs `repair.not_fired`.
 - **The fixer's access, for good.** Changing `.keys/fixer.key` and running `npm run ops` ends the

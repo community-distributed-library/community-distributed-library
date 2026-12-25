@@ -292,6 +292,14 @@ describe("the pass on the schedule", () => {
 		expect(pulls()).toEqual([12, 13]);
 	});
 
+	it("looks at a repair whose session has said nothing for six hours, and at none still in time", async () => {
+		const now = 100_000;
+		await begin(e, { key: "old", issue: 1, alert: "old" }, now - 6 * 3600 - 1);
+		await begin(e, { key: "new", issue: 2, alert: "new" }, now - 6 * 3600 + 1);
+		expect(await pass(e, now)).toEqual({ considered: 1, failed: 0 });
+		expect(considered.mock.calls.map((call) => call[1].key)).toEqual(["old"]);
+	});
+
 	it("does not fail when there was nothing to consider", async () => {
 		expect(await pass(e, 600)).toEqual({ considered: 0, failed: 0 });
 	});

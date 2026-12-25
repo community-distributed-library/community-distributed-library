@@ -15,6 +15,7 @@ import {
 	claimed,
 	isOn,
 	mergesOn,
+	SILENCE,
 	release,
 	move,
 	unmark,
@@ -42,6 +43,7 @@ export const LINES = {
 		"The session could not explain this failure. A person is needed.",
 	too_many:
 		"Repairs have started 5 times in a day, so none starts for this failure. A person is needed.",
+	no_report: "The session did not say how it ended. A person is needed.",
 	merged: (pull: number) =>
 		`Pull request #${pull} was merged by the repair rules. It goes to the staging library; production waits for the owner.`,
 	merged_elsewhere: (pull: number) =>
@@ -269,6 +271,42 @@ export async function end(
 }
 
 /**
+ * A repair whose session said nothing for `SILENCE`: stopped, so that it
+ * does not stay started for ever, and said once. Whatever the switches say:
+ * a session that began is owed an ending, also one the owner started by
+ * hand. A report that comes after is refused like any that has ended.
+ */
+async function lapse(
+	env: Env,
+	repair: Repair,
+	now: number,
+): Promise<"stopped" | "left"> {
+	if (!(repair.fired_at < now - SILENCE)) return "left";
+	const moved = await move(
+		env,
+		repair.id,
+		["fired"],
+		"stopped",
+		{ reason: "no_report" },
+		now,
+	);
+	if (!moved) return "left";
+	log.info("repair.no_report", { repair: repair.id });
+	await say(env, repair.issue, LINES.no_report, now);
+	if (env.ALERTS_EMAIL)
+		await mailEach(
+			env,
+			[env.ALERTS_EMAIL],
+			{
+				subject: "A repair stopped: its session did not report",
+				text: `The session repairing issue #${repair.issue} did not say how it ended. A person is needed.`,
+			},
+			"repair.not_mailed",
+		);
+	return "stopped";
+}
+
+/**
  * A repair that waits for a person: records how the person ended it. Only
  * the pull request is read, and only whether it is open or merged; the
  * rules never judge or merge one that waits.
@@ -319,6 +357,7 @@ export async function consider(
 	repair: Repair,
 	now: number,
 ): Promise<"merged" | "waiting" | "not_yet" | "stopped" | "left"> {
+	if (repair.state === "fired") return lapse(env, repair, now);
 	const number = repair.pull;
 	if (number === null) return "left";
 	if (repair.state === "waiting") return follow(env, repair, number, now);
