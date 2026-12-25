@@ -470,6 +470,8 @@ ends at a pull request a person merges: nothing merges or releases by itself.
 - **Turned on:** 2026-12-25 at 01:38 UTC (`set_repairs`), with merging by the rules off
   (`set_merges`): a new failure starts a session, and a person merges what it proposes.
   `repair_status` on the ops MCP says how both switches stand.
+- **A session that never reports:** its repair is stopped after six hours, with a line on the
+  issue and an email to the operator, so no repair stays started for ever.
 
 ### 2026-12-24: a repair's pull request may be merged by rules, to staging only (ops)
 

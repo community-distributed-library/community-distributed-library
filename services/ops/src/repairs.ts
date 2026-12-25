@@ -184,6 +184,22 @@ export async function proposed(env: Env): Promise<Repair[]> {
 	return results;
 }
 
+/**
+ * How long a session has to say how it ended. A routine's session ends
+ * well inside an hour; after this long it has stopped without a word.
+ */
+export const SILENCE = 6 * 3600;
+
+/** Every repair whose session has said nothing for that long. */
+export async function silent(env: Env, now: number): Promise<Repair[]> {
+	const { results } = await env.DB.prepare(
+		"SELECT * FROM repairs WHERE state = 'fired' AND fired_at < ? ORDER BY fired_at",
+	)
+		.bind(now - SILENCE)
+		.all<Repair>();
+	return results;
+}
+
 /** How many repairs are in each state, and how many started since a time. */
 export async function tally(
 	env: Env,

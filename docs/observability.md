@@ -423,7 +423,8 @@ a check, a loan, an alert), not as log rows.
   moves that repair's row and writes one fixed line on its issue.
 - **The merge gate** (`POST /github`, and an hourly pass; [runbooks/repair.md](runbooks/repair.md#the-merge-gate))
   writes only constant lines on the issue, and these events, with ids and counts only:
-  `repair.waiting` (info: repair, pull, the rule's name), `repair.merged` (info: repair, pull,
+  `repair.waiting` (info: repair, pull, the rule's name), `repair.no_report` (info: repair; a
+  session said nothing for six hours and its repair was stopped), `repair.merged` (info: repair, pull,
   whether it went into main),
   `repair.hook_failed` (error: the event's name and the delivery's id; answered 500, so GitHub shows
   it as failed) and `repair.pass_failed` (error: repair). The hourly pass is the `repairs` job; it

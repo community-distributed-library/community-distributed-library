@@ -458,6 +458,47 @@ describe("ending a repair", () => {
 		});
 		expect(comments).toEqual([LINES.nothing_to_fix]);
 	});
+	// A session that never says how it ended: the repair does not stay
+	// started for ever.
+	it("stops a repair whose session said nothing for six hours, and says so once", async () => {
+		await start(e, given(), 100);
+		const row = (await byKey(e, "k1"))!;
+		comments.length = 0;
+		sent.length = 0;
+		const late = 100 + 6 * 3600 + 1;
+		expect(await consider(e, row, late)).toBe("stopped");
+		expect(await byId(e, row.id)).toMatchObject({
+			state: "stopped",
+			reason: "no_report",
+		});
+		expect(comments).toEqual([LINES.no_report]);
+		expect(sent).toHaveLength(1);
+		expect(sent[0]!.text).not.toContain("k1");
+		// Once: the row has moved.
+		expect(await consider(e, (await byId(e, row.id))!, late + 1)).toBe("left");
+		expect(comments).toHaveLength(1);
+		// A report that comes after is refused like any that has ended.
+		await expect(
+			end(e, { id: row.id, ending: "nothing_to_fix" }, late + 2),
+		).rejects.toThrow("not waiting for an ending");
+	});
+	it("leaves a repair whose session still has time", async () => {
+		await start(e, given(), 100);
+		const row = (await byKey(e, "k1"))!;
+		comments.length = 0;
+		expect(await consider(e, row, 100 + 6 * 3600)).toBe("left");
+		expect(await byId(e, row.id)).toMatchObject({ state: "fired" });
+		expect(comments).toHaveLength(0);
+	});
+	it("stops a silent repair the owner started by hand, though the switches are off", async () => {
+		await turn(e, false);
+		await allowMerges(e, false);
+		await again(e, given(), 100);
+		const row = (await byKey(e, "k1"))!;
+		comments.length = 0;
+		expect(await consider(e, row, 100 + 6 * 3600 + 1)).toBe("stopped");
+		expect(comments).toEqual([LINES.no_report]);
+	});
 	it("refuses an id it does not know, and one that has ended, in the same words", async () => {
 		const id = await fired();
 		const unknown = await end(
