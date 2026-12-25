@@ -303,6 +303,7 @@ describe("the ops MCP", () => {
 			"query_events",
 			"set_repairs",
 			"set_merges",
+			"repair_status",
 			"repair_alert",
 		]) {
 			const refused = (await answer(
@@ -1141,6 +1142,46 @@ describe("the repair tools", () => {
 		await call(e, "set_merges", { on: false, confirm: true });
 		expect(await mergesOn(e)).toBe(false);
 		expect(await isOn(e)).toBe(true);
+	});
+	it("says how the two switches stand, what is set up, and how many repairs are where", async () => {
+		const { e } = await setup();
+		const first = JSON.parse(text(await call(e, "repair_status")));
+		expect(first).toEqual({
+			repairs: "off",
+			merges: "off",
+			routine: "set up",
+			github: "set up",
+			startedInADay: 0,
+			mostInADay: 5,
+			byState: {},
+		});
+		await call(e, "set_repairs", { on: true, confirm: true });
+		const at = Math.floor(Date.now() / 1000);
+		const now = () => at;
+		const one = (await begin(e, { key: "s1", issue: 1, alert: "a1" }, now()))!;
+		const two = (await begin(e, { key: "s2", issue: 2, alert: "a2" }, now()))!;
+		// One from the day before: it counts by state, not towards today's cap.
+		await begin(e, { key: "s3", issue: 3, alert: "a3" }, now() - 2 * 86_400);
+		await move(e, one.id, ["fired"], "proposed", { pull: 9 }, now());
+		await move(e, two.id, ["fired"], "proposed", { pull: 10 }, now());
+		await move(e, two.id, ["proposed"], "waiting", { reason: "off" }, now());
+		const then = JSON.parse(text(await call(e, "repair_status")));
+		expect(then).toMatchObject({
+			repairs: "on",
+			merges: "off",
+			startedInADay: 2,
+			byState: { fired: 1, proposed: 1, waiting: 1 },
+		});
+		// Counts and states only: no issue, no pull request, no failure's name.
+		expect(JSON.stringify(then)).not.toMatch(/a1|s1|"pull"|"issue"/);
+	});
+	it("says what is not set up", async () => {
+		const { e } = await setup();
+		const bare = { ...e, ROUTINE_ID: "", GITHUB_APP_ID: "" } as typeof e;
+		expect(JSON.parse(text(await call(bare, "repair_status")))).toMatchObject({
+			routine: "not set up",
+			github: "not set up",
+		});
 	});
 	it("fires by hand with the loop off, and replaces a row that had ended", async () => {
 		const { e, fires, alert } = await setup();

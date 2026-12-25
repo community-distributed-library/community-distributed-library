@@ -184,6 +184,25 @@ export async function proposed(env: Env): Promise<Repair[]> {
 	return results;
 }
 
+/** How many repairs are in each state, and how many started since a time. */
+export async function tally(
+	env: Env,
+	since: number,
+): Promise<{ started: number; byState: Record<string, number> }> {
+	const { results } = await env.DB.prepare(
+		"SELECT state, COUNT(*) AS n FROM repairs GROUP BY state",
+	).all<{ state: string; n: number }>();
+	const started = await env.DB.prepare(
+		"SELECT COUNT(*) AS n FROM repairs WHERE fired_at > ?",
+	)
+		.bind(since)
+		.first<{ n: number }>();
+	return {
+		started: started?.n ?? 0,
+		byState: Object.fromEntries(results.map((row) => [row.state, row.n])),
+	};
+}
+
 /**
  * Every repair whose pull request waits for a person. The rules never
  * merge one; it is looked at only to record how the person ended it.

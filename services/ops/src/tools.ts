@@ -1,8 +1,16 @@
 import { CHECK_RUNBOOKS } from "@cdl/contracts";
 import { starve } from "./evidence.ts";
 import { configured, part, ticket } from "./github.ts";
-import { again, end } from "./repair.ts";
-import { allowMerges, ENDINGS, turn, type Ending } from "./repairs.ts";
+import { again, DAILY_FIRES, end } from "./repair.ts";
+import {
+	allowMerges,
+	ENDINGS,
+	isOn,
+	mergesOn,
+	tally,
+	turn,
+	type Ending,
+} from "./repairs.ts";
 import { isScanner } from "./relay.ts";
 import { core, libraries, type Env, type Library } from "./env.ts";
 
@@ -637,6 +645,27 @@ export const TOOLS: Tool[] = [
 				};
 			await allowMerges(env, args.on);
 			return { merges: args.on ? "on" : "off" };
+		},
+	},
+	{
+		name: "repair_status",
+		description:
+			"How the repair loop stands: whether repairs are on (set_repairs), whether the rules may merge (set_merges), whether the routine and the GitHub App are set up, how many repairs started in the last day against the most allowed, and how many repairs are in each state. Counts only; changes nothing.",
+		inputSchema: { type: "object", properties: {} },
+		async run(env) {
+			const { started, byState } = await tally(
+				env,
+				Math.floor(Date.now() / 1000) - 86_400,
+			);
+			return {
+				repairs: (await isOn(env)) ? "on" : "off",
+				merges: (await mergesOn(env)) ? "on" : "off",
+				routine: env.ROUTINE_ID && env.ROUTINE_TOKEN ? "set up" : "not set up",
+				github: configured(env) ? "set up" : "not set up",
+				startedInADay: started,
+				mostInADay: DAILY_FIRES,
+				byState,
+			};
 		},
 	},
 	{
