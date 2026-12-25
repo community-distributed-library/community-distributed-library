@@ -423,7 +423,9 @@ a check, a loan, an alert), not as log rows.
   moves that repair's row and writes one fixed line on its issue, and after it the session's note,
   marked as the session's. Its `propose_repair` opens a repair's pull request as the ops Worker's
   GitHub App from the files the session hands over, because the session holds no GitHub
-  credential: nothing under `.github`, 20 files and 500 kB at most.
+  credential: only code under the roots a repair works in (the gate's own rule, `placed`), 20
+  files and 500 kB at most, plain words, and one call that writes for a repair. A request to the
+  MCP is read up to 2 MB and answered for 10 calls at most.
 - **The merge gate** (`POST /github`, and an hourly pass; [runbooks/repair.md](runbooks/repair.md#the-merge-gate))
   writes only constant lines on the issue, and these events, with ids and counts only:
   `repair.waiting` (info: repair, pull, the rule's name), `repair.no_report` (info: repair; a

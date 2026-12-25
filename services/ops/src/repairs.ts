@@ -155,6 +155,55 @@ const BY_HAND = "by_hand";
 export const byHand = (repair: Repair) =>
 	repair.state === "fired" && repair.reason === BY_HAND;
 
+/**
+ * What a started row carries while its proposal is written to GitHub, so
+ * that one call writes and no other. It keeps whether the owner started the
+ * repair by hand, for a proposal that fails.
+ */
+const PROPOSING = "proposing";
+const PROPOSING_BY_HAND = "proposing by hand";
+
+/** Whether a proposal of this repair is being written now. */
+export const held = (repair: Repair) =>
+	repair.reason === PROPOSING || repair.reason === PROPOSING_BY_HAND;
+
+/**
+ * Holds a started row for one proposal, before GitHub is written to. False
+ * when another call holds it, or the row is not started.
+ */
+export async function hold(env: Env, id: string): Promise<boolean> {
+	const { meta } = await env.DB.prepare(
+		`UPDATE repairs
+		 SET reason = CASE WHEN reason = ? THEN ? ELSE ? END
+		 WHERE id = ? AND state = 'fired' AND (reason IS NULL OR reason = ?)`,
+	)
+		.bind(BY_HAND, PROPOSING_BY_HAND, PROPOSING, id, BY_HAND)
+		.run();
+	return meta.changes === 1;
+}
+
+/** Lets a held row go: as it was when the proposal failed, clean when it was made. */
+export async function letGo(
+	env: Env,
+	id: string,
+	made: boolean,
+): Promise<void> {
+	await env.DB.prepare(
+		`UPDATE repairs
+		 SET reason = CASE WHEN ? = 0 AND reason = ? THEN ? ELSE NULL END
+		 WHERE id = ? AND reason IN (?, ?)`,
+	)
+		.bind(
+			made ? 1 : 0,
+			PROPOSING_BY_HAND,
+			BY_HAND,
+			id,
+			PROPOSING,
+			PROPOSING_BY_HAND,
+		)
+		.run();
+}
+
 /** Takes the by-hand mark off, so the rules can claim the row later. */
 export async function unmark(env: Env, id: string): Promise<void> {
 	await env.DB.prepare(

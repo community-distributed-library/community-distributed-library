@@ -565,7 +565,7 @@ export const TOOLS: Tool[] = [
 	{
 		name: "propose_repair",
 		fixer: true,
-		description: `Propose the fix of a repair: the ops Worker opens the pull request for you, since your session holds no GitHub credential. Give a title that says what changes, a plain account of the fault and the fix, and every file that changes as its whole new text (null deletes it). At most ${MAX_FILES} files and ${MAX_BYTES / 1000} kB together; nothing under .github. Call it once, last, after the tests pass; it ends the repair, so do not call repair_outcome after it. Never put a library's name, a host, a production id or the failure's own words in any of it: it is public.`,
+		description: `Propose the fix of a repair: the ops Worker opens the pull request for you, since your session holds no GitHub credential. Give a title that says what changes, a plain account of the fault and the fix, and every file that changes as its whole new text (null deletes it). Only .ts and .tsx files under services/*/src, packages/*/src, apps/web/app, apps/web/lib and the specs of apps/web/e2e, and nothing of services/ops; at most ${MAX_FILES} files and ${MAX_BYTES / 1000} kB together. A fix that needs anything else is for a person: end with repair_outcome, person_needed, and say what. No "@" and no "Closes" in the words. Call it once, last, after the tests pass; it ends the repair, so do not call repair_outcome after it. Never put a library's name, a host, a production id or the failure's own words in any of it: it is public.`,
 		inputSchema: {
 			type: "object",
 			properties: {
