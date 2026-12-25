@@ -182,7 +182,12 @@ These steps are the owner's, after [the four decisions above](#before-this-is-tu
 3. **Run `npm run ops`.** It sets the webhook secret. Then update the `CDL_MANIFEST` secret of both
    environments if the manifest changed, as in [Set it up](#set-it-up-once).
 4. **The label `hold`.** Make the label in the repository, so it can be put on an issue.
-5. **Let the rules merge** with `set_merges` (it asks you to confirm). It is a switch of its own:
+5. **Main's ruleset.** In **Settings → Rules → Rulesets**, on the ruleset for the default branch:
+   **Require status checks to pass**, with `check` and `review`, each with **GitHub Actions** as
+   its source (so that no other app can write a status of that name); and each bypass set to
+   **For pull requests only**. Look at any pull request after: it cannot merge until both checks
+   are there and passed, and the owner sees a box to let it past.
+6. **Let the rules merge** with `set_merges` (it asks you to confirm). It is a switch of its own:
    `set_repairs` starts sessions, `set_merges` lets the ops Worker merge what they propose. With
    repairs on and merging off, every repair's pull request gets one line, "waits for a person:
    rule `off`", and you merge it.
