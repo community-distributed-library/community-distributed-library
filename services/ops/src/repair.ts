@@ -8,6 +8,7 @@ import {
 	ENDINGS,
 	beginWithin,
 	restart,
+	byHand,
 	byId,
 	byKey,
 	claim,
@@ -15,6 +16,7 @@ import {
 	isOn,
 	release,
 	move,
+	unmark,
 	type Ending,
 	type Repair,
 	type RepairState,
@@ -201,10 +203,12 @@ export async function end(
 	now: number,
 ): Promise<{ state: RepairState }> {
 	if (!ENDINGS.includes(given.ending)) throw new Error("Unknown ending.");
-	// A repair in flight stops where it is when the switch goes off.
-	if (!(await isOn(env))) throw new Error("Repairs are off.");
-	// An id it does not know and one that has ended are refused alike.
+	// A repair in flight stops where it is when the switch goes off. One the
+	// owner started by hand is theirs to hear the end of, whatever it says.
 	const row = await byId(env, given.id);
+	if (!(await isOn(env)) && !(row && byHand(row)))
+		throw new Error("Repairs are off.");
+	// An id it does not know and one that has ended are refused alike.
 	if (!row || row.state !== "fired") throw new Error(REFUSED);
 	if (given.ending === "pull_request") {
 		const number = given.pull;
@@ -234,6 +238,7 @@ export async function end(
 			throw error;
 		});
 		if (!moved) throw new Error(REFUSED);
+		await unmark(env, row.id);
 		await say(env, row.issue, LINES.proposed(number), now);
 		return { state: "proposed" };
 	}

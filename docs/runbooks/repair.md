@@ -338,10 +338,15 @@ whether repairs are on or off. It finds or makes the alert's issue, replaces any
 that failure, and starts a new session. It refuses an alert that is not a Worker's Issue, or is a
 scanner's, or is a failure of the ops Worker, and it needs the GitHub App and the routine to be set up.
 
+A repair started this way tells the ops Worker how it ended whether repairs are on or off: the
+issue gets its line about the pull request, or why there is none. With repairs off, nothing more
+happens to that pull request by itself.
+
 ## What the session may do on GitHub
 
-Found on the first run. Not yet written: the session acts as the owner, and what its token may do
-beyond pushing a branch is not documented. The gate never treats anything the session does on GitHub
+On the first run (2026-12-25) the session pushed one commit to a `claude/` branch and opened the
+pull request as the owner. It did not merge, push to main or change a workflow: its instructions
+forbid all three, and nothing else stopped it. What its token may do beyond that was not tried. The gate never treats anything the session does on GitHub
 as a reason to merge, but a session that can itself merge or write a status goes round the gate:
 see [what the owner decides first](#before-this-is-turned-on-the-owner-decides).
 

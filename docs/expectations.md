@@ -457,7 +457,15 @@ ends at a pull request a person merges: nothing merges or releases by itself.
   failure's words makes a new failure each time; the 6th says so on its issue, emails the
   operator, and starts nothing), and the routine's limit of 30 an hour.
 - **Switch:** `set_repairs` on the ops MCP; with it off, failures become issues and nothing more.
-- **Release:** not yet. **First run:** not yet.
+- **Release:** 2026-12-24, with the routine's id and token set on the ops Worker by `npm run ops`.
+- **First run:** 2026-12-25 at 00:01 UTC, started by hand (`repair_alert`) with repairs off, for an
+  alert of the web Worker some days old. The ops Worker wrote "A repair has started" on the issue.
+  Seven minutes later the session opened a pull request from a `claude/` branch: a cause it had
+  reproduced in the real runtime, a fix of a few lines and two tests that fail without it. The
+  second reading found nothing, CI passed, a person merged it, and it was released. One thing did
+  not work: the ops Worker refused the session's `repair_outcome` because repairs were off, so the
+  issue never got its line about the pull request. A repair started by hand now reports its ending
+  whatever the switch says.
 
 ### 2026-12-24: a repair's pull request may be merged by rules, to staging only (ops)
 

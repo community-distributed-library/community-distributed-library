@@ -58,7 +58,7 @@ describe("repairs", () => {
 		const again = await restart(e, { key: "k1", issue: 9, alert: "a2" }, 200);
 		expect(again).toMatchObject({
 			state: "fired",
-			reason: null,
+			reason: "by_hand",
 			session: null,
 			pull: null,
 			merged_sha: null,

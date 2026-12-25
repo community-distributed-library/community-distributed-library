@@ -1154,7 +1154,7 @@ describe("the repair tools", () => {
 		const again = (await byKey(e, row.key))!;
 		expect(again).toMatchObject({
 			state: "fired",
-			reason: null,
+			reason: "by_hand",
 			session: "session_1",
 		});
 		expect(again.id).not.toBe(row.id);
