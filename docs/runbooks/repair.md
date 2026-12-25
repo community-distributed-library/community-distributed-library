@@ -70,7 +70,7 @@ so does a verdict whose run is not the review workflow's (below).
 
 | Rule           | It waits for a person when                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `off`          | The switch (`set_repairs`) is off. Nothing is read or written then.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `off`          | Merging by the rules is off (`set_merges`). Nothing of the pull request is read: a person reads and merges it.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | `issue`        | The failure's issue is closed.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | `hold`         | The issue has the label `hold`. Put it on to keep a repair from merging alone; take it off to let it go on.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `pull_request` | It is not open, is a draft, its head is not in this repository, its branch does not start with `claude/`, it would merge into anything but `main`, it comes from a fork, or GitHub did not give the whole list of files.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
@@ -154,7 +154,10 @@ These steps are the owner's, after [the four decisions above](#before-this-is-tu
 3. **Run `npm run ops`.** It sets the webhook secret. Then update the `CDL_MANIFEST` secret of both
    environments if the manifest changed, as in [Set it up](#set-it-up-once).
 4. **The label `hold`.** Make the label in the repository, so it can be put on an issue.
-5. **Turn repairs on** with `set_repairs`, as above. Turning them off stops the gate too.
+5. **Let the rules merge** with `set_merges` (it asks you to confirm). It is a switch of its own:
+   `set_repairs` starts sessions, `set_merges` lets the ops Worker merge what they propose. With
+   repairs on and merging off, every repair's pull request gets one line, "waits for a person:
+   rule `off`", and you merge it.
 
 ## Set it up, once
 
@@ -196,7 +199,9 @@ Code account that has routines.
    word.
 
 5. **Turn it on.** Ask the ops MCP, with your own key: "turn repairs on" (`set_repairs`, which
-   asks you to confirm). Until then, failures become issues and nothing more.
+   asks you to confirm). Until then, failures become issues and nothing more. This starts
+   sessions and nothing else: a repair's pull request waits for you until you also let the rules
+   merge (`set_merges`, [The merge gate](#the-merge-gate)).
 
 Things to know about the routine's session:
 
@@ -315,12 +320,13 @@ text. Read the alert with your own key (`explain_alert` on the ops MCP, signed i
   No new failure starts a session, and a session already started is refused when it says how it
   ended ("Repairs are off."): nothing is moved or written. It is not stopped, and its row stays
   `fired`; turn repairs on again before it ends, or stop the session itself.
-- **A merge by the rules, from now on:** `set_repairs` off. The ops Worker then reads nothing of
-  GitHub and writes nothing, and a pull request stays as it is. To keep one pull request out,
-  put `hold` on its issue.
+- **A merge by the rules, from now on:** `set_merges` off. The ops Worker then reads nothing of a
+  pull request and merges none; with repairs still on, it writes one line on the issue saying
+  the pull request waits for a person. To keep one pull request out, put `hold` on its issue.
 - **One session:** stop it from the session list in Claude Code. Closing the issue does not tell
   the ops Worker anything yet; it only ends your own interest in it.
-- **The whole thing:** `set_repairs` off is the stop. Deleting the routine in Claude Code does not
+- **The whole thing:** `set_repairs` off and `set_merges` off is the stop: with both off the ops
+  Worker reads and writes nothing for a repair. Deleting the routine in Claude Code does not
   stop the ops Worker trying: each new failure then says "A repair could not be started" and
   logs `repair.not_fired`.
 - **The fixer's access, for good.** Changing `.keys/fixer.key` and running `npm run ops` ends the

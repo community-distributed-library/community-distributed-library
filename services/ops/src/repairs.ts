@@ -43,22 +43,36 @@ interface Given {
 }
 
 const SWITCH = "repair";
+/** A switch of its own: the rules may merge a repair's pull request. */
+const MERGES = "merge";
 
-/** Whether the repair loop is on. No row: off. */
-export async function isOn(env: Env): Promise<boolean> {
-	const row = await env.DB.prepare("SELECT value FROM settings WHERE name = ?")
-		.bind(SWITCH)
-		.first<{ value: string }>();
-	return row?.value === "on";
-}
+const read = async (env: Env, name: string): Promise<boolean> =>
+	(
+		await env.DB.prepare("SELECT value FROM settings WHERE name = ?")
+			.bind(name)
+			.first<{ value: string }>()
+	)?.value === "on";
 
-export async function turn(env: Env, on: boolean): Promise<void> {
+const write = async (env: Env, name: string, on: boolean): Promise<void> => {
 	await env.DB.prepare(
 		"INSERT INTO settings (name, value) VALUES (?, ?) ON CONFLICT (name) DO UPDATE SET value = excluded.value",
 	)
-		.bind(SWITCH, on ? "on" : "off")
+		.bind(name, on ? "on" : "off")
 		.run();
-}
+};
+
+/** Whether a new failure starts a repair. No row: off. */
+export const isOn = (env: Env) => read(env, SWITCH);
+
+export const turn = (env: Env, on: boolean) => write(env, SWITCH, on);
+
+/**
+ * Whether the rules may merge a repair's pull request. No row: off. Apart
+ * from `isOn`, so repairs can run while every merge is a person's.
+ */
+export const mergesOn = (env: Env) => read(env, MERGES);
+
+export const allowMerges = (env: Env, on: boolean) => write(env, MERGES, on);
 
 /** A new row in state `fired`, or null when the failure already has one. */
 export async function begin(

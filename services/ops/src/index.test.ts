@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { database } from "../test/d1";
-import { begin, byKey, isOn, byId, move, turn } from "./repairs.ts";
+import { begin, byKey, isOn, byId, mergesOn, move, turn } from "./repairs.ts";
 import { LINES } from "./repair.ts";
 import { digest, sendDigest } from "./digest.ts";
 import type { Env, LibraryStatus } from "./env.ts";
@@ -302,6 +302,7 @@ describe("the ops MCP", () => {
 			"delivery_trace",
 			"query_events",
 			"set_repairs",
+			"set_merges",
 			"repair_alert",
 		]) {
 			const refused = (await answer(
@@ -1127,6 +1128,19 @@ describe("the repair tools", () => {
 		expect(await isOn(e)).toBe(true);
 		await call(e, "set_repairs", { on: false, confirm: true });
 		expect(await isOn(e)).toBe(false);
+	});
+	it("lets the rules merge only once the operator has agreed, and apart from repairs", async () => {
+		const { e } = await setup();
+		const asked = await call(e, "set_merges", { on: true });
+		expect(JSON.parse(text(asked)).wouldRun).toEqual(expect.any(String));
+		expect(await mergesOn(e)).toBe(false);
+		await call(e, "set_merges", { on: true, confirm: true });
+		expect(await mergesOn(e)).toBe(true);
+		expect(await isOn(e)).toBe(false);
+		await call(e, "set_repairs", { on: true, confirm: true });
+		await call(e, "set_merges", { on: false, confirm: true });
+		expect(await mergesOn(e)).toBe(false);
+		expect(await isOn(e)).toBe(true);
 	});
 	it("fires by hand with the loop off, and replaces a row that had ended", async () => {
 		const { e, fires, alert } = await setup();

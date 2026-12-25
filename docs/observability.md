@@ -415,9 +415,10 @@ a check, a loan, an alert), not as log rows.
     only.
   - Its own D1, `cdl-ops`: the alerts that Cloudflare posted, for 90 days.
 - **Writes:** none to member data and none that deploys. `run_check` and `take_backup` act on a
-  library and are safe. `set_repairs` turns the repair switch in the ops database, and
+  library and are safe. `set_repairs` turns the repair switch in the ops database, `set_merges` the switch that lets
+  the rules merge a repair's pull request, and
   `repair_alert` starts a repair by hand: it makes or finds the alert's GitHub issue, writes the
-  Worker's own fixed line on it, and fires the routine. Those four need `confirm: true`, which an
+  Worker's own fixed line on it, and fires the routine. Those five need `confirm: true`, which an
   assistant sets only after the operator agrees. The fixer's `repair_outcome` ends one repair: it
   moves that repair's row and writes one fixed line on its issue.
 - **The merge gate** (`POST /github`, and an hourly pass; [runbooks/repair.md](runbooks/repair.md#the-merge-gate))
@@ -444,6 +445,7 @@ a check, a loan, an alert), not as log rows.
 | `sampling_status()`                      | Each library's configured rates, and its points per day by kind with the share kept in full                                   |
 | `run_check(slug, check?, confirm?)`      | Runs one check, or all, now, and keeps the result                                                                             |
 | `set_repairs(on, confirm?)`              | Turns the repair loop on or off                                                                                               |
+| `set_merges(on, confirm?)`               | Lets the rules merge a repair's pull request, or stops them                                                                   |
 | `repair_alert(id, confirm?)`             | Starts a repair for one alert by hand, whatever the switch says                                                               |
 | `repair_outcome(repair, outcome, pull?)` | The fixer's only write: how its session ended (a pull request, nothing to fix, a person needed)                               |
 | `take_backup(slug, confirm?)`            | Takes a database snapshot now, kept beside the nightly one, which it never replaces                                           |
