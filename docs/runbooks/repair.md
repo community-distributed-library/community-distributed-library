@@ -317,6 +317,9 @@ text. Read the alert with your own key (`explain_alert` on the ops MCP, signed i
 
 ## Stop it
 
+- **How it stands:** ask the ops MCP "how do repairs stand?" (`repair_status`): both switches,
+  whether the routine and the GitHub App are set up, how many repairs started in the last day,
+  and how many are in each state. It changes nothing.
 - **All repairs:** ask the ops MCP to turn repairs off (`set_repairs`, `on: false`, and confirm).
   No new failure starts a session, and a session already started is refused when it says how it
   ended ("Repairs are off."): nothing is moved or written. It is not stopped, and its row stays

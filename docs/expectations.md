@@ -467,6 +467,9 @@ ends at a pull request a person merges: nothing merges or releases by itself.
   not work: the ops Worker refused the session's `repair_outcome` because repairs were off, so the
   issue never got its line about the pull request. A repair started by hand now reports its ending
   whatever the switch says.
+- **Turned on:** 2026-12-25 at 01:38 UTC (`set_repairs`), with merging by the rules off
+  (`set_merges`): a new failure starts a session, and a person merges what it proposes.
+  `repair_status` on the ops MCP says how both switches stand.
 
 ### 2026-12-24: a repair's pull request may be merged by rules, to staging only (ops)
 

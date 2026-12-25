@@ -446,6 +446,7 @@ a check, a loan, an alert), not as log rows.
 | `run_check(slug, check?, confirm?)`      | Runs one check, or all, now, and keeps the result                                                                             |
 | `set_repairs(on, confirm?)`              | Turns the repair loop on or off                                                                                               |
 | `set_merges(on, confirm?)`               | Lets the rules merge a repair's pull request, or stops them                                                                   |
+| `repair_status()`                        | How the repair loop stands: the two switches, what is set up, repairs started in a day, and how many are in each state        |
 | `repair_alert(id, confirm?)`             | Starts a repair for one alert by hand, whatever the switch says                                                               |
 | `repair_outcome(repair, outcome, pull?)` | The fixer's only write: how its session ended (a pull request, nothing to fix, a person needed)                               |
 | `take_backup(slug, confirm?)`            | Takes a database snapshot now, kept beside the nightly one, which it never replaces                                           |
