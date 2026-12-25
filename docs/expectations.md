@@ -471,7 +471,16 @@ ends at a pull request a person merges: nothing merges or releases by itself.
   (`set_merges`): a new failure starts a session, and a person merges what it proposes.
   `repair_status` on the ops MCP says how both switches stand.
 - **A session that never reports:** its repair is stopped after six hours, with a line on the
-  issue and an email to the operator, so no repair stays started for ever.
+  issue and an email to the operator, so no repair stays started for ever. Seen on 2026-12-25 at
+  07:00 UTC: the first run's repair, which had never been told how it ended, was stopped by the
+  hourly pass, with its line and its email.
+- **Without a GitHub credential:** since 2026-12-25 the routine has no repository, and the
+  session proposes through the ops Worker (`propose_repair`). First run that day at 14:34 UTC,
+  started by hand for the same alert: the session cloned the public repository, found that main
+  already held the fix, and ended as "nothing to fix" 75 seconds later through `repair_outcome`.
+  The ops Worker wrote its fixed line and then the session's account, marked as the session's.
+  **Not seen yet:** a pull request opened by the ops App for a session. No failure since has
+  needed a fix; the first one that does is that path's first run, and is recorded here.
 
 ### 2026-12-24: a repair's pull request may be merged by rules, to staging only (ops)
 
