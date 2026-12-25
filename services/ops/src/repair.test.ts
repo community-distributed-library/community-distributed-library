@@ -367,13 +367,16 @@ describe("ending a repair", () => {
 		repairId = (await byKey(e, "k1"))!.id;
 		return repairId;
 	};
-	it("takes a pull request that is the repair's own", async () => {
+	it("takes no pull request by its number: a fix is proposed through the ops Worker", async () => {
 		const id = await fired();
-		expect(await end(e, { id, ending: "pull_request", pull: 12 }, 200)).toEqual(
-			{ state: "proposed" },
-		);
-		expect(await byId(e, id)).toMatchObject({ state: "proposed", pull: 12 });
-		expect(comments).toEqual([LINES.proposed(12)]);
+		const asked = vi.mocked(globalThis.fetch).mock.calls.length;
+		await expect(
+			end(e, { id, ending: "pull_request" as never }, 200),
+		).rejects.toThrow("Unknown ending.");
+		expect((await byId(e, id))!.state).toBe("fired");
+		expect(comments).toHaveLength(0);
+		// GitHub is not asked about any pull request.
+		expect(vi.mocked(globalThis.fetch).mock.calls).toHaveLength(asked);
 	});
 	it("adds the session's account of why, in its own comment, after the line", async () => {
 		const id = await fired();
@@ -400,103 +403,18 @@ describe("ending a repair", () => {
 		expect(comments).toHaveLength(0);
 		expect(sent).toHaveLength(0);
 	});
-	it("takes no account with a pull request: its words are the pull request's", async () => {
-		const id = await fired();
-		await end(e, { id, ending: "pull_request", pull: 12, note: "Why." }, 200);
-		expect(comments).toEqual([LINES.proposed(12)]);
-	});
-	it.each([
-		["from a fork", { ours: false }],
-		["on a branch that is not claude/…", { branch: "fix/x" }],
-		["opened before the repair was fired", { openedAt: 99 }],
-		["without the repair's id", { body: "A fix." }],
-		["already closed", { open: false }],
-	])("refuses a pull request %s", async (_name, change) => {
-		const id = await fired();
-		pr = change;
-		await expect(
-			end(e, { id, ending: "pull_request", pull: 12 }, 200),
-		).rejects.toThrow();
-		expect((await byId(e, id))!.state).toBe("fired");
-		expect(comments).toHaveLength(0);
-	});
-	it("refuses a pull number that is not a positive whole number", async () => {
-		const id = await fired();
-		for (const pull of [undefined, 0, -1, 1.5, Number.NaN])
-			await expect(
-				end(
-					e,
-					{
-						id,
-						ending: "pull_request",
-						...(pull === undefined ? {} : { pull }),
-					},
-					200,
-				),
-			).rejects.toThrow();
-		expect((await byId(e, id))!.state).toBe("fired");
-	});
-	it("refuses a pull request another repair has", async () => {
-		const id = await fired();
-		await begin(e, { key: "k2", issue: 8, alert: "a2" }, 100);
-		const other = (await byKey(e, "k2"))!;
-		await e.DB.prepare("UPDATE repairs SET pull = 12 WHERE id = ?")
-			.bind(other.id)
-			.run();
-		await expect(
-			end(e, { id, ending: "pull_request", pull: 12 }, 200),
-		).rejects.toThrow();
-		expect((await byId(e, id))!.state).toBe("fired");
-	});
-	it("takes a pull request for one repair only, whichever names it second", async () => {
-		const first = await fired();
-		await start(e, given({ key: "k2", issue: 8, alert: "a2" }), 100);
-		const second = (await byKey(e, "k2"))!.id;
-		expect(
-			await end(e, { id: first, ending: "pull_request", pull: 12 }, 200),
-		).toEqual({ state: "proposed" });
-		comments.length = 0;
-		repairId = second;
-		await expect(
-			end(e, { id: second, ending: "pull_request", pull: 12 }, 201),
-		).rejects.toThrow("That pull request is not this repair's.");
-		expect((await byId(e, second))!.state).toBe("fired");
-		expect((await byId(e, second))!.pull).toBeNull();
-		expect(comments).toHaveLength(0);
-	});
 	it("stops where it is while the switch is off: nothing is moved, said or sent", async () => {
 		const id = await fired();
 		await turn(e, false);
-		for (const ending of [
-			"pull_request",
-			"nothing_to_fix",
-			"person_needed",
-		] as const)
-			await expect(end(e, { id, ending, pull: 12 }, 200)).rejects.toThrow(
+		for (const ending of ["nothing_to_fix", "person_needed"] as const)
+			await expect(end(e, { id, ending }, 200)).rejects.toThrow(
 				"Repairs are off.",
 			);
 		expect(await byId(e, id)).toMatchObject({ state: "fired", pull: null });
 		expect(comments).toHaveLength(0);
 		expect(sent).toHaveLength(0);
 	});
-	it("takes the ending of a repair the owner started by hand, though the switch is off", async () => {
-		await turn(e, false);
-		await again(e, given(), 100);
-		comments.length = 0;
-		const id = (await byKey(e, "k1"))!.id;
-		repairId = id;
-		expect(await end(e, { id, ending: "pull_request", pull: 12 }, 200)).toEqual(
-			{ state: "proposed" },
-		);
-		// Nothing is left on the row that would keep the rules from it later.
-		expect(await byId(e, id)).toMatchObject({
-			state: "proposed",
-			pull: 12,
-			reason: null,
-		});
-		expect(comments).toEqual([LINES.proposed(12)]);
-	});
-	it("takes a by-hand repair's other endings while the switch is off", async () => {
+	it("takes a by-hand repair's endings while the switch is off", async () => {
 		await turn(e, false);
 		await again(e, given(), 100);
 		comments.length = 0;
@@ -591,21 +509,6 @@ describe("ending a repair", () => {
 		});
 		expect(comments).toEqual([LINES.nothing_to_fix]);
 		expect(sent).toHaveLength(0);
-	});
-	it("says the GitHub App may not read pull requests when GitHub refuses", async () => {
-		const id = await fired();
-		const ask = globalThis.fetch;
-		vi.stubGlobal(
-			"fetch",
-			vi.fn(async (url: string, init: RequestInit) =>
-				url.includes("/pulls/")
-					? Response.json({}, { status: 403 })
-					: ask(url, init),
-			),
-		);
-		await expect(
-			end(e, { id, ending: "pull_request", pull: 12 }, 200),
-		).rejects.toThrow("The GitHub App may not read pull requests.");
 	});
 });
 
@@ -754,6 +657,12 @@ describe("a session proposes through the ops Worker", () => {
 		expect(await propose(e, { id: byHand, ...change() }, 400)).toEqual({
 			state: "proposed",
 			pull: 31,
+		});
+		// Nothing is left on the row that would keep the rules from it later.
+		expect(await byId(e, byHand)).toMatchObject({
+			state: "proposed",
+			pull: 31,
+			reason: null,
 		});
 	});
 });

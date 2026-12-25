@@ -22,7 +22,6 @@ import {
 	SILENCE,
 	release,
 	move,
-	unmark,
 	type Ending,
 	type Repair,
 	type RepairState,
@@ -203,18 +202,21 @@ export async function again(
 }
 
 const REFUSED = "That repair is not waiting for an ending.";
-const NOT_OURS = "That pull request is not this repair's.";
 
-/** The fixer's ending. Throws, and moves nothing, when it does not hold. */
+/**
+ * The fixer's ending without a fix. Throws, and moves nothing, when it does
+ * not hold. A fix is not named here by a pull request's number: the session
+ * holds no GitHub credential, and proposes through `propose`.
+ */
 export async function end(
 	env: Env,
-	given: { id: string; ending: Ending; pull?: number; note?: unknown },
+	given: { id: string; ending: Ending; note?: unknown },
 	now: number,
 ): Promise<{ state: RepairState }> {
 	if (!ENDINGS.includes(given.ending)) throw new Error("Unknown ending.");
 	// Why there is no fix, in the session's words: it holds no GitHub
 	// credential, so the ops Worker writes them for it.
-	const note = given.ending === "pull_request" ? undefined : given.note;
+	const { note } = given;
 	if (note !== undefined) {
 		if (typeof note !== "string" || note.trim() === "" || note.length > 1000)
 			throw new Error("Give the account in plain words, 1000 letters at most.");
@@ -228,38 +230,6 @@ export async function end(
 	// An id it does not know, one that has ended and one whose proposal is
 	// being written are refused alike.
 	if (!row || row.state !== "fired" || held(row)) throw new Error(REFUSED);
-	if (given.ending === "pull_request") {
-		const number = given.pull;
-		if (!Number.isInteger(number) || number === undefined || number < 1)
-			throw new Error(NOT_OURS);
-		const found = await pull(env, number, now);
-		if (
-			!found.open ||
-			!found.ours ||
-			!found.branch.startsWith("claude/") ||
-			!(found.openedAt >= row.fired_at) ||
-			!found.body.includes(`Repair ${row.id}`)
-		)
-			throw new Error(NOT_OURS);
-		// One pull request is one repair's: the table holds it to that, so two
-		// repairs naming one at once cannot both be proposed.
-		const moved = await move(
-			env,
-			row.id,
-			["fired"],
-			"proposed",
-			{ pull: number },
-			now,
-		).catch((error: unknown) => {
-			if (/UNIQUE constraint/i.test(String((error as Error)?.message)))
-				throw new Error(NOT_OURS);
-			throw error;
-		});
-		if (!moved) throw new Error(REFUSED);
-		await unmark(env, row.id);
-		await say(env, row.issue, LINES.proposed(number), now);
-		return { state: "proposed" };
-	}
 	if (
 		!(await move(
 			env,

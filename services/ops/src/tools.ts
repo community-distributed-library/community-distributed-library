@@ -619,7 +619,7 @@ export const TOOLS: Tool[] = [
 		name: "repair_outcome",
 		fixer: true,
 		description:
-			"Say how a repair session ended without a fix: nothing in the code to fix, or a person needed, with a note saying why. (A fix is proposed with propose_repair, which ends the repair itself. A session that opened its own pull request names it here, as pull_request with its number.) Call it once, last. The repair id is the one in your instructions.",
+			"Say how a repair session ended without a fix: nothing in the code to fix, or a person needed, with a note saying why. (A fix is proposed with propose_repair, which ends the repair itself.) Call it once, last. The repair id is the one in your instructions.",
 		inputSchema: {
 			type: "object",
 			properties: {
@@ -627,16 +627,12 @@ export const TOOLS: Tool[] = [
 				outcome: {
 					type: "string",
 					enum: ENDINGS,
-					description: "pull_request, nothing_to_fix or person_needed",
-				},
-				pull: {
-					type: "integer",
-					description: "The pull request's number, for pull_request",
+					description: "nothing_to_fix or person_needed",
 				},
 				note: {
 					type: "string",
 					description:
-						"For nothing_to_fix and person_needed: why, in plain words, 1000 letters at most. It is written on the public issue: no library's name, host, production id or word of the failure.",
+						"Why, in plain words, 1000 letters at most. It is written on the public issue: no library's name, host, production id or word of the failure.",
 				},
 			},
 			required: ["repair", "outcome"],
@@ -652,7 +648,6 @@ export const TOOLS: Tool[] = [
 				{
 					id: args.repair,
 					ending: args.outcome as Ending,
-					...(typeof args.pull === "number" ? { pull: args.pull } : {}),
 					...(args.note === undefined ? {} : { note: args.note }),
 				},
 				Math.floor(Date.now() / 1000),

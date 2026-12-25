@@ -228,8 +228,8 @@ Things to know about the routine's session:
   a file it changes keeps no executable bit. Its words reach GitHub in two places only: the pull
   request's title and account, and the note on the issue, which the ops Worker marks as the
   session's.
-- A session of a routine that still has the repository may open its own pull request and name it
-  with `repair_outcome`, as before. That way goes once the new one has run.
+- There is one way to a pull request: `propose_repair`. The ops Worker takes no pull request by
+  its number, so one that a session, or anybody, opened some other way is never a repair's.
 - A routine may be fired 30 times an hour. The ops Worker fires once for each new failure, so
   more than that is a storm, and the limit is a stop.
 

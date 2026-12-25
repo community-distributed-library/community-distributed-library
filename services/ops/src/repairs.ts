@@ -11,12 +11,9 @@ export type RepairState =
 	| "stopped";
 
 /** How a fixer's session ended. */
-export type Ending = "pull_request" | "nothing_to_fix" | "person_needed";
-export const ENDINGS: Ending[] = [
-	"pull_request",
-	"nothing_to_fix",
-	"person_needed",
-];
+/** How a session ends without a fix. With one, it proposes (repair.ts, `propose`). */
+export type Ending = "nothing_to_fix" | "person_needed";
+export const ENDINGS: Ending[] = ["nothing_to_fix", "person_needed"];
 
 /** The repair of one failure: at most one row for each ticket key. */
 export interface Repair {
@@ -201,15 +198,6 @@ export async function letGo(
 			PROPOSING,
 			PROPOSING_BY_HAND,
 		)
-		.run();
-}
-
-/** Takes the by-hand mark off, so the rules can claim the row later. */
-export async function unmark(env: Env, id: string): Promise<void> {
-	await env.DB.prepare(
-		"UPDATE repairs SET reason = NULL WHERE id = ? AND reason = ?",
-	)
-		.bind(id, BY_HAND)
 		.run();
 }
 
