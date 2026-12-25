@@ -256,6 +256,9 @@ export async function pull(
 	now = Math.floor(Date.now() / 1000),
 ): Promise<{
 	open: boolean;
+	/** Merged, by anybody; and the commit it became on its base. */
+	merged: boolean;
+	mergeSha: string | null;
 	ours: boolean;
 	branch: string;
 	body: string;
@@ -271,12 +274,16 @@ export async function pull(
 		},
 	)) as {
 		state?: string;
+		merged?: boolean;
+		merge_commit_sha?: string | null;
 		head?: { ref?: string; repo?: { full_name?: string } | null };
 		body?: string | null;
 		created_at?: string;
 	};
 	return {
 		open: found.state === "open",
+		merged: found.merged === true,
+		mergeSha: found.merged === true ? (found.merge_commit_sha ?? null) : null,
 		ours: found.head?.repo?.full_name === env.GITHUB_REPOSITORY,
 		branch: String(found.head?.ref ?? ""),
 		body: String(found.body ?? ""),

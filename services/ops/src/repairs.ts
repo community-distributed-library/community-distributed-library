@@ -184,6 +184,17 @@ export async function proposed(env: Env): Promise<Repair[]> {
 	return results;
 }
 
+/**
+ * Every repair whose pull request waits for a person. The rules never
+ * merge one; it is looked at only to record how the person ended it.
+ */
+export async function waiting(env: Env): Promise<Repair[]> {
+	const { results } = await env.DB.prepare(
+		"SELECT * FROM repairs WHERE state = 'waiting' AND pull IS NOT NULL ORDER BY fired_at",
+	).all<Repair>();
+	return results;
+}
+
 const MERGING = "merging";
 
 /**

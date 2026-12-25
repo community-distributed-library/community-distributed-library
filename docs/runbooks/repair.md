@@ -121,7 +121,8 @@ counted in the Monday digest.
 The issue says which rule. Read the pull request as for any change: the rule names what the gate
 could not judge, not that the change is wrong. Merge it, change it, or close it. Merging it
 yourself is recorded on the issue ("merged by a person"), and a pull request that you close is
-recorded too. To keep one from merging alone, put `hold` on its issue before its checks finish.
+recorded too: of a pull request that waits, the ops Worker reads only whether it is open or
+merged, when GitHub says it changed and once an hour, and it never judges or merges it. To keep one from merging alone, put `hold` on its issue before its checks finish.
 
 ## Before this is turned on, the owner decides
 

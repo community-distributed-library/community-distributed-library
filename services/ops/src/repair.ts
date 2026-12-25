@@ -269,6 +269,47 @@ export async function end(
 }
 
 /**
+ * A repair that waits for a person: records how the person ended it. Only
+ * the pull request is read, and only whether it is open or merged; the
+ * rules never judge or merge one that waits.
+ */
+async function follow(
+	env: Env,
+	repair: Repair,
+	number: number,
+	now: number,
+): Promise<"merged" | "stopped" | "left"> {
+	// With both switches off nothing is asked of GitHub.
+	if (!(await mergesOn(env)) && !(await isOn(env))) return "left";
+	const found = await pull(env, number, now);
+	if (found.open) return "left";
+	if (found.merged) {
+		const moved = await move(
+			env,
+			repair.id,
+			["waiting"],
+			"merged",
+			{ merged_sha: found.mergeSha ?? undefined },
+			now,
+		);
+		if (!moved) return "left";
+		await say(env, repair.issue, LINES.merged_by_hand(number), now);
+		return "merged";
+	}
+	const moved = await move(
+		env,
+		repair.id,
+		["waiting"],
+		"stopped",
+		{ reason: "closed" },
+		now,
+	);
+	if (!moved) return "left";
+	await say(env, repair.issue, LINES.closed(number), now);
+	return "stopped";
+}
+
+/**
  * Reads the facts for a repair in `proposed` and merges, waits or leaves it.
  * Nothing is written to GitHub unless this call moved the row, so two
  * deliveries at once say each thing once.
@@ -279,7 +320,9 @@ export async function consider(
 	now: number,
 ): Promise<"merged" | "waiting" | "not_yet" | "stopped" | "left"> {
 	const number = repair.pull;
-	if (repair.state !== "proposed" || number === null) return "left";
+	if (number === null) return "left";
+	if (repair.state === "waiting") return follow(env, repair, number, now);
+	if (repair.state !== "proposed") return "left";
 	if (!(await mergesOn(env))) {
 		// With both switches off a repair stops where it is: nothing is asked
 		// of GitHub, and nothing is written.
