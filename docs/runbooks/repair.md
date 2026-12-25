@@ -150,9 +150,11 @@ another identity.
    passed, so no other workflow has a job of either name). `review` itself is skipped for a draft,
    which cannot merge, and for a fork's pull request, which has no `check`. This holds for a pull
    request that leaves the workflow files alone: one that changes them runs its own copy, and can
-   make either name pass, with the reader's key in reach. The ops App cannot change them and the merge gate refuses `.github`; the
-   Claude GitHub App can, so the owner looks for `.github/workflows` in every pull request an
-   issue's session wrote. The ops App has no bypass: what it merges has both checks
+   make either name pass, with the reader's key in reach. The ops App cannot change them and the merge gate refuses `.github`. The
+   Claude GitHub App can, and so can a fork: so main also asks for a code owner's review, and
+   `.github/CODEOWNERS` gives the whole of `.github/` to the owner. A pull request somebody else
+   wrote cannot change a workflow until the owner has reviewed it; the owner's own, which nobody
+   else can review, the owner lets past. The ops App has no bypass: what it merges has both checks
    like anything else. No approving review is asked for: where one person owns the repository,
    nobody could give it, and every merge would go past the rule. Not the status `review/verdict`:
    it stays pending whenever the reader asks for a person, and that is an answer, not a fault; the
@@ -184,8 +186,9 @@ These steps are the owner's, after [the four decisions above](#before-this-is-tu
 4. **The label `hold`.** Make the label in the repository, so it can be put on an issue.
 5. **Main's ruleset.** In **Settings → Rules → Rulesets**, on the ruleset for the default branch:
    **Require status checks to pass**, with `check` and `review`, each with **GitHub Actions** as
-   its source (so that no other app can write a status of that name); and each bypass set to
-   **For pull requests only**. Look at any pull request after: it cannot merge until both checks
+   its source (so that no other app can write a status of that name); **Require review from Code
+   Owners** under **Require a pull request before merging**, with your own name in
+   `.github/CODEOWNERS`; and each bypass set to **For pull requests only**. Look at any pull request after: it cannot merge until both checks
    are there and passed, and the owner sees a box to let it past.
 6. **Let the rules merge** with `set_merges` (it asks you to confirm). It is a switch of its own:
    `set_repairs` starts sessions, `set_merges` lets the ops Worker merge what they propose. With
