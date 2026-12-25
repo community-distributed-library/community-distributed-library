@@ -1,6 +1,7 @@
 import { log } from "@cdl/contracts";
 import type { Env } from "./env.ts";
-import { comment, facts, merge, pull } from "./github.ts";
+import { comment, facts, merge, open, pull } from "./github.ts";
+import { CLOSES, proposal } from "./proposal.ts";
 import { judge, type Rule } from "./gate.ts";
 import { mailEach } from "./relay.ts";
 import { fire } from "./routine.ts";
@@ -37,6 +38,8 @@ export const LINES = {
 		"A repair was tried for this failure before, and it has come again. Nothing is tried a second time: a person is needed.",
 	proposed: (pull: number) =>
 		`A repair is proposed in #${pull}. It is read by a second session, and waits for the owner to merge it.`,
+	/** The one place the session's own words go on an issue, and they are marked as its. */
+	account: (note: string) => `The session's account:\n\n${note}`,
 	nothing_to_fix:
 		"The session found nothing in the code to fix. Its reasons are in its own comment. A person closes this, or asks again.",
 	person_needed:
@@ -202,10 +205,23 @@ const NOT_OURS = "That pull request is not this repair's.";
 /** The fixer's ending. Throws, and moves nothing, when it does not hold. */
 export async function end(
 	env: Env,
-	given: { id: string; ending: Ending; pull?: number },
+	given: { id: string; ending: Ending; pull?: number; note?: unknown },
 	now: number,
 ): Promise<{ state: RepairState }> {
 	if (!ENDINGS.includes(given.ending)) throw new Error("Unknown ending.");
+	// Why there is no fix, in the session's words: it holds no GitHub
+	// credential, so the ops Worker writes them for it.
+	const note = given.ending === "pull_request" ? undefined : given.note;
+	if (
+		note !== undefined &&
+		(typeof note !== "string" ||
+			note.trim() === "" ||
+			note.length > 1000 ||
+			CLOSES.test(note))
+	)
+		throw new Error(
+			'Give the account in plain words, 1000 letters at most, without "Closes" or "Fixes".',
+		);
 	// A repair in flight stops where it is when the switch goes off. One the
 	// owner started by hand is theirs to hear the end of, whatever it says.
 	const row = await byId(env, given.id);
@@ -257,6 +273,8 @@ export async function end(
 	)
 		throw new Error(REFUSED);
 	await say(env, row.issue, LINES[given.ending], now);
+	if (typeof note === "string")
+		await say(env, row.issue, LINES.account(note.trim()), now);
 	if (given.ending === "person_needed" && env.ALERTS_EMAIL)
 		await mailEach(
 			env,
@@ -268,6 +286,49 @@ export async function end(
 			"repair.not_mailed",
 		);
 	return { state: "stopped" };
+}
+
+/**
+ * The fixer's change, proposed for it. The session holds no GitHub
+ * credential: it hands over whole files, and the ops Worker opens the pull
+ * request as its GitHub App, on a branch that is this repair's. Throws, and
+ * moves nothing, when it does not hold; nothing is written to GitHub for a
+ * change that may not be proposed.
+ */
+export async function propose(
+	env: Env,
+	given: { id: string; title?: unknown; body?: unknown; files?: unknown },
+	now: number,
+): Promise<{ state: RepairState; pull: number }> {
+	const row = await byId(env, given.id);
+	if (!(await isOn(env)) && !(row && byHand(row)))
+		throw new Error("Repairs are off.");
+	if (!row || row.state !== "fired") throw new Error(REFUSED);
+	const change = proposal(given);
+	const number = await open(
+		env,
+		{
+			branch: `claude/repair-${row.id.slice(0, 8)}`,
+			title: change.title,
+			// The two first lines are what the ops Worker knows a repair's pull
+			// request by; the session's account follows.
+			body: `Repair ${row.id}\n\nIssue #${row.issue}\n\n${change.body}`,
+			files: change.files,
+		},
+		now,
+	);
+	const moved = await move(
+		env,
+		row.id,
+		["fired"],
+		"proposed",
+		{ pull: number },
+		now,
+	);
+	if (!moved) throw new Error(REFUSED);
+	await unmark(env, row.id);
+	await say(env, row.issue, LINES.proposed(number), now);
+	return { state: "proposed", pull: number };
 }
 
 /**

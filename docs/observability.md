@@ -403,7 +403,7 @@ a check, a loan, an alert), not as log rows.
   page (`services/ops/src/signin.ts`) and the client gets a grant. An `admin` scope on a library is
   not operator access. A second key, `.keys/fixer.key`, is for the repair session
   ([runbooks/repair.md](runbooks/repair.md)), which a stranger's words could reach: it opens the
-  eight tools listed below and `repair_outcome`, and nothing else. It is checked the same way, as a
+  eight tools listed below, `propose_repair` and `repair_outcome`, and nothing else. It is checked the same way, as a
   bearer token or on the sign-in page, and the grant remembers which key it was made with. Ops'
   `fixer.key` is never `ops.key`; `npm run ops` refuses that.
 - **Reads from:**
@@ -420,7 +420,10 @@ a check, a loan, an alert), not as log rows.
   `repair_alert` starts a repair by hand: it makes or finds the alert's GitHub issue, writes the
   Worker's own fixed line on it, and fires the routine. Those five need `confirm: true`, which an
   assistant sets only after the operator agrees. The fixer's `repair_outcome` ends one repair: it
-  moves that repair's row and writes one fixed line on its issue.
+  moves that repair's row and writes one fixed line on its issue, and after it the session's note,
+  marked as the session's. Its `propose_repair` opens a repair's pull request as the ops Worker's
+  GitHub App from the files the session hands over, because the session holds no GitHub
+  credential: nothing under `.github`, 20 files and 500 kB at most.
 - **The merge gate** (`POST /github`, and an hourly pass; [runbooks/repair.md](runbooks/repair.md#the-merge-gate))
   writes only constant lines on the issue, and these events, with ids and counts only:
   `repair.waiting` (info: repair, pull, the rule's name), `repair.no_report` (info: repair; a
@@ -431,30 +434,31 @@ a check, a loan, an alert), not as log rows.
   is recorded as failed when every repair it considered failed. The two errors are Workers Issues of the
   ops Worker and email as any other. A signature that does not match is answered 401 and not logged.
 
-| Tool                                     | Answers                                                                                                                       |
-| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `fleet_status()`                         | Each library: whether it works, failing parts, late jobs, failing checks, overdue queues, alerts this week                    |
-| `library_health(slug)`                   | One library in depth: parts, every check and job, delivery queues, and the last day's requests by outcome and slowest routes  |
-| `list_alerts(days?, slug?)`              | The alerts Cloudflare sent, newest first                                                                                      |
-| `explain_alert(id)`                      | The alert, the library's failing checks and late jobs now, the runbook, and the filled fix prompt                             |
-| `job_runs(slug, job?, days?)`            | "Did every backup run this week?"                                                                                             |
-| `delivery_trace(slug, loan_id)`          | "Why did this owner not hear of the loan?": the loan's events, held notice and webhook deliveries, by ids, times and statuses |
-| `query_events(sql)`                      | One read-only `SELECT` over `cdl_events`, at most 1000 rows                                                                   |
-| `library_trends(slug?, weeks?)`          | Members, items, loans, requests, answer time, invites and asks, week by week, from the snapshot                               |
-| `compare_libraries(metric, weeks?)`      | Which library is growing or slowing, for one snapshot metric                                                                  |
-| `recent_deploys()`                       | When each library's core was last deployed                                                                                    |
-| `sampling_status()`                      | Each library's configured rates, and its points per day by kind with the share kept in full                                   |
-| `run_check(slug, check?, confirm?)`      | Runs one check, or all, now, and keeps the result                                                                             |
-| `set_repairs(on, confirm?)`              | Turns the repair loop on or off                                                                                               |
-| `set_merges(on, confirm?)`               | Lets the rules merge a repair's pull request, or stops them                                                                   |
-| `repair_status()`                        | How the repair loop stands: the two switches, what is set up, repairs started in a day, and how many are in each state        |
-| `repair_alert(id, confirm?)`             | Starts a repair for one alert by hand, whatever the switch says                                                               |
-| `repair_outcome(repair, outcome, pull?)` | The fixer's only write: how its session ended (a pull request, nothing to fix, a person needed)                               |
-| `take_backup(slug, confirm?)`            | Takes a database snapshot now, kept beside the nightly one, which it never replaces                                           |
+| Tool                                         | Answers                                                                                                                       |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `fleet_status()`                             | Each library: whether it works, failing parts, late jobs, failing checks, overdue queues, alerts this week                    |
+| `library_health(slug)`                       | One library in depth: parts, every check and job, delivery queues, and the last day's requests by outcome and slowest routes  |
+| `list_alerts(days?, slug?)`                  | The alerts Cloudflare sent, newest first                                                                                      |
+| `explain_alert(id)`                          | The alert, the library's failing checks and late jobs now, the runbook, and the filled fix prompt                             |
+| `job_runs(slug, job?, days?)`                | "Did every backup run this week?"                                                                                             |
+| `delivery_trace(slug, loan_id)`              | "Why did this owner not hear of the loan?": the loan's events, held notice and webhook deliveries, by ids, times and statuses |
+| `query_events(sql)`                          | One read-only `SELECT` over `cdl_events`, at most 1000 rows                                                                   |
+| `library_trends(slug?, weeks?)`              | Members, items, loans, requests, answer time, invites and asks, week by week, from the snapshot                               |
+| `compare_libraries(metric, weeks?)`          | Which library is growing or slowing, for one snapshot metric                                                                  |
+| `recent_deploys()`                           | When each library's core was last deployed                                                                                    |
+| `sampling_status()`                          | Each library's configured rates, and its points per day by kind with the share kept in full                                   |
+| `run_check(slug, check?, confirm?)`          | Runs one check, or all, now, and keeps the result                                                                             |
+| `set_repairs(on, confirm?)`                  | Turns the repair loop on or off                                                                                               |
+| `set_merges(on, confirm?)`                   | Lets the rules merge a repair's pull request, or stops them                                                                   |
+| `repair_status()`                            | How the repair loop stands: the two switches, what is set up, repairs started in a day, and how many are in each state        |
+| `repair_alert(id, confirm?)`                 | Starts a repair for one alert by hand, whatever the switch says                                                               |
+| `propose_repair(repair, title, body, files)` | The fixer's fix: the ops Worker opens the pull request for it, as its GitHub App                                              |
+| `repair_outcome(repair, outcome, note?)`     | The fixer's ending without a fix: nothing to fix, or a person needed, and why                                                 |
+| `take_backup(slug, confirm?)`                | Takes a database snapshot now, kept beside the nightly one, which it never replaces                                           |
 
 The fixer's key opens `fleet_status` (without each library's host), `library_health`,
 `explain_alert` (the alert's words cut down to what a stranger cannot steer), `job_runs`,
-`library_trends`, `compare_libraries`, `recent_deploys`, `sampling_status` and `repair_outcome`.
+`library_trends`, `compare_libraries`, `recent_deploys`, `sampling_status`, `propose_repair` and `repair_outcome`.
 `query_events` is the operator's alone. The fixer is never given a library's name either: every
 answer to it names the libraries `library-1`, `library-2` and so on, in the manifest's order, and a
 real slug sent to a tool is refused (`services/ops/src/alias.ts`).

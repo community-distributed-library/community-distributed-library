@@ -1,6 +1,14 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { Env } from "./env.ts";
-import { comment, facts, merge, part, ticket, ticketBody } from "./github.ts";
+import {
+	comment,
+	facts,
+	merge,
+	open,
+	part,
+	ticket,
+	ticketBody,
+} from "./github.ts";
 
 /** An app's key, made for the tests: PKCS#8 in PEM, as scripts/ops.mjs sets it. */
 let privateKey = "";
@@ -624,5 +632,148 @@ describe("merging a pull request", () => {
 		await expect(merge(env(db()), 5, "abc123", 1000)).rejects.toThrow(
 			"GitHub answered 500",
 		);
+	});
+});
+
+describe("opening a pull request for a session", () => {
+	/** GitHub's git store, answering each step; `taken` says the branch is there already. */
+	function store(taken = false) {
+		const calls: { method: string; path: string; body: unknown }[] = [];
+		vi.stubGlobal(
+			"fetch",
+			vi.fn(async (url: string, init: RequestInit) => {
+				if (url.endsWith("/access_tokens"))
+					return Response.json({ token: "a pass" });
+				const path = url.replace(
+					"https://api.github.com/repos/example/library",
+					"",
+				);
+				const method = String(init.method);
+				calls.push({
+					method,
+					path,
+					body: init.body ? JSON.parse(String(init.body)) : undefined,
+				});
+				if (path === "/git/ref/heads/main")
+					return Response.json({ object: { sha: "base" } });
+				if (path === "/git/commits/base")
+					return Response.json({ tree: { sha: "base-tree" } });
+				if (path === "/git/trees")
+					return Response.json({ sha: "new-tree" }, { status: 201 });
+				if (path === "/git/commits")
+					return Response.json({ sha: "new-commit" }, { status: 201 });
+				if (path === "/git/refs")
+					return taken
+						? Response.json({}, { status: 422 })
+						: Response.json({}, { status: 201 });
+				if (path === "/git/refs/heads/claude/repair-ab12")
+					return Response.json({});
+				if (path === "/pulls")
+					return Response.json({ number: 31 }, { status: 201 });
+				return Response.json({}, { status: 404 });
+			}),
+		);
+		return calls;
+	}
+	const change = {
+		branch: "claude/repair-ab12",
+		title: "A loan that is cancelled frees its copy",
+		body: "Repair ab12\n\nIssue #7\n\nThe copy stayed held.",
+		files: [
+			{ path: "services/core/src/loans.ts", content: "export {};\n" },
+			{ path: "services/core/src/old.ts", content: null },
+		],
+	};
+
+	it("makes one commit on main's head, a branch and the pull request", async () => {
+		const calls = store();
+		expect(await open(env(db()), change, 1000)).toBe(31);
+		expect(calls.map((call) => `${call.method} ${call.path}`)).toEqual([
+			"GET /git/ref/heads/main",
+			"GET /git/commits/base",
+			"POST /git/trees",
+			"POST /git/commits",
+			"POST /git/refs",
+			"POST /pulls",
+		]);
+		expect(calls[2]?.body).toEqual({
+			base_tree: "base-tree",
+			tree: [
+				{
+					path: "services/core/src/loans.ts",
+					mode: "100644",
+					type: "blob",
+					content: "export {};\n",
+				},
+				{
+					path: "services/core/src/old.ts",
+					mode: "100644",
+					type: "blob",
+					sha: null,
+				},
+			],
+		});
+		expect(calls[3]?.body).toEqual({
+			message: change.title,
+			tree: "new-tree",
+			parents: ["base"],
+		});
+		expect(calls[4]?.body).toEqual({
+			ref: "refs/heads/claude/repair-ab12",
+			sha: "new-commit",
+		});
+		expect(calls[5]?.body).toEqual({
+			title: change.title,
+			body: change.body,
+			head: "claude/repair-ab12",
+			base: "main",
+		});
+	});
+
+	it("moves the branch when an earlier try left it behind", async () => {
+		const calls = store(true);
+		expect(await open(env(db()), change, 1000)).toBe(31);
+		expect(calls.slice(4).map((call) => `${call.method} ${call.path}`)).toEqual(
+			[
+				"POST /git/refs",
+				"PATCH /git/refs/heads/claude/repair-ab12",
+				"POST /pulls",
+			],
+		);
+		expect(calls[5]?.body).toEqual({ sha: "new-commit", force: true });
+	});
+
+	it("makes no branch but one of claude/", async () => {
+		const calls = store();
+		for (const branch of ["main", "claude/", "fix/x", "refs/heads/claude/x"])
+			await expect(
+				open(env(db()), { ...change, branch }, 1000),
+			).rejects.toThrow("Not a branch for a repair.");
+		expect(calls).toHaveLength(0);
+	});
+
+	it("says so when the app may not write", async () => {
+		store();
+		vi.stubGlobal(
+			"fetch",
+			vi.fn(async (url: string) =>
+				url.endsWith("/access_tokens")
+					? Response.json({ token: "a pass" })
+					: url.endsWith("/git/trees")
+						? Response.json({}, { status: 403 })
+						: url.endsWith("/git/ref/heads/main")
+							? Response.json({ object: { sha: "base" } })
+							: Response.json({ tree: { sha: "base-tree" } }),
+			),
+		);
+		await expect(open(env(db()), change, 1000)).rejects.toThrow(
+			"The GitHub App may not write to the repository.",
+		);
+	});
+
+	it("throws where no app is set up", async () => {
+		await expect(
+			open(env(db(), { GITHUB_APP_ID: "" }), change, 1000),
+		).rejects.toThrow("No GitHub App is set up.");
 	});
 });

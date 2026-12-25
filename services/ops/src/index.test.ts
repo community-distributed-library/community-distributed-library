@@ -291,6 +291,7 @@ describe("the ops MCP", () => {
 			"job_runs",
 			"library_health",
 			"library_trends",
+			"propose_repair",
 			"recent_deploys",
 			"repair_outcome",
 			"sampling_status",
@@ -318,6 +319,35 @@ describe("the ops MCP", () => {
 			)) as { error: { message: string } };
 			expect(refused.error.message).toBe(`No tool ${name}`);
 		}
+	});
+
+	it("gives the fixer's proposal to the repair, and says a refusal in words", async () => {
+		const { env: e } = env();
+		const call = async (args: Record<string, unknown>) =>
+			(await answer(
+				e,
+				{
+					jsonrpc: "2.0",
+					id: 1,
+					method: "tools/call",
+					params: { name: "propose_repair", arguments: args },
+				},
+				"fixer",
+			)) as { result: { isError?: boolean; content: { text: string }[] } };
+		// No such repair: refused before anything is read of the change.
+		const unknown = await call({
+			repair: "no-such-repair",
+			title: "A title",
+			body: "An account.",
+			files: [{ path: "a.ts", content: "x" }],
+		});
+		expect(unknown.result.isError).toBe(true);
+		expect(unknown.result.content[0]?.text).toMatch(
+			/Repairs are off\.|That repair is not waiting for an ending\./,
+		);
+		const nameless = await call({ title: "A title" });
+		expect(nameless.result.isError).toBe(true);
+		expect(nameless.result.content[0]?.text).toContain("Say the repair.");
 	});
 
 	it("describes explain_alert to the fixer without what it cannot use", async () => {
@@ -390,7 +420,7 @@ describe("the ops MCP", () => {
 			body: list,
 		});
 		expect(byHeader.status).toBe(200);
-		expect(await names(byHeader)).toHaveLength(9);
+		expect(await names(byHeader)).toHaveLength(10);
 		const operator = await send("/mcp", {
 			method: "POST",
 			headers: {
@@ -476,7 +506,7 @@ describe("the ops MCP", () => {
 		});
 		expect(granted.status).toBe(200);
 		const seen = await names(granted);
-		expect(seen).toHaveLength(9);
+		expect(seen).toHaveLength(10);
 		expect(seen).not.toContain("run_check");
 	});
 
