@@ -283,6 +283,15 @@ describe("the pass on the schedule", () => {
 		log.mockRestore();
 	});
 
+	it("looks again at a repair that waits for a person, and at none that ended", async () => {
+		await repair("k1", 12);
+		await repair("k2", 13, "waiting");
+		await repair("k3", 14, "merged");
+		await repair("k4", 15, "stopped");
+		expect(await pass(e, 600)).toEqual({ considered: 2, failed: 0 });
+		expect(pulls()).toEqual([12, 13]);
+	});
+
 	it("does not fail when there was nothing to consider", async () => {
 		expect(await pass(e, 600)).toEqual({ considered: 0, failed: 0 });
 	});

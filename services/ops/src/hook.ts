@@ -1,7 +1,7 @@
 import { log } from "@cdl/contracts";
 import type { Env } from "./env.ts";
 import { consider } from "./repair.ts";
-import { byPull, proposed, type Repair } from "./repairs.ts";
+import { byPull, proposed, waiting, type Repair } from "./repairs.ts";
 
 /** GitHub's own limit on a delivery is 25 MiB; nothing the loop needs is near this. */
 const MOST_BYTES = 1024 * 1024;
@@ -124,7 +124,8 @@ export async function hook(
 }
 
 /**
- * On the schedule: consider every repair that waits for the gate, so that a
+ * On the schedule: consider every repair that waits for the gate, and every
+ * one that waits for a person (to record how the person ended it), so that a
  * lost message is a delay. One repair's failure does not stop the others;
  * all of them failing is a failure of the pass.
  */
@@ -132,7 +133,8 @@ export async function pass(
 	env: Env,
 	now: number,
 ): Promise<{ considered: number; failed: number }> {
-	const rows = await proposed(env);
+	// The ones the gate has yet to judge, then the ones a person has yet to end.
+	const rows = [...(await proposed(env)), ...(await waiting(env))];
 	let failed = 0;
 	for (const row of rows) {
 		try {

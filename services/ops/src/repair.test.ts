@@ -814,6 +814,74 @@ describe("the gate acts", () => {
 		expect(await consider(e, (await byId(e, row.id))!, 301)).toBe("left");
 		expect(comments).toHaveLength(1);
 	});
+	// A repair that waits for a person is still looked at: only its pull
+	// request, and only whether it is open.
+	const waitingRepair = async () => {
+		const row = await proposedRepair();
+		await allowMerges(e, false);
+		expect(await consider(e, row, 300)).toBe("waiting");
+		comments.length = 0;
+		sent.length = 0;
+		vi.mocked(fetch).mockClear();
+		return (await byId(e, row.id))!;
+	};
+	const asked = () =>
+		vi
+			.mocked(fetch)
+			.mock.calls.map(([url]) => new URL(String(url)).pathname)
+			.filter((path) => !/access_tokens|\/comments/.test(path));
+	it("records a waiting repair's pull request that a person merged", async () => {
+		const row = await waitingRepair();
+		pulls = {
+			...good(),
+			state: "closed",
+			merged: true,
+			merge_commit_sha: "by-hand",
+		};
+		expect(await consider(e, row, 400)).toBe("merged");
+		expect(await byId(e, row.id)).toMatchObject({
+			state: "merged",
+			merged_sha: "by-hand",
+		});
+		expect(comments).toEqual([LINES.merged_by_hand(12)]);
+		// The pull request alone was read: no file, no check, no status.
+		expect(asked().every((path) => path.endsWith("/pulls/12"))).toBe(true);
+		// Once: the row has moved.
+		expect(await consider(e, (await byId(e, row.id))!, 401)).toBe("left");
+		expect(comments).toHaveLength(1);
+	});
+	it("records a waiting repair's pull request that was closed unmerged", async () => {
+		const row = await waitingRepair();
+		pulls = { ...good(), state: "closed" };
+		expect(await consider(e, row, 400)).toBe("stopped");
+		expect(await byId(e, row.id)).toMatchObject({
+			state: "stopped",
+			reason: "closed",
+		});
+		expect(comments).toEqual([LINES.closed(12)]);
+	});
+	it("leaves a waiting repair whose pull request is still open, and says nothing", async () => {
+		const row = await waitingRepair();
+		expect(await consider(e, row, 400)).toBe("left");
+		expect(await byId(e, row.id)).toMatchObject({
+			state: "waiting",
+			reason: "off",
+		});
+		expect(comments).toHaveLength(0);
+		expect(merges).toHaveLength(0);
+	});
+	it("never merges a waiting repair, though merging is turned on later", async () => {
+		const row = await waitingRepair();
+		await allowMerges(e, true);
+		expect(await consider(e, row, 400)).toBe("left");
+		expect(merges).toHaveLength(0);
+	});
+	it("asks nothing about a waiting repair while both switches are off", async () => {
+		const row = await waitingRepair();
+		await turn(e, false);
+		expect(await consider(e, row, 400)).toBe("left");
+		expect(fetch).not.toHaveBeenCalled();
+	});
 	it("merges by the rules while merging is on, though no new repair starts", async () => {
 		const row = await proposedRepair();
 		await turn(e, false);
