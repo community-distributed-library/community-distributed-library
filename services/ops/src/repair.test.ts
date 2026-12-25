@@ -9,7 +9,7 @@ import {
 } from "vitest";
 import { database } from "../test/d1";
 import type { Env } from "./env.ts";
-import { consider, DAILY_FIRES, end, LINES, start } from "./repair.ts";
+import { again, consider, DAILY_FIRES, end, LINES, start } from "./repair.ts";
 import { RULES } from "./gate.ts";
 import {
 	begin,
@@ -424,6 +424,37 @@ describe("ending a repair", () => {
 		expect(await byId(e, id)).toMatchObject({ state: "fired", pull: null });
 		expect(comments).toHaveLength(0);
 		expect(sent).toHaveLength(0);
+	});
+	it("takes the ending of a repair the owner started by hand, though the switch is off", async () => {
+		await turn(e, false);
+		await again(e, given(), 100);
+		comments.length = 0;
+		const id = (await byKey(e, "k1"))!.id;
+		repairId = id;
+		expect(await end(e, { id, ending: "pull_request", pull: 12 }, 200)).toEqual(
+			{ state: "proposed" },
+		);
+		// Nothing is left on the row that would keep the rules from it later.
+		expect(await byId(e, id)).toMatchObject({
+			state: "proposed",
+			pull: 12,
+			reason: null,
+		});
+		expect(comments).toEqual([LINES.proposed(12)]);
+	});
+	it("takes a by-hand repair's other endings while the switch is off", async () => {
+		await turn(e, false);
+		await again(e, given(), 100);
+		comments.length = 0;
+		const id = (await byKey(e, "k1"))!.id;
+		expect(await end(e, { id, ending: "nothing_to_fix" }, 200)).toEqual({
+			state: "stopped",
+		});
+		expect(await byId(e, id)).toMatchObject({
+			state: "stopped",
+			reason: "nothing_to_fix",
+		});
+		expect(comments).toEqual([LINES.nothing_to_fix]);
 	});
 	it("refuses an id it does not know, and one that has ended, in the same words", async () => {
 		const id = await fired();

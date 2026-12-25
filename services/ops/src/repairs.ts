@@ -118,17 +118,36 @@ export async function restart(
 ): Promise<Repair> {
 	const id = crypto.randomUUID();
 	await env.DB.prepare(
-		`INSERT INTO repairs (key, id, issue, alert, state, fired_at, changed_at)
-		 VALUES (?, ?, ?, ?, 'fired', ?, ?)
+		`INSERT INTO repairs (key, id, issue, alert, state, reason, fired_at, changed_at)
+		 VALUES (?, ?, ?, ?, 'fired', ?, ?, ?)
 		 ON CONFLICT (key) DO UPDATE SET
 		   id = excluded.id, issue = excluded.issue, alert = excluded.alert,
-		   state = 'fired', reason = NULL, session = NULL, pull = NULL,
+		   state = 'fired', reason = excluded.reason, session = NULL, pull = NULL,
 		   merged_sha = NULL, fired_at = excluded.fired_at,
 		   changed_at = excluded.changed_at`,
 	)
-		.bind(given.key, id, given.issue, given.alert, now, now)
+		.bind(given.key, id, given.issue, given.alert, BY_HAND, now, now)
 		.run();
 	return (await byId(env, id))!;
+}
+
+/**
+ * What a row started by hand carries while its session runs. The owner asked
+ * for that one repair, so its ending is taken whatever the switch says.
+ */
+const BY_HAND = "by_hand";
+
+/** Whether the owner started this repair by hand and it has not ended. */
+export const byHand = (repair: Repair) =>
+	repair.state === "fired" && repair.reason === BY_HAND;
+
+/** Takes the by-hand mark off, so the rules can claim the row later. */
+export async function unmark(env: Env, id: string): Promise<void> {
+	await env.DB.prepare(
+		"UPDATE repairs SET reason = NULL WHERE id = ? AND reason = ?",
+	)
+		.bind(id, BY_HAND)
+		.run();
 }
 
 export function byId(env: Env, id: string): Promise<Repair | null> {
