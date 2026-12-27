@@ -1,5 +1,6 @@
 "use client";
 
+import { Callout } from "../../ui.tsx";
 import { useEffect, useState } from "react";
 
 export interface IsbnLabels {
@@ -82,10 +83,10 @@ export function IsbnField({
 					<p className="muted">{labels.lookingUp}</p>
 				) : null}
 				{preview === "notIsbn" ? (
-					<p className="callout callout-warn">{labels.notIsbn}</p>
+					<Callout tone="warn">{labels.notIsbn}</Callout>
 				) : null}
 				{preview === "missing" ? (
-					<p className="callout callout-warn">{labels.notFound}</p>
+					<Callout tone="warn">{labels.notFound}</Callout>
 				) : null}
 				{preview && typeof preview === "object" ? (
 					<div className="card">

@@ -1,3 +1,4 @@
+import { Callout } from "../ui.tsx";
 import { redirect } from "next/navigation";
 import { strings } from "../../lib/i18n.ts";
 import { getMe } from "../../lib/profile.ts";
@@ -65,10 +66,10 @@ export default async function LoginPage({
 				</p>
 			) : null}
 			{error === "code" ? (
-				<p className="callout callout-warn">{t.signInCodeFailed}</p>
+				<Callout tone="warn">{t.signInCodeFailed}</Callout>
 			) : null}
 			{error && error !== "rate" && error !== "code" ? (
-				<p className="callout callout-warn">{t.linkFailed}</p>
+				<Callout tone="warn">{t.linkFailed}</Callout>
 			) : null}
 			{sent ? (
 				// For a browser the email's link cannot reach, such as an app's
@@ -134,7 +135,9 @@ export default async function LoginPage({
 						dir="ltr"
 						required
 					/>
-					<button type="submit">{t.sendLink}</button>
+					<button type="submit" className="wide">
+						{t.sendLink}
+					</button>
 				</form>
 			)}
 			{/* Agreed to before the link was asked for; not said again after. */}

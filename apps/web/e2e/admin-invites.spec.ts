@@ -110,7 +110,7 @@ test.describe("a moderator's invite link", () => {
 		await form.getByRole("button").click();
 
 		const block = page.locator(".callout .link-ready");
-		await expect(block).toContainText(/Works on \w+day \d+ \w+, 00:00/);
+		await expect(block).toContainText(/Works all day on \w+day \d+ \w+/);
 		await expect(block).toContainText("Europe/London");
 		await expect(
 			page.locator("td", { hasText: " only" }).first(),
@@ -189,7 +189,7 @@ test.describe("a spent or early invite", () => {
 			await page.goto(`/join?invite=${encodeURIComponent(made.body.token)}`);
 			await expect(page.locator(".callout-warn")).toContainText(says);
 			await expect(page.locator("main")).toContainText(
-				"Any member of the library can invite you at any time",
+				"Any member of the library can invite you",
 			);
 		}
 		await page.close();

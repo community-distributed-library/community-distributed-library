@@ -187,7 +187,6 @@ export default async function AdminInvites({
 				</fieldset>
 				<button type="submit">{t.inviteCreate}</button>
 			</form>
-			<p className="muted">{t.inviteHint}</p>
 			<div
 				className="table-wrap"
 				tabIndex={0}

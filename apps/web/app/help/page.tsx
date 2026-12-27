@@ -108,7 +108,9 @@ export default async function HelpPage({
 							required
 							defaultValue=""
 						/>
-						<button type="submit">{t.send}</button>
+						<button type="submit" className="wide">
+							{t.send}
+						</button>
 					</form>
 				</>
 			)}

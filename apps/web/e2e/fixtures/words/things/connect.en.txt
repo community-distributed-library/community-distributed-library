@@ -1,5 +1,5 @@
 Connect an assistant
-The library has no assistant of its own. Use the one you already have, Claude, ChatGPT or another: it acts as you, and only with the permissions you allow.
+Use the assistant you already have, Claude, ChatGPT or another. It acts as you, and only with the permissions you allow.
 What you can say
 Once it is connected, ask in your own words. It does the typing.
 Add the drill and the ladder in this photo
@@ -43,7 +43,7 @@ List your own things, photos included
 Ask for a thing, answer requests, message on a loan
 Send a gentle reminder (once a day)
 For moderators: correct any item and its photo, and keep the categories
-For the library's admins: check the library is working, see that backups and reminders ran, find out why someone missed a notice, and see the week's numbers
+For the library's admins: check the library is working and see the week's numbers
 What it cannot do
 Mark a handoff or a return: that is done by hand
 See other members' addresses or emails
@@ -61,7 +61,7 @@ Anything the site does, a script can do. Same routes, same permissions, JSON in 
 http://localhost:0/api/v0 · OpenAPI document
 curl -H "Authorization: Bearer $TOKEN" "http://localhost:0/api/v0/search?q=oz"
 Personal token
-For your own scripts. Choose what it may do; it is shown once and expires in a year.
+For your own scripts. Choose what it may do. It expires in a year.
 Name (what is this token for?)
 Browse and search the shelves
 catalogue:read

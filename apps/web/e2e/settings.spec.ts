@@ -114,12 +114,12 @@ test.describe("invites", () => {
 		await page.goto("/settings#invite");
 		await expect(page.locator('.menu a[href*="back="]')).toHaveCount(1);
 		const invite = page.locator("#invite");
-		await invite.getByRole("button", { name: "Make an invite link" }).click();
+		await invite.getByRole("button", { name: "Create an invite" }).click();
 		const link = invite.locator(".token-created code");
 		await expect(link).toHaveText(/^https?:\/\//);
 		const first = await link.textContent();
 
-		await invite.getByRole("button", { name: "Make another link" }).click();
+		await invite.getByRole("button", { name: "Create another invite" }).click();
 		await expect(link).not.toHaveText(first!);
 		await expect(link).toHaveText(/^https?:\/\//);
 	});
@@ -134,7 +134,7 @@ test.describe("invites", () => {
 		const page = await plain.newPage();
 		await page.goto("/settings#invite");
 		const invite = page.locator("#invite");
-		await invite.getByRole("button", { name: "Make an invite link" }).click();
+		await invite.getByRole("button", { name: "Create an invite" }).click();
 		await expect(page).toHaveURL(/\/settings/);
 		// Never in the address, where history would keep it.
 		expect(page.url()).not.toContain("invite=");

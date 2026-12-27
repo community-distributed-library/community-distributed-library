@@ -3,6 +3,7 @@ import { Info } from "@phosphor-icons/react/dist/ssr/Info";
 import type { Strings } from "../lib/i18n.ts";
 import { libraryType } from "../lib/library-type.ts";
 import { TIPS, tipPicture, type TipId } from "../lib/tips.ts";
+import { Drawing } from "./ui.tsx";
 
 const sheetId = (id: TipId) => `tip-${id}`;
 
@@ -11,17 +12,7 @@ const sheetId = (id: TipId) => `tip-${id}`;
  * text of its own. Lazy, so a shut sheet or card costs nothing.
  */
 export function TipPicture({ id }: { id: TipId }) {
-	return (
-		<img
-			className="tip-picture"
-			src={tipPicture(id, libraryType())}
-			alt=""
-			loading="lazy"
-			decoding="async"
-			width={320}
-			height={320}
-		/>
-	);
+	return <Drawing src={tipPicture(id, libraryType())} />;
 }
 
 /**

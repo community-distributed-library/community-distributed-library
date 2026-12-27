@@ -27,7 +27,7 @@ test("the about page names the project's home, says the software is open and lin
 	);
 });
 
-test("the about page says how borrowing works, from the ask to the return, and that nobody ever pays", async ({
+test("the about page says how borrowing works, from the ask to the return", async ({
 	page,
 }) => {
 	await page.goto("/about?lang=en");
@@ -40,6 +40,5 @@ test("the about page says how borrowing works, from the ask to the return, and t
 	// The library's own number, not a placeholder.
 	await expect(late).toContainText(/The loan lasts \d+ days/);
 	await expect(late).not.toContainText("{n}");
-	await expect(late).toContainText("A late book gets a reminder only");
-	await expect(lines.last()).toContainText("There is never any payment");
+	await expect(lines.last()).toContainText("A late book gets a reminder only");
 });

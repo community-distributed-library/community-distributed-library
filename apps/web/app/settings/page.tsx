@@ -17,7 +17,7 @@ import { core } from "../../lib/core.ts";
 import { languageName, strings } from "../../lib/i18n.ts";
 import { requireSession, signedOut } from "../../lib/session.ts";
 import { AreaPicker, MEMBER_REACH_M } from "../area-picker.tsx";
-import { Callout } from "../ui.tsx";
+import { Callout, SaveBar } from "../ui.tsx";
 import { UnsavedGuard } from "../unsaved-guard.tsx";
 import { dateFormat } from "../../lib/dates.ts";
 import { library } from "../../lib/library.ts";
@@ -84,7 +84,6 @@ export default async function SettingsPage({
 	return (
 		<main className="narrow" style={{ maxInlineSize: "34rem" }}>
 			<h1>{ready ? t.profile : t.welcome}</h1>
-			{ready ? null : <p className="muted">{t.welcomeHint}</p>}
 			{/* The account's own doors, first: another device, an assistant. Not
 			    on a first visit, which is only about name and area. */}
 			{ready ? (
@@ -100,10 +99,10 @@ export default async function SettingsPage({
 				</nav>
 			) : null}
 			{saved ? <Callout>{t.saved}</Callout> : null}
-			{needsArea ? <p className="callout">{t.areaRequired}</p> : null}
-			{error === "area" ? <p className="callout">{t.areaMissing}</p> : null}
+			{needsArea ? <Callout>{t.areaRequired}</Callout> : null}
+			{error === "area" ? <Callout>{t.areaMissing}</Callout> : null}
 			{error && error !== "area" ? (
-				<p className="callout">{t.adminActionFailed}</p>
+				<Callout>{t.adminActionFailed}</Callout>
 			) : null}
 
 			<UnsavedGuard />
@@ -113,12 +112,7 @@ export default async function SettingsPage({
 			<form id="profile" action="/api/me" method="post" data-unsaved>
 				{first ? <input type="hidden" name="first" value="1" /> : null}
 				<section className={ready ? "account-group" : undefined}>
-					{ready ? (
-						<>
-							<h2>{t.aboutYou}</h2>
-							<p className="muted">{t.welcomeHint}</p>
-						</>
-					) : null}
+					{ready ? <h2>{t.aboutYou}</h2> : null}
 					<p className="form-key">{t.requiredKey}</p>
 					<label htmlFor="displayName">{t.displayName}</label>
 					<input
@@ -204,7 +198,7 @@ export default async function SettingsPage({
 					<Tipped id="away" t={t} action={false}>
 						{body.awayUntil && (body.awayFrom ?? 0) * 1000 <= Date.now()
 							? t.awayNowHint
-							: t.awayHint}
+							: null}
 					</Tipped>
 					<label htmlFor="lendLimit">{t.lendLimit}</label>
 					<input
@@ -218,9 +212,7 @@ export default async function SettingsPage({
 						defaultValue={body.lendLimit ?? ""}
 						placeholder={t.lendLimitAny}
 					/>
-					<Tipped id="limit" t={t} action={false}>
-						{t.lendLimitHint}
-					</Tipped>
+					<Tipped id="limit" t={t} action={false} />
 
 					<input type="hidden" name="suggestShelfShown" value="1" />
 					<label className="check">
@@ -229,13 +221,9 @@ export default async function SettingsPage({
 							name="suggestShelf"
 							value="1"
 							defaultChecked={body.suggestShelf}
-							aria-describedby="suggestShelf-hint"
 						/>
 						<span>{t.suggestShelf}</span>
 					</label>
-					<p className="muted" id="suggestShelf-hint">
-						{t.suggestShelfHint}
-					</p>
 
 					{/* Empty is the library's length, shown in its place. */}
 					<label htmlFor="loanDays">{t.loanDaysMine}</label>
@@ -252,7 +240,6 @@ export default async function SettingsPage({
 							String(body.community.loanDays),
 						)}
 					/>
-					<p className="muted">{t.loanDaysMineHint}</p>
 
 					{/* The library's languages only: a library in one has no choice
 				    to offer, and its emails come in that one. */}
@@ -274,9 +261,7 @@ export default async function SettingsPage({
 
 				{/* Pinned to the bottom of the screen while any field is in view,
 				    like the loan page's composer; it settles after the last one. */}
-				<div className="save-bar">
-					<button type="submit">{t.save}</button>
-				</div>
+				<SaveBar label={t.save} />
 			</form>
 
 			<section id="notifications" className="account-group">
@@ -290,7 +275,6 @@ export default async function SettingsPage({
 				{invite === "gone" ? (
 					<Callout tone="warn">{t.inviteLinkGone}</Callout>
 				) : null}
-				<p className="muted">{t.inviteWhy}</p>
 				<InviteForm
 					made={await shownOnce("invite")}
 					failure={invite === "many" || invite === "failed" ? invite : null}

@@ -78,7 +78,9 @@ export default async function JoinPage({
 					dir="ltr"
 					required
 				/>
-				<button type="submit">{t.sendLink}</button>
+				<button type="submit" className="wide">
+					{t.sendLink}
+				</button>
 			</form>
 			<p className="muted">
 				{t.termsHint} <a href="/terms">{t.terms}</a>

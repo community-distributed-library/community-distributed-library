@@ -5,7 +5,7 @@ How it works
 List a book
 Type a title and author, or an ISBN if the book has one. With an ISBN, the cover and details come from public book databases, with no typing; you can photograph your own cover instead. It shows up for your neighbours straight away, with your rough area and the distance, never your address.
 Borrow a book
-Search or browse, then ask. The owner agrees, you settle a time and place, and you meet. At the door the owner reads out a short code and you type it in, which confirms the handover. If a book is already out you can ask to be next, and sometimes it passes straight from the previous reader to you.
+Search or browse, then ask. The owner agrees, you settle a time and place, and you meet. If a book is already out you can ask to be next, and sometimes it passes straight from the previous reader to you.
 Lend a book
 A request reaches your phone, or your email if you miss it. Accept or decline, agree a time, hand it over. Your profile sets how many books you are willing to have out at once; at that limit your books stay in the catalogue but cannot be requested.
 How borrowing works
@@ -16,15 +16,14 @@ The loan lasts 0 days, unless the owner has set another length; the book's page 
 Need more time? Push the date back by a week, twice, as long as nobody is waiting for the book; the owner always can.
 When you give it back, either of you marks it returned.
 A late book gets a reminder only: one three days before it is due and one the day after. After two weeks the moderators hear of it, and help the two of you sort it out. Nothing gets blocked.
-There is never any payment: nothing to borrow, nothing to join and nothing if it is late.
 A question, or something not right? Members can write to the moderators: Need help?
 Or just ask
-The library has no assistant of its own. Connect the one you already use, such as Claude or ChatGPT, and say what you want in your own words, with no forms. It searches the catalogue, lists books, asks for them and answers requests on your behalf.
+Connect the assistant you already use, such as Claude or ChatGPT, and say what you want in your own words, with no forms. It searches the catalogue, lists books, asks for them and answers requests on your behalf.
 Connect an assistant
 Your books stay yours
 Every loan is an agreement between two neighbours. The site keeps the record and takes no responsibility for the books themselves. Terms
 Every reader, every book
-There are no ratings here, no reviews and no stars, for books or for people. That is on purpose. A thumbed paperback is as welcome as a first edition, a slow reader as welcome as a quick one, and nobody's taste is up for marks. A library like this runs on trust between neighbours, and every book lent is already a kindness.
+There are no ratings here, no reviews and no stars, for books or for people. That is on purpose. A library like this runs on trust between neighbours, and every book lent is already a kindness.
 Open source, and everyone's
 This library is part of Community Distributed Library. The project's home is community-distributed-library.com.
 Its software is open source and in the public domain. There is no company behind it, no advertising and no tracking, and nothing here is for sale. Anyone can read the code and check what it does, make it better, or open a library for their own street, and an AI assistant can set it up for them.

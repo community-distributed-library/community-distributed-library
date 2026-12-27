@@ -20,7 +20,6 @@ export function AvailabilityFields({
 }) {
 	return (
 		<>
-			<p className="muted">{t.availabilityHint}</p>
 			<WeekGrid value={value} t={t} weekStart={weekStart} />
 			<label htmlFor="meetingPlace">{t.meetingPlace}</label>
 			<input
@@ -42,7 +41,6 @@ export function AvailabilityFields({
 				defaultValue={value.meetingNote ?? ""}
 				placeholder={t.meetingNoteHint}
 			/>
-			<p className="muted">{t.meetingPlacePrivacy}</p>
 		</>
 	);
 }
