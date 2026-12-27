@@ -25,9 +25,9 @@ change, you agree that it is released the same way.
 >    `services/core/src/checks.ts`, recorded in [docs/expectations.md](docs/expectations.md).
 > 3. **Nothing about a real library goes in git.** No library slugs or hosts, Worker names,
 >    production ids (Issue, version, trace, ray) or member data. The repository is public.
-> 4. **Every word a member reads is in English and Hebrew**, and in the wording of both books and
->    things libraries. The words live in one folder per language, `packages/languages/src/en` and
->    `he`: `web.ts`, `things.ts` for what a library of things says differently, and `emails.ts`
+> 4. **Every word a member reads is in every language**, and in the wording of both books and
+>    things libraries. The words live in one folder per language under
+>    `packages/languages/src/`: `web.ts`, `things.ts` for what a library of things says differently, and `emails.ts`
 >    for the messages the library sends.
 > 5. **CSS uses logical properties only** (`margin-inline-start`, not `margin-left`), so one layout
 >    serves both directions.
@@ -44,7 +44,7 @@ npm run db:seed    # in a second terminal, once: one library and two members
 ```
 
 Open <http://localhost:3000/login> and sign in as `dana@example.com` (admin, English) or
-`sam@example.com` (member, Hebrew). Locally the API runs with `DEV_AUTH`, so the form goes straight
+`sam@example.com` (member, reading right to left). Locally the API runs with `DEV_AUTH`, so the form goes straight
 to the sign-in link instead of emailing it. Scripts can also send `X-Member-Id: <member id>`.
 
 | Command                                                 | Does                                                                                                          |
@@ -63,17 +63,17 @@ The local databases are `cdl-core`, `cdl-convo` and `cdl-metadata`, whichever li
 
 The code follows a few habits. Please keep to them; CI checks most of them.
 
-| Habit                     | What it means                                                                                                                                                                                                                                                                                                     |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Types hold**            | Run `npm run typecheck`. Unused imports and locals are errors.                                                                                                                                                                                                                                                    |
-| **Every language**        | Every word a member reads on a page is in `packages/languages/src/<language>/`, in English and Hebrew: `web.ts`, `things.ts` for what a library of things says differently, `pages.ts` for the long pages, `emails.ts` for emails and notifications. The type check fails when Hebrew lacks a string English has. |
-| **Direction-free CSS**    | Logical properties only (`margin-inline-start`, not `margin-left`), so Hebrew and English share one layout. See [frontend conventions](packages/design/frontend-conventions.md).                                                                                                                                  |
-| **Works without scripts** | Filters are links and actions are forms. Scripts only make things quicker; nothing needs one.                                                                                                                                                                                                                     |
-| **Core decides**          | `services/core` is the system of record and its `/v1` API the only way in. The web app and the MCP server call it; the shapes live in `packages/contracts`.                                                                                                                                                       |
-| **The API is described**  | A new route in core gets its entry in `packages/contracts/src/openapi.ts`, which the OpenAPI document is generated from.                                                                                                                                                                                          |
-| **Migrations only add**   | A database change is a new file in `services/core/migrations`. Never edit one that has shipped.                                                                                                                                                                                                                   |
-| **Few dependencies**      | Add one only when it saves real work, and say why in the pull request.                                                                                                                                                                                                                                            |
-| **Comments say why**      | In plain words, for the next person. What the code does, the code already says.                                                                                                                                                                                                                                   |
+| Habit                     | What it means                                                                                                                                                                                                                                                                                                          |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Types hold**            | Run `npm run typecheck`. Unused imports and locals are errors.                                                                                                                                                                                                                                                         |
+| **Every language**        | Every word a member reads on a page is in `packages/languages/src/<language>/`, once for each language: `web.ts`, `things.ts` for what a library of things says differently, `pages.ts` for the long pages, `emails.ts` for emails and notifications. The type check fails when a language lacks a string English has. |
+| **Direction-free CSS**    | Logical properties only (`margin-inline-start`, not `margin-left`), so both directions share one layout. See [frontend conventions](packages/design/frontend-conventions.md).                                                                                                                                          |
+| **Works without scripts** | Filters are links and actions are forms. Scripts only make things quicker; nothing needs one.                                                                                                                                                                                                                          |
+| **Core decides**          | `services/core` is the system of record and its `/v1` API the only way in. The web app and the MCP server call it; the shapes live in `packages/contracts`.                                                                                                                                                            |
+| **The API is described**  | A new route in core gets its entry in `packages/contracts/src/openapi.ts`, which the OpenAPI document is generated from.                                                                                                                                                                                               |
+| **Migrations only add**   | A database change is a new file in `services/core/migrations`. Never edit one that has shipped.                                                                                                                                                                                                                        |
+| **Few dependencies**      | Add one only when it saves real work, and say why in the pull request.                                                                                                                                                                                                                                                 |
+| **Comments say why**      | In plain words, for the next person. What the code does, the code already says.                                                                                                                                                                                                                                        |
 
 The design principles, colours and words are in [packages/design/README.md](packages/design/README.md).
 How the parts fit is drawn in [docs/architecture.md](docs/architecture.md), and the files a common

@@ -1,6 +1,6 @@
 # Frontend conventions
 
-How the web app's pages are written so that Hebrew and English share one layout. The design
+How the web app's pages are written so that both directions share one layout. The design
 principles are in [README.md](README.md); this file is the mechanics.
 
 ## Direction
@@ -40,7 +40,7 @@ handful of named utility classes so they can be counted. Today the count is one:
 
 ## Mixed script
 
-A Hebrew UI listing an English title, or the reverse, is the normal case here, not an edge case.
+A page in one script listing a title in another is the normal case here, not an edge case.
 
 - Render user-supplied text (titles, authors, display names, messages, notes) inside `<bdi>`, or
   with `dir="auto"`. Never interpolate it raw into a sentence.
@@ -60,6 +60,6 @@ A Hebrew UI listing an English title, or the reverse, is the normal case here, n
   hand-written classes. A utility written in markup compiles to nothing until an `@source` is
   added for it; if one is ever used, use only the logical ones (`ms-`, `me-`, `ps-`, `pe-`,
   `start-`, `end-`). Its `ltr:` / `rtl:` variants are banned by the same reasoning.
-- `apps/web/e2e/a11y.spec.ts` opens every page a member reaches in Hebrew as well as English,
+- `apps/web/e2e/a11y.spec.ts` opens every page a member reaches in both directions,
   asserts `lang` and `dir`, and runs axe. A mirrored control or a missing `dir` fails there, in the
-  Hebrew pass.
+  right-to-left pass.

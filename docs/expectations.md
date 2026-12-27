@@ -203,7 +203,7 @@ one-tap "they didn't come" files a report for missed handoffs.
 - **First run:** 2026-12-11, after the release, on each of the three libraries, asked by nobody
   with `Accept: text/markdown`: front door, about, terms, privacy and a shared item's card 200;
   a member's page 401; the sign-in page 406; an address with no page 404; all Markdown, in
-  English with a Hebrew cookie. The same pages as HTML: 200, with `Vary: Accept` and the `Link`
+  English with another language's cookie. The same pages as HTML: 200, with `Vary: Accept` and the `Link`
   to their Markdown. The website: Markdown and HTML as asked. Before the release these
   addresses answered HTML to every request, so there is no earlier value to compare. No
   `markdown.failed` and no new Issue; every library's checks as they were. Not yet tried: a
@@ -211,16 +211,16 @@ one-tap "they didn't come" files a report for missed handoffs.
 
 ### 2026-12-11: a tag's labels in any language (contracts, core, web, packs)
 
-- **Change:** a tag and a tag group had an English and a Hebrew label, two columns. They now have
+- **Change:** a tag and a tag group had a label in each of two languages, two columns. They now have
   `labels`, one JSON object keyed by language code (migration 0018), filled from the two columns.
   A moderator writes a label in each language the library offers; the API and the assistant
   tools take at least one, and refuse a language that is not built. What is stored is what was
-  written: a tag written in Hebrew only stores no English label. A reader sees the label in
+  written: a tag written in one language only stores no label in another. A reader sees the label in
   their own language, else the library's, else English, else any there is; the tags every
   library starts with are named by the language packs (`tags.ts`) where their row has no label
   in a language. The old columns stay, and every write fills them (its own language, else
   English, else any), for the release before.
-- **While the old columns exist** the API's answer still carries an English and a Hebrew label
+- **While the old columns exist** the API's answer still carries a label in both languages
   for every tag: the one written, or the old column's copy. The web release before this one
   reads those two directly, so web can be rolled back alone and no tag goes blank. With two
   languages built a reader sees the same either way. When a later migration drops the old
@@ -244,7 +244,7 @@ one-tap "they didn't come" files a report for missed handoffs.
 - **Rulings made while building, for the owner to overturn:** every offered language's field
   stays required on the moderators' page (the API asks for one); an edit lays labels over what
   is stored and never removes a language; a value typed in the tagging queue is labelled in the
-  language its writer reads in; the field labels read "Label: English", "Label: עברית"; two
+  language its writer reads in; each field label names its language in that language; two
   hints that said "in both languages" now say "in the library's languages" (one of them, under
   "Missing a tag? Suggest one", is read by members).
 - **Release:** commit `f07da98` on `main`, 2026-12-11. Backups first, then the migration rehearsed
@@ -258,7 +258,7 @@ one-tap "they didn't come" files a report for missed handoffs.
 
 ### 2026-12-11: a library's languages come from the languages built (contracts, core, web)
 
-- **Change:** which languages a library may offer was "English and Hebrew", written into the
+- **Change:** which languages a library may offer was a fixed list of two, written into the
   contracts, two `CHECK`s in the database, the settings page, the language switch and the proxy. It
   is now whatever `packages/languages` builds. Two new columns (`languages_offered`,
   `language_default`, migration 0017) hold a library's choice; the old ones stay untouched for the
@@ -269,7 +269,7 @@ one-tap "they didn't come" files a report for missed handoffs.
   are offered fewer languages than the admin chose. Runbook:
   [data-drift.md](runbooks/data-drift.md#languages_not_built). No outcome event: saving settings
   already writes the moderation log, and the check reads the stored choice itself.
-- **Worst thing it could newly do wrong:** a library that offered Hebrew stops offering it, or
+- **Worst thing it could newly do wrong:** a library that offered a second language stops offering it, or
   opens in English, after the release. The migration copies each library's choice across, and the
   check counts a library whose choice is not built. Core's Worker must not run before its
   migration; `scripts/deploy.mjs` applies the migration first and stops the library if it fails.
@@ -288,8 +288,8 @@ one-tap "they didn't come" files a report for missed handoffs.
   2026-12-11 and the other two libraries at 12:54–12:57 UTC.
 - **First run:** before the release the check was not runnable (it needs migration 0017). After
   it, on 2026-12-11: `languages_not_built` 0 on staging and on the other two libraries. Each
-  library's stored choice was read before and after the copy and is the same (one offers English
-  and Hebrew and opens in Hebrew; two offer English). The Hebrew one still answers right to left
+  library's stored choice was read before and after the copy and is the same (one offers two
+  languages and opens in the second; two offer English). The one with two still answers right to left
   with its link to English; an English-only one shows no language link. Not done: an admin
   ticking languages in production.
 

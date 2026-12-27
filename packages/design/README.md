@@ -32,7 +32,7 @@ are drawn in that colour.
 - **Tight, not cramped.** Small gaps between related things, bigger ones between groups.
 - **Colour means something.** Green acts or confirms, amber warns, red is only for danger.
   Everything else is ink on paper.
-- **Two languages, one layout.** Hebrew and English are equals. Logical properties only; see
+- **Every language, one layout.** Right to left and left to right are equals. Logical properties only; see
   [frontend conventions](frontend-conventions.md).
 - **Works without JavaScript.** Filters are links and actions are forms. Scripts only make things
   quicker.
