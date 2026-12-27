@@ -391,7 +391,7 @@ export const web = {
 	meetingNote: "A note for whoever comes (private)",
 	meetingNoteHint: "e.g. Please knock, the baby sleeps",
 	meetingPlacePrivacy:
-		"Shown only to the person who comes to you, and only after a time is agreed.",
+		"Shown only to the person who comes to you, after a time is agreed.",
 	handoffOut: "Handing it over",
 	handoffBack: "Handing it back",
 	addToCalendar: "Add to calendar:",

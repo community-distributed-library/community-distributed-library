@@ -364,7 +364,7 @@ export const web: Web = {
 	meetingPlaceHint: "למשל: רחוב הכנסייה 12, פעמון עליון",
 	meetingNote: "הערה למי שמגיע/ה (פרטי)",
 	meetingNoteHint: "למשל: נא לדפוק, התינוק ישן",
-	meetingPlacePrivacy: "מוצג רק למי שמגיע/ה אליכם, ורק אחרי שנקבע מועד.",
+	meetingPlacePrivacy: "מוצג רק למי שמגיע/ה אליכם, אחרי שנקבע מועד.",
 	handoffOut: "מסירה",
 	addToCalendar: "הוספה ליומן:",
 	otherCalendars: "Apple, Outlook ואחרים",

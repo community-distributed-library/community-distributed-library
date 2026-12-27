@@ -900,7 +900,7 @@
 	"meetingNoteHint": "e.g. Please knock, the baby sleeps",
 	"meetingPlace": "Where you meet (private)",
 	"meetingPlaceHint": "e.g. 12 Church Road, top bell",
-	"meetingPlacePrivacy": "Shown only to the person who comes to you, and only after a time is agreed.",
+	"meetingPlacePrivacy": "Shown only to the person who comes to you, after a time is agreed.",
 	"meetingPlaceSet": "Place",
 	"memberErased": "The member was deleted.",
 	"memberJoined": "Joined",

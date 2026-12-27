@@ -41,6 +41,7 @@ export function AvailabilityFields({
 				defaultValue={value.meetingNote ?? ""}
 				placeholder={t.meetingNoteHint}
 			/>
+			<p className="muted">{t.meetingPlacePrivacy}</p>
 		</>
 	);
 }
