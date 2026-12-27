@@ -85,7 +85,9 @@ export default async function ContactPage({
 					defaultValue=""
 				/>
 
-				<button type="submit">{t.contactSend}</button>
+				<button type="submit" className="wide">
+					{t.contactSend}
+				</button>
 			</form>
 
 			<p className="muted">

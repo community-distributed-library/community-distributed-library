@@ -27,7 +27,7 @@ export const web = {
 	helpReadAnswer: "Read and answer",
 	helpMenu: "Need help?",
 	helpLede:
-		"Write to the moderators: neighbours who look after this library. They read what you send and answer here.",
+		"Write to the moderators, the neighbours who look after this library. They answer here.",
 	helpLedeModerator: "This goes to the other moderators.",
 	helpAbout: "About this item:",
 	helpBody: "Your message",
@@ -44,7 +44,7 @@ export const web = {
 	helpAloneModerator:
 		"You are the only moderator here, so there is nobody else to send this to.",
 	helpAloneAdmin:
-		"You run this library and nobody else moderates it, so there is nobody here to ask. The project's site has the guides. A second moderator would share the work.",
+		"Nobody else moderates this library, so there is nobody here to ask. The project's site has the guides.",
 	helpProjectSite: "The project's site",
 	helpAppoint: "Appoint a second moderator",
 	onlyModerator:
@@ -55,17 +55,14 @@ export const web = {
 		"A question, or something not right? Members can write to the moderators:",
 	setupDoneTitle: "You are set",
 	setupDoneLede:
-		"One more thing makes the library work: hearing when a neighbour asks or answers.",
-	setupDoneWhy:
-		"With notifications on, a request reaches you in minutes. Without them it comes by email, when you next look.",
+		"Turn on notifications, and a request reaches you in minutes. Without them it comes by email, when you next look.",
 	setupDoneNext: "Then, when you like",
 	setupDoneBrowse: "See what neighbours lend",
 	setupDoneHow: "How borrowing works",
 	lentFor: (days: number) => `Lent for ${days} ${plural(days, "day", "days")}`,
 	howBorrowingWorks: "How borrowing works",
 	yourData: "Your data",
-	yourDataHint:
-		"Ask for a copy of everything the library holds about you, or for your account to be deleted. The library's admin answers within a month.",
+	yourDataHint: "The library's admin answers within a month.",
 	yourDataCopy: "Ask for a copy of my data",
 	yourDataDelete: "Ask to delete my account",
 	about: "About",
@@ -77,7 +74,7 @@ export const web = {
 	saveContact: "Save the library as a contact",
 	saveContactWhy: "so the next one reaches your inbox.",
 	cookieNote:
-		"We keep a little on your device — what signs you in, and small preferences like the language you read in. No tracking, no analytics, no advertising, and nothing about you is sold or handed on.",
+		"We keep on your device only what signs you in and your preferences. No tracking, no advertising.",
 	firstBook: "Add one book you are happy to lend.",
 	assistantAdd: "Faster: just tell your assistant the titles.",
 	assistantShelf:
@@ -93,13 +90,10 @@ export const web = {
 	setupNext: "Next",
 	setupLater: "Later",
 	setupAreaTitle: "Your name and area",
-	setupAreaHint:
-		"Roughly where you live, so neighbours see how far a book is. Not your address.",
+	setupAreaHint: "Roughly where you live. Not your address.",
 	setupPlaceTitle: "Where you meet",
 	setupPlaceHint: "Usually your home address.",
 	setupTimesTitle: "When you can meet",
-	setupTimesHint:
-		"Tick the times that usually suit you. Arranging a handoff then takes a tap.",
 	setupBookTitle: "Your first book",
 	editBook: "Correct this book's details",
 	editBookHint:
@@ -118,10 +112,8 @@ export const web = {
 	statMemberSince: "Member since",
 	manageCopy: "Manage this copy",
 	inviteTitle: "Invite a neighbour",
-	inviteWhy:
-		"The library is invitation only. Send a link to someone you know; they join with their email, no password.",
-	inviteLinkCreate: "Make an invite link",
-	inviteAnother: "Make another link",
+	inviteLinkCreate: "Create an invite",
+	inviteAnother: "Create another invite",
 	inviteCreating: "Making it\u2026",
 	inviteShownOnce:
 		"Send this now \u2014 it is shown once and we do not keep a copy.",
@@ -139,7 +131,7 @@ export const web = {
 	possibleDuplicates: "Possible duplicates",
 	noDuplicates: "Nothing looks duplicated.",
 	duplicatesHint:
-		"Two members listing the same book by hand rarely spell it the same way. Merging keeps the title you choose and moves the copies, tags and waiting members across.",
+		"Merging keeps the title you choose and moves the copies, tags and waiting members across.",
 	differentBooks: "Different books",
 	notifications: "Notifications",
 	pushEnable: "Turn on for this device",
@@ -162,7 +154,7 @@ export const web = {
 	tagSuggestFailed: "Could not send that suggestion.",
 	suggestTag: "Missing a tag? Suggest one",
 	suggestTagHint:
-		"Write it in your own words. A moderator turns it into a tag in the library's languages, and it appears on this book once they do.",
+		"Write it in your own words. It appears on this book once a moderator approves it.",
 	suggestTagLabel: "Under which label",
 	suggestTagValue: "The tag",
 	suggestNewLabel: "A new label…",
@@ -200,26 +192,19 @@ export const web = {
 	filters: "Filters",
 	clearFilters: "Clear filters",
 	loadingMore: "Loading…",
-	tagsLegend: "Tags (they describe the book, so every copy shares them)",
+	tagsLegend: "Tags (shared by every copy of the book)",
 	tagsSaved: "Tags saved.",
 	editTags: "Edit tags",
 	// Heading over an owner's tools on a book's page; a moderator's is "admin".
 	extrasTags: "Tags",
 	lendLimit: "Books out at once, at most",
 	lendLimitAny: "no limit",
-	lendLimitHint:
-		"While you are at your limit your books stay in the catalogue, marked as fully lent out, and nobody can request another.",
 	loanDaysMine: "Lend my books for (days)",
-	loanDaysMineHint:
-		"How long a loan of one of your books lasts. A book can still set its own, on its page.",
 	loanDaysLibrary: "{n} (the library's default)",
 	loanDaysYours: "{n} (your default)",
 	awayUntil: "until",
 	awayBadge: "owner away",
-	awayHint:
-		"Going away? Give the days. Your books stay in the catalogue and can be asked for. No pick-up or return is offered on your away days.",
-	awayNowHint:
-		"You are away. Your books can still be asked for; you meet after you are back. Clear the dates to come back sooner.",
+	awayNowHint: "You are away. Clear the dates to come back sooner.",
 	search: "Search",
 	searchPlaceholder: "Title or author",
 	shelf: "My shelf",
@@ -238,17 +223,16 @@ export const web = {
 	coverChange: "Choose a different photo",
 	coverRemove: "Remove photo",
 	coverZoom: "Zoom",
-	coverHint:
-		"Drag the cover, or move it with the arrow keys, to place it inside the frame.",
+	coverHint: "Drag it, or use the arrow keys, to place it in the frame.",
 	save: "Save",
 	noResults: "Nothing found nearby.",
 	notFound: "That page is not on any shelf",
 	notFoundHint:
-		"The link may be old, or the book may have been taken off the shelves. Nothing is lost: the rest of the library is where you left it.",
+		"The link may be old, or the book may have been taken off the shelves.",
 	notFoundInstead: "While you are here",
 	contactTitle: "Write to the library",
 	contactLede:
-		"Feedback, a question about your data, or a complaint. It reaches the library's admin, not the moderators, so a complaint about one is safe to send.",
+		"Feedback, a question about your data, or a complaint. It goes to the library's admin, not the moderators.",
 	contactTopic: "What is this about",
 	contactFeedback: "Feedback or an idea",
 	contactData: "My data: a copy, a correction, or deletion",
@@ -257,8 +241,7 @@ export const web = {
 	contactSend: "Send",
 	contactSent: "Sent. You will get an answer at the address above.",
 	contactFailed: "That did not send. Try again in a moment.",
-	contactTooMany:
-		"Five messages in an hour is the limit. What you wrote is not lost, so try again shortly.",
+	contactTooMany: "Five messages in an hour is the limit. Try again shortly.",
 	contactRights:
 		"A data request is answered within a month. You can also write straight to",
 	emptyShelf: "No books listed yet.",
@@ -273,8 +256,6 @@ export const web = {
 	quantityHint:
 		"For a set, like 12 folding chairs: neighbours can borrow some of them.",
 	photo: "Photo",
-	photoHint:
-		"Drag the photo, or move it with the arrow keys, to place it inside the frame.",
 	categoryLegend: "Category",
 	thingDetails: "More details",
 	brand: "Brand",
@@ -297,20 +278,17 @@ export const web = {
 	photosKeep: "Keep",
 	photosEarlier: "Move earlier",
 	photosLater: "Move later",
-	photosNew: "New",
 	photosRoomNone: "No room for more photos.",
 	photosRoomOne: "One more photo fits.",
 	photosRoomMany: "Up to {n} more.",
 	productLink: "Product page",
 	productLinkPlaceholder: "https://…",
-	productLinkHint:
-		"Where to read about it on another website: the maker's page or a shop's, for the manual and specifications.",
 	productPage: "Product page",
 	thingSafety:
 		"Tools and gear can injure people. Lend only what is safe to use, and say in the details what a borrower should know: how to use it, what it needs, any fault.",
 	isbnPlaceholder: "13 digits, on the back cover",
 	scanHint:
-		"Title and author are enough. If the book has an ISBN, add it at the end: it often brings the cover with it.",
+		"Title and author are enough. An ISBN often brings the cover with it.",
 	signIn: "Sign in",
 	email: "Email",
 	sendLink: "Send me a sign-in link",
@@ -327,8 +305,6 @@ export const web = {
 	joinHint: "You were invited. Enter your email to get a sign-in link.",
 	alreadyMember: "Already a member?",
 	welcome: "Welcome",
-	welcomeHint:
-		"A name your neighbours know you by, and roughly where you are. Don't need the exact address.",
 	displayName: "Name",
 	areaLabel: "Neighbourhood",
 	locate: "Use my location",
@@ -385,13 +361,13 @@ export const web = {
 	reportBody: "Details",
 	reportBodyPlaceholder: "What happened, and when. Anything that helps.",
 	reportHint:
-		"Only the moderators see this. A person reads it and answers here; nothing happens automatically.",
+		"Only the moderators see this. A person reads it and answers here.",
 	reportSend: "Send report",
 	reportAbout: "about",
 	readThread: "Read the conversation",
 	noReportThread: "That report has no conversation to read.",
 	moderationNote:
-		"You are reading a private conversation because it was reported. Read what you need to settle it, and nothing else. You can write to the member who reported it under their report; the other side never sees that.",
+		"You are reading a private conversation because it was reported. Read only what you need to settle it. What you write under the report goes to the reporter alone.",
 	resolve: "Resolved",
 	dismiss: "Dismiss",
 	bookTurnedUp: "Book turned up",
@@ -407,20 +383,15 @@ export const web = {
 	showPastLoans: "Show returned and cancelled",
 	hidePastLoans: "Hide returned and cancelled",
 	relaying: "Passing on",
-	relayingHint:
-		"Books you hold that go straight to the next reader. Arrange the handoff on each loan.",
+	relayingHint: "Books you hold that go straight to the next reader.",
 	availabilityTitle: "When you can meet",
 	profilePrefs: "Lending and language",
-	availabilityHint:
-		"Tick the times you can usually hand a book over. Slots you share with the other person are offered first.",
 	meetingPlace: "Where you meet (private)",
-	meetingPlaceHint:
-		"e.g. 12 Church Road, ring the top bell — or the café on the corner",
+	meetingPlaceHint: "e.g. 12 Church Road, top bell",
 	meetingNote: "A note for whoever comes (private)",
-	meetingNoteHint:
-		"e.g. Please knock, don't ring — the baby sleeps. Or: it's in the box by the door.",
+	meetingNoteHint: "e.g. Please knock, the baby sleeps",
 	meetingPlacePrivacy:
-		"Shown only to the person who comes to you, and only after a time is agreed.",
+		"Shown only to the person who comes to you, after a time is agreed.",
 	handoffOut: "Handing it over",
 	handoffBack: "Handing it back",
 	addToCalendar: "Add to calendar:",
@@ -464,7 +435,7 @@ export const web = {
 	/** The page's own heading: short. The page names the tools further down. */
 	connectHeading: "Connect an assistant",
 	connectIntro:
-		"The library has no assistant of its own. Use the one you already have, Claude, ChatGPT or another: it acts as you, and only with the permissions you allow.",
+		"Use the assistant you already have, Claude, ChatGPT or another. It acts as you, and only with the permissions you allow.",
 	connectAddress: "Server address",
 	connectSetUp: "Set it up",
 	connectDevelopers: "For developers",
@@ -485,12 +456,12 @@ export const web = {
 		"Every connection is listed on your profile, where you can disconnect it.",
 	connect: "Connect an assistant",
 	notIsbn:
-		"That barcode is not an ISBN (ISBNs start with 978 or 979). Danacode and other codes have no catalogue record — fill in the title and author, and add a cover photo.",
+		"That barcode is not an ISBN (ISBNs start with 978 or 979). Fill in the title and author, and add a cover photo.",
 	consentTitle: "Connect an app",
 	consentAsks: "wants access to the library as",
 	consentReturnsTo: "If you approve, you go back to",
 	consentHint:
-		"Only looking is ticked. Tick the rest only if you want it to act for you — sending messages, asking for books. You can disconnect it any time from your profile. It can never see other members' addresses or emails.",
+		"Only looking is ticked. Tick the rest only if you want it to act for you. You can disconnect it any time from your profile. It can never see other members' addresses or emails.",
 	consentApprove: "Allow",
 	consentDeny: "Cancel",
 	consentBad:
@@ -506,8 +477,7 @@ export const web = {
 	lookingFor: "Neighbours are looking for",
 	haveIt: "Have it? Add your copy",
 	askTitle: "Can't find it? Ask the neighbours",
-	askHint:
-		"Ask for anything, even if it is not listed. You choose which offer to take.",
+	askHint: "Ask for anything, even if it is not listed.",
 	askWhat: "What do you need?",
 	askNote: "Anything to add?",
 	askOptional: "optional",
@@ -593,7 +563,7 @@ export const web = {
 	apiSpec: "OpenAPI document",
 	tokenTitle: "Personal token",
 	tokenIntro:
-		"For your own scripts. Choose what it may do; it is shown once and expires in a year.",
+		"For your own scripts. Choose what it may do. It expires in a year.",
 	tokenName: "Name (what is this token for?)",
 	tokenCreate: "Create token",
 	tokenShownOnce: "Copy it now; it will not be shown again.",
@@ -615,8 +585,7 @@ export const web = {
 	attentionHint:
 		"Loans more than 14 days overdue and requests unanswered for 2 days show up here.",
 	lookingUp: "Looking it up…",
-	isbnNotFound:
-		"No record for that ISBN. Fill in the title and author below and it will still be listed.",
+	isbnNotFound: "No record for that ISBN. Fill in the title and author below.",
 	isbnFound: "Found",
 	yours: "yours",
 	markHanded: "Mark as handed over",
@@ -631,8 +600,6 @@ export const web = {
 	moreNotNow: "Not now",
 	moreAsked: "Asked. If they say yes, it comes along to the same handoff.",
 	suggestShelf: "Show borrowers what else I lend",
-	suggestShelfHint:
-		"When someone is about to collect from you, they see a few more of yours they might like, so one meeting can cover several.",
 	reportWhich: "Which ones",
 	reportWhichHint:
 		"Tick each one it is about. Leave them all clear if it is about the meeting, not an item.",
@@ -649,8 +616,6 @@ export const web = {
 	assets: "Books",
 	overviewHint:
 		"Numbers link to their lists. Stale loans and reports appear here once handoffs exist.",
-	inviteHint:
-		"Post the link in the group. Each link stops working after its uses or its days run out.",
 	assetSearch: "Title, author, or owner",
 	noAssets: "No books match.",
 	colOwner: "Owner",
@@ -688,7 +653,7 @@ export const web = {
 	exportData: "Download their data",
 	eraseMember: "Delete this member",
 	eraseHint:
-		"Their address, name, area, meeting place, messages, devices and connected apps go, and their books come off the shelves. Past loans stay, with no name on their side. This cannot be undone. Not possible while they have an open loan, or while they are an admin.",
+		"Everything the library holds about them is deleted, and their books come off the shelves. Past loans stay, with no name on their side. This cannot be undone.",
 	eraseButton: "Delete for good",
 	eraseBlocked:
 		"They still have an open loan, or are an admin. Settle the loan or change their role first.",
@@ -707,7 +672,7 @@ export const web = {
 	settingsTab: "Settings",
 	myTagging: "Tag my books",
 	myTaggingHint:
-		"Tick what fits. A value that is missing, typed into its group, goes to the moderators as a suggestion and appears on the book once they approve. Enter saves.",
+		"Tick what fits. Type a missing value into its group to suggest it to the moderators. Enter saves.",
 	myTaggingLink: "Tag my books quickly",
 	settingsSaved: "Saved.",
 	formSaving: "Saving…",
@@ -715,47 +680,40 @@ export const web = {
 	settingsName: "The library's name",
 	settingsWords: "How the library introduces itself",
 	settingsWordsHint:
-		"Shown on the front page, in link previews and on the about page, in each language the library offers. Leave a field empty to show nothing there.",
+		"Shown on the front page, in link previews and on the about page. An empty field shows nothing.",
 	settingsTextName: "Name in this language",
 	settingsTextNameHint: "Empty: the name above.",
 	settingsShortName: "Short name",
 	settingsShortNameHint:
-		"A word or two for where space is short: the header on a phone and the label under the home-screen icon. Empty: “Library”.",
+		"For the header on a phone and the home-screen icon. Empty: “Library”.",
 	settingsTagline: "One line under the name",
 	settingsAbout: "Who the library is for",
 	settingsLanguage: "Default language",
 	settingsCentre: "Where the library is",
 	settingsCentreHint:
-		"A neighbourhood, a street or a postcode near the middle. Places members type are looked up near here, and distances measured from here.",
+		"A neighbourhood, a street or a postcode near the middle. Distances are measured from here.",
 	settingsCentreMark: "The library",
 	settingsCentreMap: "Not on the list? Place it on the map",
 	settingsRadius: "How far it reaches",
-	settingsRadiusHint:
-		"Roughly how far from the middle its members live. Where everyone lives close by, no distances are shown, but this still keeps place suggestions near.",
+	settingsRadiusHint: "Roughly how far from the middle its members live.",
 	settingsLanguages: "Languages the library offers",
 	settingsLanguagePartial: "partly translated",
 	settingsNoLanguage: "Tick at least one language. Nothing was saved.",
 	settingsDefaultNotOffered:
 		"The default language has to be one of the languages ticked. Nothing was saved.",
-	settingsLanguagesHint:
-		"With one language there is no language switch, and every page is in it. The default language has to be one of these.",
+	settingsLanguagesHint: "With one language there is no language switch.",
 	settingsAccent: "The library's colour",
 	settingsAccentHint:
-		"Buttons, links and the library's name take this colour. Where it would be hard to read, it is made darker or lighter, in light and dark mode alike.",
+		"Buttons, links and the library's name take this colour. It is adjusted where it would be hard to read.",
 	settingsAccentHouse: "the house green",
 	settingsAccentOwn: "Your own colour",
 	settingsSize: "How far apart members live",
 	settingsSizeWide: "Spread over an area: ask where each member lives",
 	settingsSizeCompact: "All close by: no areas, no map",
 	settingsWeekStart: "Week starts on",
-	settingsWeekStartHint:
-		"Members' meeting times are laid out from this day, on their profile and when they join.",
-	settingsSizeHint:
-		"In a library spread over a neighbourhood or a town, members give a rough area, and books show how far away they are. Where everyone lives a few minutes apart (a building, a street, a congregation), that tells nobody anything: the area, the map and distances are left out.",
 	setupNameTitle: "Your name",
-	setupNameHint: "How your neighbours will know you.",
 	settingsLanguageHint:
-		"What the site opens in for someone who has not chosen a language. Anyone can switch from the menu, and a link can carry a language's code, as in ?lang=en.",
+		"What the site opens in for someone who has not chosen a language.",
 	settingsLoanDays:
 		"How long a loan lasts, in days (unless the owner says otherwise)",
 	settingsInvitesOpen: "Invite links a member may have open at once",
@@ -783,7 +741,7 @@ export const web = {
 	taggingBack: "Back",
 	taggingSkip: "Skip",
 	taggingHint:
-		"Tick what fits. A new value typed into a group becomes a tag here; its other language can be set on the Tags page. Enter saves.",
+		"Tick what fits. A new value typed into a group becomes a tag. Enter saves.",
 	noSuchMember: "No such member in this community.",
 	memberJoined: "Joined",
 	memberLoans: "Loans",
@@ -791,7 +749,7 @@ export const web = {
 	cameInHow: "How they came in",
 	invitedByLabel: "Invited by",
 	noInviter:
-		"No invitation on record: they were here from the start, or joined before invitations were kept.",
+		"No invitation on record: they joined before invitations were kept.",
 	inviteTrail: "The trail of invitations",
 	inviteTrailHint:
 		"Each person was invited by the one below them, back to whoever started the chain.",
@@ -851,16 +809,13 @@ export const web = {
 	landingInvite:
 		"A neighbour who is already a member sends you a link to join. Already a member? Sign in with your email.",
 	landingInviteTitle: "By invitation",
-	landingLend: "Lend",
-	landingBorrow: "Borrow",
-	landingReturn: "Return",
 	aboutLibrary: "How it works",
 	landingInviteShort:
 		"A neighbour who is already a member sends you a link to join.",
 	guestShelves: "On the shelves",
 	membersOnlyTitle: "Only members can borrow",
 	membersOnlyBody:
-		"This library is by invitation. Any neighbour who is already a member can send you an invite, so ask someone you know here.",
+		"This library is by invitation. Ask a neighbour who is already a member to invite you.",
 	membersOnlySignIn: "I'm a member: sign in",
 	keepLooking: "Keep looking",
 	linkNeedsInvite:
@@ -939,7 +894,7 @@ export const web = {
 	aboutYou: "About you",
 	deviceTitle: "Sign in on another device",
 	deviceHint:
-		"A link that signs you in on your phone or another computer, without waiting for an email. It works once, for ten minutes. Anyone who has it can sign in as you, so open it only on your own device.",
+		"A link that signs you in on another device, without waiting for an email. It works once, for ten minutes. Anyone who has it can sign in as you, so open it only on your own device.",
 	deviceCreate: "Create a link",
 	deviceAgain: "Create a new link",
 	deviceCreating: "Creating…",
@@ -1046,7 +1001,7 @@ export const web = {
 		`unanswered for ${d} ${plural(d, "day", "days")}`,
 	counterpartSuspended: (name: string) => `\u2068${name}\u2069 is suspended`,
 	counterpartSuspendedBody: (name: string) =>
-		`The library's moderators suspended \u2068${name}\u2069, so messages and nudges no longer reach them. To sort out this loan, whether it is getting the book back or anything else, write to the moderators.`,
+		`The library's moderators suspended \u2068${name}\u2069, so messages and nudges no longer reach them. To sort out this loan, write to the moderators.`,
 	composerSuspended: (name: string) =>
 		`Messages cannot reach \u2068${name}\u2069 while they are suspended.`,
 	externalSite: (host: string) => `on an outside website: ${host}`,
@@ -1107,7 +1062,7 @@ export const web = {
 		"Request a book, answer requests, message on a loan",
 		"Send a gentle reminder (once a day)",
 		"For moderators: correct any book and its cover, and keep the tag vocabulary",
-		"For the library's admins: check the library is working, see that backups and reminders ran, find out why someone missed a notice, and see the week's numbers",
+		"For the library's admins: check the library is working and see the week's numbers",
 	],
 	assistantCannot: [
 		"Mark a handoff or a return: that is done by hand",
@@ -1201,9 +1156,9 @@ export const web = {
 	inviteOpensOn: (day: string) =>
 		`This invite opens on ${day}. Come back then.`,
 	inviteAskMembers:
-		"Any member of the library can invite you at any time, so ask someone you know there.",
+		"Any member of the library can invite you, so ask someone you know there.",
 	inviteAskModerators:
-		"The library’s moderators can invite you at any time, so ask one of them.",
+		"The library’s moderators can invite you, so ask one of them.",
 	// Passing a link on: its code, and for moderators a sign to print.
 	showQr: "Show QR code",
 	hideQr: "Hide QR code",
@@ -1212,7 +1167,7 @@ export const web = {
 	downloadSvg: "Download SVG",
 	signMake: "Make a join sign to print",
 	signHint:
-		"Print it on A4 and fold along the dashed lines into a triangle that stands on a table. The two end strips meet underneath: glue one on the other, for a base twice as thick and steady.",
+		"Print it on A4 and fold along the dashed lines into a triangle that stands on a table. Glue the two end strips one on the other, as the base.",
 	// Said after the hint where the link will not be there next time.
 	signNow: "Make it now: the link is shown only this once.",
 	// A link its maker can see again while it is open.
@@ -1221,8 +1176,7 @@ export const web = {
 		"Send it when you are ready. Until it is used, you can show it again from the list below.",
 	inviteCreatedKept:
 		"Your invite link. While it is live, you can show it again from the list below.",
-	inviteLinkGone:
-		"That link cannot be shown: it was made before links were kept, or it is no longer open. Make a new one.",
+	inviteLinkGone: "That link can no longer be shown. Make a new one.",
 	signPdf: "Download PDF (A4)",
 	signPreview: "Preview of the join sign",
 	signFailed: "Could not make that file. Try again.",
@@ -1238,11 +1192,11 @@ export const web = {
 	inviteModeDate: "For one day (an event)",
 	inviteDate: "Date",
 	inviteEventWhy:
-		"Running an event? Make one link for everyone there that works on that day only, and print it as a sign for the table. People join on the spot, and a link that closes at midnight isn\u2019t worth passing on.",
+		"Running an event? Make one link that works on that day only, and print it as a sign for the table.",
 	inviteDayZone: (zone: string) =>
-		`It works on the day you pick, from 00:00 to 23:59 ${zone} time: the library\u2019s time zone.`,
+		`It works all of the day you pick, ${zone} time.`,
 	inviteWorksOn: (day: string, zone: string) =>
-		`Works on ${day}, 00:00\u201323:59 ${zone} time (the library\u2019s time zone).`,
+		`Works all day on ${day}, ${zone} time.`,
 	inviteWorksUntil: (when: string) => `Works until ${when}.`,
 	inviteOnlyOn: (day: string) => `${day} only`,
 	inviteDateInvalid: "Pick a day from today up to a month ahead.",
@@ -1368,7 +1322,7 @@ export const web = {
 		bulk: {
 			title: "Add many books at once",
 			body: [
-				"The library has no assistant of its own. The one you already use, Claude, ChatGPT or another, works with it.",
+				"The assistant you already use, Claude, ChatGPT or another, works with the library.",
 				"Connect it once. Then tell it the titles: read them off the shelf, type them, or send a photo. It finds each book and lists it for you.",
 			],
 			action: "How to connect one",
@@ -1376,7 +1330,7 @@ export const web = {
 		away: {
 			title: "Set your away days ahead",
 			body: [
-				"Give the days as soon as you know them. From then on nobody is offered a pick-up or a return on those days, so no plan has to be undone later.",
+				"Give the days as soon as you know them. From then on nobody is offered a pick-up or a return on those days.",
 				"Your books stay in the catalogue and can still be asked for; you meet after you are back.",
 			],
 			action: "Set your away days",
@@ -1401,7 +1355,7 @@ export const web = {
 			title: "Lend only as much as suits you",
 			body: [
 				"In your profile, set how many books may be out at once. At your limit your books stay in the catalogue, marked as fully lent out, and nobody can ask for another.",
-				"You can also set how long your books are lent for, if the library's length does not suit you.",
+				"You can also set how long your books are lent for, if the library's length does not suit you. A book can still set its own, on its page.",
 			],
 			action: "Open your profile",
 		},

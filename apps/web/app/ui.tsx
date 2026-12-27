@@ -33,17 +33,7 @@ export function Empty({
 }) {
 	return (
 		<div className="empty">
-			{picture ? (
-				<img
-					className="tip-picture"
-					src={picture}
-					alt=""
-					loading="lazy"
-					decoding="async"
-					width={320}
-					height={320}
-				/>
-			) : null}
+			{picture ? <Drawing src={picture} /> : null}
 			<strong>{title}</strong>
 			{hint ? <span>{hint}</span> : null}
 			{action ? (
@@ -51,6 +41,43 @@ export function Empty({
 					{action.label}
 				</a>
 			) : null}
+		</div>
+	);
+}
+
+/**
+ * One of the small drawings (apps/web/lib/tips.ts). Decoration: the words
+ * beside it say everything, so it has no text of its own. `lead` is for the
+ * one beside a page's first words, which is in view from the start.
+ */
+export function Drawing({
+	src,
+	lead = false,
+}: {
+	src: string;
+	lead?: boolean;
+}) {
+	return (
+		<img
+			className={lead ? "tip-picture page-picture" : "tip-picture"}
+			src={src}
+			alt=""
+			{...(lead ? {} : { loading: "lazy" as const })}
+			decoding="async"
+			width={320}
+			height={320}
+		/>
+	);
+}
+
+/**
+ * A long form's one Save: stuck to the bottom of the screen, full width, for
+ * as long as any of the form is in view, and under the last field after.
+ */
+export function SaveBar({ label }: { label: string }) {
+	return (
+		<div className="save-bar">
+			<button type="submit">{label}</button>
 		</div>
 	);
 }

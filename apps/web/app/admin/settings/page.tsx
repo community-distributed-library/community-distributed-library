@@ -14,7 +14,7 @@ import {
 	strings,
 } from "../../../lib/i18n.ts";
 import { AreaPicker } from "../../area-picker.tsx";
-import { Callout, Empty, PageHead } from "../../ui.tsx";
+import { Callout, Empty, PageHead, SaveBar } from "../../ui.tsx";
 import { AdminTabs } from "../tabs.tsx";
 import { AccentOwn } from "./accent-own.tsx";
 import { adminOrNull } from "../guard.ts";
@@ -306,7 +306,6 @@ export default async function SettingsPage({
 					id="weekStart"
 					name="weekStart"
 					defaultValue={String(current.weekStart ?? 0)}
-					aria-describedby="weekStart-hint"
 				>
 					{[0, 1, 2, 3, 4, 5, 6].map((day) => (
 						<option key={day} value={day}>
@@ -314,9 +313,6 @@ export default async function SettingsPage({
 						</option>
 					))}
 				</select>
-				<p className="muted" id="weekStart-hint">
-					{t.settingsWeekStartHint}
-				</p>
 
 				<label htmlFor="compact">{t.settingsSize}</label>
 				<select
@@ -327,7 +323,6 @@ export default async function SettingsPage({
 					<option value="0">{t.settingsSizeWide}</option>
 					<option value="1">{t.settingsSizeCompact}</option>
 				</select>
-				<p className="muted">{t.settingsSizeHint}</p>
 
 				{/* Where the library is, and how far it reaches: places members
 				    type are looked up near it, and distances measured from it. */}
@@ -376,9 +371,7 @@ export default async function SettingsPage({
 				</select>
 				<p className="muted">{t.settingsRadiusHint}</p>
 
-				<button type="submit" className="wide-on-phone">
-					{t.save}
-				</button>
+				<SaveBar label={t.save} />
 			</form>
 		</main>
 	);

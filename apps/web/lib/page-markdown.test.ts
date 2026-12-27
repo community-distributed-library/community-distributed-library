@@ -43,7 +43,7 @@ describe("the about page as Markdown", () => {
 				...copy.steps.flatMap(([title, body]) => [title, body]),
 				`## ${copy.borrowTitle}`,
 				"- The loan lasts 14 days",
-				"- There is never any payment",
+				"- When you give it back",
 				`## ${copy.askTitle}`,
 				copy.ask,
 				`## ${copy.yoursTitle}`,

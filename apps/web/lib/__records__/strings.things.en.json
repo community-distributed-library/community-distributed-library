@@ -125,7 +125,7 @@
 	"askFailed": "Could not send the ask.",
 	"askForIt": "Ask for it",
 	"askHaveOne": "I have one",
-	"askHint": "Ask for anything, even if it is not listed. You choose which offer to take.",
+	"askHint": "Ask for anything, even if it is not listed.",
 	"askMine": "You asked for",
 	"askNoOffers": "No offers yet. You will hear when a neighbour has one.",
 	"askNote": "Anything to add?",
@@ -164,7 +164,7 @@
 		"Ask for a thing, answer requests, message on a loan",
 		"Send a gentle reminder (once a day)",
 		"For moderators: correct any item and its photo, and keep the categories",
-		"For the library's admins: check the library is working, see that backups and reminders ran, find out why someone missed a notice, and see the week's numbers"
+		"For the library's admins: check the library is working and see the week's numbers"
 	],
 	"assistantCannot": [
 		"Mark a handoff or a return: that is done by hand",
@@ -214,7 +214,6 @@
 		"[5,1]": "5 of 1 free"
 	},
 	"availabilityFreeRelay": "available · may pass on",
-	"availabilityHint": "Tick the times you can usually hand something over. Slots you share with the other person are offered first.",
 	"availabilityNudge": "You have not said when you can meet yet. Fill in your times and a handoff is easy to arrange.",
 	"availabilityOnLoanRelay": "on loan · may pass on",
 	"availabilityOwnerFull": "owner is fully lent out",
@@ -224,8 +223,7 @@
 	"availabilityTitle": "When you can meet",
 	"awayBadge": "owner away",
 	"awayFrom": "Away from",
-	"awayHint": "Going away? Give the days. Your things stay listed and can be asked for. No pick-up or return is offered on your away days.",
-	"awayNowHint": "You are away. Your things can still be asked for; you meet after you are back. Clear the dates to come back sooner.",
+	"awayNowHint": "You are away. Clear the dates to come back sooner.",
 	"awayPeriod": "Away",
 	"awayShelf": {
 		"[\"3 Jan\"]": "You are away until 3 Jan. Your things can still be asked for; you meet after you are back."
@@ -345,7 +343,7 @@
 		"I am away until the 20th: hold my things until then"
 	],
 	"connectHeading": "Connect an assistant",
-	"connectIntro": "The library has no assistant of its own. Use the one you already have, Claude, ChatGPT or another: it acts as you, and only with the permissions you allow.",
+	"connectIntro": "Use the assistant you already have, Claude, ChatGPT or another. It acts as you, and only with the permissions you allow.",
 	"connectManage": "Every connection is listed on your profile, where you can disconnect it.",
 	"connectSayHint": "Once it is connected, ask in your own words. It does the typing.",
 	"connectSayTitle": "What you can say",
@@ -359,7 +357,7 @@
 	"consentAsks": "wants access to the library as",
 	"consentBad": "That connection request is incomplete. Start again from the app.",
 	"consentDeny": "Cancel",
-	"consentHint": "Only looking is ticked. Tick the rest only if you want it to act for you — sending messages, asking for things. You can disconnect it any time from your profile. It can never see other members' addresses or emails.",
+	"consentHint": "Only looking is ticked. Tick the rest only if you want it to act for you. You can disconnect it any time from your profile. It can never see other members' addresses or emails.",
 	"consentReturnsTo": "If you approve, you go back to",
 	"consentTitle": "Connect an app",
 	"contactAsYou": {
@@ -370,13 +368,13 @@
 	"contactData": "My data: a copy, a correction, or deletion",
 	"contactFailed": "That did not send. Try again in a moment.",
 	"contactFeedback": "Feedback or an idea",
-	"contactLede": "Feedback, a question about your data, or a complaint. It reaches the library's admin, not the moderators, so a complaint about one is safe to send.",
+	"contactLede": "Feedback, a question about your data, or a complaint. It goes to the library's admin, not the moderators.",
 	"contactRights": "A data request is answered within a month. You can also write straight to",
 	"contactSend": "Send",
 	"contactSent": "Sent. You will get an answer at the address above.",
 	"contactShort": "Contact",
 	"contactTitle": "Write to the library",
-	"contactTooMany": "Five messages in an hour is the limit. What you wrote is not lost, so try again shortly.",
+	"contactTooMany": "Five messages in an hour is the limit. Try again shortly.",
 	"contactTopic": "What is this about",
 	"contactTopicName": {
 		"[\"feedback\"]": "Feedback",
@@ -389,7 +387,7 @@
 		"data": "Data request",
 		"complaint": "Complaint"
 	},
-	"cookieNote": "We keep a little on your device — what signs you in, and small preferences like the language you read in. No tracking, no analytics, no advertising, and nothing about you is sold or handed on.",
+	"cookieNote": "We keep on your device only what signs you in and your preferences. No tracking, no advertising.",
 	"copied": "Copied",
 	"copiesBadge": {
 		"[1,1,true]": "yours",
@@ -427,13 +425,13 @@
 		"[\"Dana\"]": "⁨Dana⁩ is suspended"
 	},
 	"counterpartSuspendedBody": {
-		"[\"Dana\"]": "The library's moderators suspended ⁨Dana⁩, so messages and nudges no longer reach them. To sort out this loan, whether it is getting the thing back or anything else, write to the moderators."
+		"[\"Dana\"]": "The library's moderators suspended ⁨Dana⁩, so messages and nudges no longer reach them. To sort out this loan, write to the moderators."
 	},
 	"cover": "Photo",
 	"coverChange": "Choose a different photo",
 	"coverChoose": "Choose a photo",
 	"coverFailed": "The photo could not be saved. Try a smaller image.",
-	"coverHint": "Drag the photo, or move it with the arrow keys, to place it inside the frame.",
+	"coverHint": "Drag it, or use the arrow keys, to place it in the frame.",
 	"coverRemove": "Remove photo",
 	"coverZoom": "Zoom",
 	"coversTaken": {
@@ -475,7 +473,7 @@
 	"deviceCreate": "Create a link",
 	"deviceCreating": "Creating…",
 	"deviceFailed": "Could not create a link. Try again.",
-	"deviceHint": "A link that signs you in on your phone or another computer, without waiting for an email. It works once, for ten minutes. Anyone who has it can sign in as you, so open it only on your own device.",
+	"deviceHint": "A link that signs you in on another device, without waiting for an email. It works once, for ten minutes. Anyone who has it can sign in as you, so open it only on your own device.",
 	"deviceOrCopy": "Or copy the link and open it there:",
 	"deviceQrAlt": "QR code of the sign-in link",
 	"deviceScan": "Scan this with the other device's camera:",
@@ -497,7 +495,7 @@
 	"dueOn": {
 		"[\"3 Jan\"]": "due 3 Jan"
 	},
-	"duplicatesHint": "Two members listing the same book by hand rarely spell it the same way. Merging keeps the title you choose and moves the copies, tags and waiting members across.",
+	"duplicatesHint": "Merging keeps the title you choose and moves the copies, tags and waiting members across.",
 	"editAvailability": "Edit your times",
 	"editBook": "Correct this item's details",
 	"editBookHint": "Moderators only. This changes the item's name and photo.",
@@ -516,7 +514,7 @@
 	"eraseConfirm": {
 		"[\"Dana\"]": "To confirm, type their name: Dana"
 	},
-	"eraseHint": "Their address, name, area, meeting place, messages, devices and connected apps go, and their things come off the list. Past loans stay, with no name on their side. This cannot be undone. Not possible while they have an open loan, or while they are an admin.",
+	"eraseHint": "Everything the library holds about them is deleted, and their things come off the list. Past loans stay, with no name on their side. This cannot be undone.",
 	"eraseMember": "Delete this member",
 	"exportData": "Download their data",
 	"extend": "Extend by a week",
@@ -589,14 +587,14 @@
 		"[\"3 Jan\"]": "Held for someone on the waitlist until 3 Jan"
 	},
 	"helpAbout": "About this item:",
-	"helpAloneAdmin": "You run this library and nobody else moderates it, so there is nobody here to ask. The project's site has the guides. A second moderator would share the work.",
+	"helpAloneAdmin": "Nobody else moderates this library, so there is nobody here to ask. The project's site has the guides.",
 	"helpAloneModerator": "You are the only moderator here, so there is nobody else to send this to.",
 	"helpAppoint": "Appoint a second moderator",
 	"helpBody": "Your message",
 	"helpComplaint": "A complaint about a moderator, or about your data?",
 	"helpFailed": "That did not send. Try again.",
 	"helpGeneral": "General question",
-	"helpLede": "Write to the moderators: neighbours who look after this library. They read what you send and answer here.",
+	"helpLede": "Write to the moderators, the neighbours who look after this library. They answer here.",
 	"helpLedeModerator": "This goes to the other moderators.",
 	"helpMenu": "Need help?",
 	"helpMine": "Your messages to the moderators",
@@ -630,9 +628,9 @@
 	"installApp": "Add to home screen",
 	"installIos": "Tap the share button at the bottom of Safari, then “Add to Home Screen”.",
 	"inviteAlreadyMember": "That address is already a member.",
-	"inviteAnother": "Make another link",
-	"inviteAskMembers": "Any member of the library can invite you at any time, so ask someone you know there.",
-	"inviteAskModerators": "The library’s moderators can invite you at any time, so ask one of them.",
+	"inviteAnother": "Create another invite",
+	"inviteAskMembers": "Any member of the library can invite you, so ask someone you know there.",
+	"inviteAskModerators": "The library’s moderators can invite you, so ask one of them.",
 	"inviteByEmail": "Invite by email",
 	"inviteByEmailHint": "They get one link that joins and signs them in. Nothing to pass on.",
 	"inviteCreate": "Create invite",
@@ -645,13 +643,13 @@
 		"[1767268800]": "Thursday 1 Jan"
 	},
 	"inviteDayZone": {
-		"[\"Europe/London\"]": "It works on the day you pick, from 00:00 to 23:59 Europe/London time: the library’s time zone."
+		"[\"Europe/London\"]": "It works all of the day you pick, Europe/London time."
 	},
 	"inviteDays": "Days valid",
 	"inviteEmailRate": "Thirty invitations a day is the limit. Try again tomorrow.",
 	"inviteEmailSend": "Send invitation",
 	"inviteEmailSent": "Invitation sent.",
-	"inviteEventWhy": "Running an event? Make one link for everyone there that works on that day only, and print it as a sign for the table. People join on the spot, and a link that closes at midnight isn’t worth passing on.",
+	"inviteEventWhy": "Running an event? Make one link that works on that day only, and print it as a sign for the table.",
 	"inviteFailed": "Could not make a link. Try again.",
 	"inviteFull": {
 		"[0]": "This invite is full: all 0 places have been taken.",
@@ -659,15 +657,14 @@
 		"[2]": "This invite is full: all 2 places have been taken.",
 		"[5]": "This invite is full: all 5 places have been taken."
 	},
-	"inviteHint": "Post the link in the group. Each link stops working after its uses or its days run out.",
 	"inviteJoined": "Joined:",
-	"inviteLinkCreate": "Make an invite link",
+	"inviteLinkCreate": "Create an invite",
 	"inviteLinkFacts": {
 		"[\"Dana\",\"3 Jan\",0,1]": "on a link Dana made on 3 Jan, used 0 of 1",
 		"[\"Dana\",\"3 Jan\",1,1]": "on a link Dana made on 3 Jan, used 1 of 1",
 		"[\"Dana\",\"3 Jan\",2,5]": "on a link Dana made on 3 Jan, used 2 of 5"
 	},
-	"inviteLinkGone": "That link cannot be shown: it was made before links were kept, or it is no longer open. Make a new one.",
+	"inviteLinkGone": "That link can no longer be shown. Make a new one.",
 	"inviteLinkTitle": "Invite link",
 	"inviteLive": "live",
 	"inviteMessage": {
@@ -703,11 +700,10 @@
 	"inviteWasForDay": {
 		"[\"3 Jan\"]": "This invite was for 3 Jan only."
 	},
-	"inviteWhy": "The library is invitation only. Send a link to someone you know; they join with their email, no password.",
 	"inviteWithdraw": "Withdraw",
 	"inviteWithdrawn": "Invitation withdrawn.",
 	"inviteWorksOn": {
-		"[\"3 Jan\",\"Europe/London\"]": "Works on 3 Jan, 00:00–23:59 Europe/London time (the library’s time zone)."
+		"[\"3 Jan\",\"Europe/London\"]": "Works all day on 3 Jan, Europe/London time."
 	},
 	"inviteWorksUntil": {
 		"[\"3 Jan\"]": "Works until 3 Jan."
@@ -717,7 +713,7 @@
 	"invites": "Invites",
 	"isbn": "ISBN",
 	"isbnFound": "Found",
-	"isbnNotFound": "No record for that ISBN. Fill in the title and author below and it will still be listed.",
+	"isbnNotFound": "No record for that ISBN. Fill in the title and author below.",
 	"isbnPlaceholder": "13 digits, on the back cover",
 	"itemWrong": "Something wrong with this item?",
 	"itemWrongTell": "Tell the moderators",
@@ -740,12 +736,9 @@
 	"keepToMyself": "Keep it to myself",
 	"keepYes": "Keep it listed",
 	"keptListed": "On your shelf now. Add a photo when you have a moment.",
-	"landingBorrow": "Borrow",
 	"landingInvite": "A neighbour who is already a member sends you a link to join. Already a member? Sign in with your email.",
 	"landingInviteShort": "A neighbour who is already a member sends you a link to join.",
 	"landingInviteTitle": "By invitation",
-	"landingLend": "Lend",
-	"landingReturn": "Return",
 	"language": "Language",
 	"lastUsed": {
 		"[\"3 Jan\"]": "last used 3 Jan"
@@ -753,7 +746,6 @@
 	"lendItNow": "Lend it now",
 	"lendLimit": "Things out at once, at most",
 	"lendLimitAny": "no limit",
-	"lendLimitHint": "While you are at your limit your things stay listed, marked as fully lent out, and nobody can ask for another.",
 	"lendable": "Available to lend",
 	"lentFor": {
 		"[0]": "Lent for 0 days",
@@ -771,7 +763,6 @@
 	"loanDays": "Loan length (days)",
 	"loanDaysLibrary": "{n} (the library's default)",
 	"loanDaysMine": "Lend my things for (days)",
-	"loanDaysMineHint": "How long a loan of one of your things lasts. A thing can still set its own, on its page.",
 	"loanDaysYours": "{n} (your default)",
 	"loanLength": "Loan length",
 	"loanLengthDays": {
@@ -906,10 +897,10 @@
 		"[\"Thu 17:00\"]": "Thu 17:00 · details"
 	},
 	"meetingNote": "A note for whoever comes (private)",
-	"meetingNoteHint": "e.g. Please knock, don't ring — the baby sleeps. Or: it's in the box by the door.",
+	"meetingNoteHint": "e.g. Please knock, the baby sleeps",
 	"meetingPlace": "Where you meet (private)",
-	"meetingPlaceHint": "e.g. 12 Church Road, ring the top bell — or the café on the corner",
-	"meetingPlacePrivacy": "Shown only to the person who comes to you, and only after a time is agreed.",
+	"meetingPlaceHint": "e.g. 12 Church Road, top bell",
+	"meetingPlacePrivacy": "Shown only to the person who comes to you, after a time is agreed.",
 	"meetingPlaceSet": "Place",
 	"memberErased": "The member was deleted.",
 	"memberJoined": "Joined",
@@ -934,7 +925,7 @@
 		"left": "Left"
 	},
 	"members": "Members",
-	"membersOnlyBody": "This library is by invitation. Any neighbour who is already a member can send you an invite, so ask someone you know here.",
+	"membersOnlyBody": "This library is by invitation. Ask a neighbour who is already a member to invite you.",
 	"membersOnlySignIn": "I'm a member: sign in",
 	"membersOnlyTitle": "Only members can borrow",
 	"menu": "Menu",
@@ -946,7 +937,7 @@
 	"missedFiled": "Told the moderators, and the time is off. Pick a new one when you can.",
 	"model": "Model",
 	"modelPlaceholder": "e.g. PSR 18",
-	"moderationNote": "You are reading a private conversation because it was reported. Read what you need to settle it, and nothing else. You can write to the member who reported it under their report; the other side never sees that.",
+	"moderationNote": "You are reading a private conversation because it was reported. Read only what you need to settle it. What you write under the report goes to the reporter alone.",
 	"moderatorsOnly": "This page is for moderators.",
 	"moreAll": {
 		"[\"Dana\"]": "Everything ⁨Dana⁩ lends"
@@ -974,7 +965,7 @@
 	},
 	"myRequests": "My requests",
 	"myTagging": "Sort my things",
-	"myTaggingHint": "Tick what fits. A category that is missing, typed in, goes to the moderators as a suggestion and appears on the item once they approve. Enter saves.",
+	"myTaggingHint": "Tick what fits. Type a missing category to suggest it to the moderators. Enter saves.",
 	"myTaggingLink": "Sort my things quickly",
 	"navBooks": "Things",
 	"navLibrary": "Library",
@@ -990,7 +981,7 @@
 	"noCopies": "Nobody nearby can lend one right now.",
 	"noDuplicates": "Nothing looks duplicated.",
 	"noIncoming": "Nobody is asking for your things right now.",
-	"noInviter": "No invitation on record: they were here from the start, or joined before invitations were kept.",
+	"noInviter": "No invitation on record: they joined before invitations were kept.",
 	"noMessages": "No messages yet. Say when and where suits you.",
 	"noMessagesAgreed": "No messages yet. Write here if anything changes.",
 	"noOpenInvites": "None open.",
@@ -1006,9 +997,9 @@
 	"noSuchLoan": "No such loan.",
 	"noSuchMember": "No such member in this community.",
 	"notFound": "That page is not here",
-	"notFoundHint": "The link may be old, or the item may have been taken off the list. Nothing is lost: the rest of the library is where you left it.",
+	"notFoundHint": "The link may be old, or the item may have been taken off the list.",
 	"notFoundInstead": "While you are here",
-	"notIsbn": "That barcode is not an ISBN (ISBNs start with 978 or 979). Danacode and other codes have no catalogue record — fill in the title and author, and add a cover photo.",
+	"notIsbn": "That barcode is not an ISBN (ISBNs start with 978 or 979). Fill in the title and author, and add a cover photo.",
 	"notSetYet": "not set yet",
 	"note": "Note",
 	"noteForBorrowers": "Note for borrowers",
@@ -1122,7 +1113,6 @@
 		"evening": "evening"
 	},
 	"photo": "Photo",
-	"photoHint": "Drag the photo, or move it with the arrow keys, to place it inside the frame.",
 	"photoNumber": {
 		"[0]": "Photo 0",
 		"[1]": "Photo 1",
@@ -1136,7 +1126,6 @@
 	"photosKeep": "Keep",
 	"photosLater": "Move later",
 	"photosMain": "Main photo",
-	"photosNew": "New",
 	"photosRemove": "Remove",
 	"photosRoomMany": "Up to {n} more.",
 	"photosRoomNone": "No room for more photos.",
@@ -1150,7 +1139,6 @@
 	"privacy": "Privacy",
 	"privacyVersion": "Version 1 — September 2026.",
 	"productLink": "Product page",
-	"productLinkHint": "Where to read about it on another website: the maker's page or a shop's, for the manual and specifications.",
 	"productLinkPlaceholder": "https://…",
 	"productPage": "Product page",
 	"profile": "My account",
@@ -1184,7 +1172,7 @@
 		"[\"Dana\"]": "handed on by ⁨Dana⁩"
 	},
 	"relaying": "Passing on",
-	"relayingHint": "Things you have that go straight to the next borrower. Arrange the handoff on each loan.",
+	"relayingHint": "Things you have that go straight to the next borrower.",
 	"remindersRan": {
 		"[\"3 1\"]": "Sent 3 reminders, escalated 1.",
 		"[\"0 0\"]": "Sent 0 reminders, escalated 0.",
@@ -1212,7 +1200,7 @@
 	"reportAbout": "about",
 	"reportBody": "Details",
 	"reportBodyPlaceholder": "What happened, and when. Anything that helps.",
-	"reportHint": "Only the moderators see this. A person reads it and answers here; nothing happens automatically.",
+	"reportHint": "Only the moderators see this. A person reads it and answers here.",
 	"reportKind": "What happened",
 	"reportKindHint": {
 		"[\"damage\"]": "It arrived or came back damaged.",
@@ -1313,7 +1301,7 @@
 	"saveContact": "Save the library as a contact",
 	"saveContactWhy": "so the next one reaches your inbox.",
 	"saved": "Saved.",
-	"scanHint": "Title and author are enough. If the book has an ISBN, add it at the end: it often brings the cover with it.",
+	"scanHint": "Title and author are enough. An ISBN often brings the cover with it.",
 	"scopes": {
 		"catalogue:read": "Browse and search the shelves",
 		"shelf:read": "See your items",
@@ -1344,11 +1332,11 @@
 	"setPlace": "Set where you meet",
 	"settingsAbout": "Who the library is for",
 	"settingsAccent": "The library's colour",
-	"settingsAccentHint": "Buttons, links and the library's name take this colour. Where it would be hard to read, it is made darker or lighter, in light and dark mode alike.",
+	"settingsAccentHint": "Buttons, links and the library's name take this colour. It is adjusted where it would be hard to read.",
 	"settingsAccentHouse": "the house green",
 	"settingsAccentOwn": "Your own colour",
 	"settingsCentre": "Where the library is",
-	"settingsCentreHint": "A neighbourhood, a street or a postcode near the middle. Places members type are looked up near here, and distances measured from here.",
+	"settingsCentreHint": "A neighbourhood, a street or a postcode near the middle. Distances are measured from here.",
 	"settingsCentreMap": "Not on the list? Place it on the map",
 	"settingsCentreMark": "The library",
 	"settingsDefaultNotOffered": "The default language has to be one of the languages ticked. Nothing was saved.",
@@ -1356,30 +1344,28 @@
 	"settingsInvitesOpen": "Invite links a member may have open at once",
 	"settingsInvitesOpenHint": "0 leaves inviting to the moderators.",
 	"settingsLanguage": "Default language",
-	"settingsLanguageHint": "What the site opens in for someone who has not chosen a language. Anyone can switch from the menu, and a link can carry a language's code, as in ?lang=en.",
+	"settingsLanguageHint": "What the site opens in for someone who has not chosen a language.",
 	"settingsLanguagePartial": "partly translated",
 	"settingsLanguages": "Languages the library offers",
-	"settingsLanguagesHint": "With one language there is no language switch, and every page is in it. The default language has to be one of these.",
+	"settingsLanguagesHint": "With one language there is no language switch.",
 	"settingsLoanDays": "How long a loan lasts, in days (unless the owner says otherwise)",
 	"settingsName": "The library's name",
 	"settingsNoLanguage": "Tick at least one language. Nothing was saved.",
 	"settingsRadius": "How far it reaches",
-	"settingsRadiusHint": "Roughly how far from the middle its members live. Where everyone lives close by, no distances are shown, but this still keeps place suggestions near.",
+	"settingsRadiusHint": "Roughly how far from the middle its members live.",
 	"settingsSaved": "Saved.",
 	"settingsShortName": "Short name",
-	"settingsShortNameHint": "A word or two for where space is short: the header on a phone and the label under the home-screen icon. Empty: “Library”.",
+	"settingsShortNameHint": "For the header on a phone and the home-screen icon. Empty: “Library”.",
 	"settingsSize": "How far apart members live",
 	"settingsSizeCompact": "All close by: no areas, no map",
-	"settingsSizeHint": "In a library spread over a neighbourhood or a town, members give a rough area, and things show how far away they are. Where everyone lives a few minutes apart (a building, a street, a congregation), that tells nobody anything: the area, the map and distances are left out.",
 	"settingsSizeWide": "Spread over an area: ask where each member lives",
 	"settingsTab": "Settings",
 	"settingsTagline": "One line under the name",
 	"settingsTextName": "Name in this language",
 	"settingsTextNameHint": "Empty: the name above.",
 	"settingsWeekStart": "Week starts on",
-	"settingsWeekStartHint": "Members' meeting times are laid out from this day, on their profile and when they join.",
 	"settingsWords": "How the library introduces itself",
-	"settingsWordsHint": "Shown on the front page, in link previews and on the about page, in each language the library offers. Leave a field empty to show nothing there.",
+	"settingsWordsHint": "Shown on the front page, in link previews and on the about page. An empty field shows nothing.",
 	"settleCancelled": "Call it off",
 	"settleHint": "Nobody can message or nudge a suspended member. Close the loan once you know where the thing is.",
 	"settleLost": "It is lost",
@@ -1387,17 +1373,15 @@
 	"settleLostYes": "Yes, it is lost",
 	"settleReturned": "It came back",
 	"settledProposals": "Already decided",
-	"setupAreaHint": "Roughly where you live, so neighbours see how far a thing is. Not your address.",
+	"setupAreaHint": "Roughly where you live. Not your address.",
 	"setupAreaTitle": "Your name and area",
 	"setupBookTitle": "Your first thing",
 	"setupDoneBrowse": "See what neighbours lend",
 	"setupDoneHow": "How borrowing works",
-	"setupDoneLede": "One more thing makes the library work: hearing when a neighbour asks or answers.",
+	"setupDoneLede": "Turn on notifications, and a request reaches you in minutes. Without them it comes by email, when you next look.",
 	"setupDoneNext": "Then, when you like",
 	"setupDoneTitle": "You are set",
-	"setupDoneWhy": "With notifications on, a request reaches you in minutes. Without them it comes by email, when you next look.",
 	"setupLater": "Later",
-	"setupNameHint": "How your neighbours will know you.",
 	"setupNameTitle": "Your name",
 	"setupNext": "Next",
 	"setupPlaceHint": "Usually your home address.",
@@ -1409,7 +1393,6 @@
 		"[2,5]": "Step 2 of 5",
 		"[5,1]": "Step 5 of 1"
 	},
-	"setupTimesHint": "Tick the times that usually suit you. Arranging a handoff then takes a tap.",
 	"setupTimesTitle": "When you can meet",
 	"share": "Share",
 	"shelf": "My things",
@@ -1418,7 +1401,7 @@
 	"signFailed": "Could not make that file. Try again.",
 	"signFold": "Fold along the dashed lines · the two end strips are the base · glue one on the other",
 	"signGlue": "Glue: lay the strip from the other end on this one",
-	"signHint": "Print it on A4 and fold along the dashed lines into a triangle that stands on a table. The two end strips meet underneath: glue one on the other, for a base twice as thick and steady.",
+	"signHint": "Print it on A4 and fold along the dashed lines into a triangle that stands on a table. Glue the two end strips one on the other, as the base.",
 	"signIn": "Sign in",
 	"signInCodeFailed": "That code did not work. Check the newest email, or ask for a new link.",
 	"signInCodeLabel": "Opened it somewhere else? Type its code here",
@@ -1496,9 +1479,8 @@
 	"suggestNewLabelName": "Name for the new label (if none of the above fit)",
 	"suggestSend": "Send suggestion",
 	"suggestShelf": "Show borrowers what else I lend",
-	"suggestShelfHint": "When someone is about to collect from you, they see a few more of yours they might like, so one meeting can cover several.",
 	"suggestTag": "Missing a tag? Suggest one",
-	"suggestTagHint": "Write it in your own words. A moderator turns it into a category in the library's languages, and it appears on this item once they do.",
+	"suggestTagHint": "Write it in your own words. It appears on this item once a moderator approves it.",
 	"suggestTagLabel": "Under which label",
 	"suggestTagValue": "The tag",
 	"suggestedBy": "suggested by",
@@ -1530,7 +1512,7 @@
 	"taggingAll": "All",
 	"taggingBack": "Back",
 	"taggingDone": "Everything has a category. Nothing left to sort.",
-	"taggingHint": "Tick what fits. A new value typed into a group becomes a tag here; its other language can be set on the Tags page. Enter saves.",
+	"taggingHint": "Tick what fits. A new value typed into a group becomes a tag. Enter saves.",
 	"taggingMissing": {
 		"[\"Genre\"]": "No genre"
 	},
@@ -1591,7 +1573,7 @@
 		"bulk": {
 			"title": "Add many things at once",
 			"body": [
-				"The library has no assistant of its own. The one you already use, Claude, ChatGPT or another, works with it.",
+				"The assistant you already use, Claude, ChatGPT or another, works with the library.",
 				"Connect it once. Then photograph the shed or the cupboard and say ‘add the drill and the ladder in this photo’. It names each thing and lists it for you."
 			],
 			"action": "How to connect one"
@@ -1599,7 +1581,7 @@
 		"away": {
 			"title": "Set your away days ahead",
 			"body": [
-				"Give the days as soon as you know them. From then on nobody is offered a pick-up or a return on those days, so no plan has to be undone later.",
+				"Give the days as soon as you know them. From then on nobody is offered a pick-up or a return on those days.",
 				"Your things stay listed and can still be asked for; you meet after you are back."
 			],
 			"action": "Set your away days"
@@ -1624,7 +1606,7 @@
 			"title": "Lend only as much as suits you",
 			"body": [
 				"In your profile, set how many things may be out at once. At your limit your things stay listed, marked as fully lent out, and nobody can ask for another.",
-				"You can also set how long your things are lent for, if the library's length does not suit you."
+				"You can also set how long your things are lent for, if the library's length does not suit you. A thing can still set its own, on its page."
 			],
 			"action": "Open your profile"
 		},
@@ -1654,7 +1636,7 @@
 	"tokenCopy": "Copy",
 	"tokenCreate": "Create token",
 	"tokenFailed": "Could not create the token.",
-	"tokenIntro": "For your own scripts. Choose what it may do; it is shown once and expires in a year.",
+	"tokenIntro": "For your own scripts. Choose what it may do. It expires in a year.",
 	"tokenName": "Name (what is this token for?)",
 	"tokenShownOnce": "Copy it now; it will not be shown again.",
 	"tokenSignIn": "Sign in to create a token.",
@@ -1755,7 +1737,6 @@
 		"[6]": "Sat"
 	},
 	"welcome": "Welcome",
-	"welcomeHint": "A name your neighbours know you by, and roughly where you are. Don't need the exact address.",
 	"wishlist": "Want to borrow",
 	"wishlistEmpty": "Nothing kept here yet.",
 	"wishlistEmptyHint": "Tap “Want to borrow” on an item to keep it here. You'll hear when one near you is free.",
@@ -1801,7 +1782,7 @@
 	"yourData": "Your data",
 	"yourDataCopy": "Ask for a copy of my data",
 	"yourDataDelete": "Ask to delete my account",
-	"yourDataHint": "Ask for a copy of everything the library holds about you, or for your account to be deleted. The library's admin answers within a month.",
+	"yourDataHint": "The library's admin answers within a month.",
 	"yourLoan": "Your loan",
 	"yours": "yours"
 }

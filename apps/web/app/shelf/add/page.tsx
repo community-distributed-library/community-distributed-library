@@ -6,7 +6,7 @@ import { core } from "../../../lib/core.ts";
 import { requireSession } from "../../../lib/session.ts";
 import { getMe } from "../../../lib/profile.ts";
 import { Tipped } from "../../tip.tsx";
-import { Callout } from "../../ui.tsx";
+import { Callout, SaveBar } from "../../ui.tsx";
 import { vocabulary } from "../../../lib/vocabulary.ts";
 import { library } from "../../../lib/library.ts";
 import { ThingForm } from "./thing-form.tsx";
@@ -241,9 +241,7 @@ export default async function AddCopyPage({
 						/>
 					</div>
 
-					<div className="save-bar">
-						<button type="submit">{t.save}</button>
-					</div>
+					<SaveBar label={t.save} />
 				</form>
 			</>
 		);

@@ -5,7 +5,7 @@ import { signedOut } from "../../../lib/session.ts";
 import { requireProfile } from "../../../lib/profile.ts";
 import { CoverPicker } from "../add/cover-picker.tsx";
 import { PhotosPicker } from "../add/photos-picker.tsx";
-import { Callout, Empty } from "../../ui.tsx";
+import { Callout, Empty, SaveBar } from "../../ui.tsx";
 import { Stats } from "../../stats.tsx";
 import { vocabulary } from "../../../lib/vocabulary.ts";
 import { PlainCover } from "../../plain-cover.tsx";
@@ -381,9 +381,7 @@ export default async function ManageCopyPage({
 						/>
 					</div>
 
-					<div className="save-bar">
-						<button type="submit">{t.save}</button>
-					</div>
+					<SaveBar label={t.save} />
 				</form>
 				{/* Quiet, under the form: the same changes, said in a sentence. */}
 				{me.assistantConnected ? null : (

@@ -89,9 +89,7 @@ export function HandoffPanel({
 					{t.placeMissingHost} <a href="/settings#availability">{t.setPlace}</a>
 				</Callout>
 			) : null}
-			{flash === "code" ? (
-				<p className="callout callout-warn">{t.wrongCode}</p>
-			) : null}
+			{flash === "code" ? <Callout tone="warn">{t.wrongCode}</Callout> : null}
 
 			{handoff?.status === "agreed" ? (
 				<div className="callout">

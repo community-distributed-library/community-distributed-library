@@ -95,7 +95,7 @@ export const pages = {
 					],
 					[
 						"Borrow a book",
-						"Search or browse, then ask. The owner agrees, you settle a time and place, and you meet. At the door the owner reads out a short code and you type it in, which confirms the handover. If a book is already out you can ask to be next, and sometimes it passes straight from the previous reader to you.",
+						"Search or browse, then ask. The owner agrees, you settle a time and place, and you meet. If a book is already out you can ask to be next, and sometimes it passes straight from the previous reader to you.",
 					],
 					[
 						"Lend a book",
@@ -112,16 +112,15 @@ export const pages = {
 					"Need more time? Push the date back by a week, twice, as long as nobody is waiting for the book; the owner always can.",
 					"When you give it back, either of you marks it returned.",
 					"A late book gets a reminder only: one three days before it is due and one the day after. After two weeks the moderators hear of it, and help the two of you sort it out. Nothing gets blocked.",
-					"There is never any payment: nothing to borrow, nothing to join and nothing if it is late.",
 				],
 				askTitle: "Or just ask",
-				ask: "The library has no assistant of its own. Connect the one you already use, such as Claude or ChatGPT, and say what you want in your own words, with no forms. It searches the catalogue, lists books, asks for them and answers requests on your behalf.",
+				ask: "Connect the assistant you already use, such as Claude or ChatGPT, and say what you want in your own words, with no forms. It searches the catalogue, lists books, asks for them and answers requests on your behalf.",
 				yoursTitle: "Your books stay yours",
 				yours:
 					"Every loan is an agreement between two neighbours. The site keeps the record and takes no responsibility for the books themselves.",
 				welcomeTitle: "Every reader, every book",
 				welcome:
-					"There are no ratings here, no reviews and no stars, for books or for people. That is on purpose. A thumbed paperback is as welcome as a first edition, a slow reader as welcome as a quick one, and nobody's taste is up for marks. A library like this runs on trust between neighbours, and every book lent is already a kindness.",
+					"There are no ratings here, no reviews and no stars, for books or for people. That is on purpose. A library like this runs on trust between neighbours, and every book lent is already a kindness.",
 			};
 		},
 		things: (close: boolean) => {
@@ -136,7 +135,7 @@ export const pages = {
 					],
 					[
 						"Borrow",
-						"Search or browse, then ask, and for a set ask for as many as you need. The owner agrees, you settle a time and place, and you meet. At the door the owner reads out a short code and you type it in, which confirms the handover. If it is already out you can ask to be next.",
+						"Search or browse, then ask, and for a set ask for as many as you need. The owner agrees, you settle a time and place, and you meet. If it is already out you can ask to be next.",
 					],
 					[
 						"Lend",
@@ -153,10 +152,9 @@ export const pages = {
 					"Need more time? Push the date back by a week, twice, as long as nobody is waiting for it; the owner always can.",
 					"When you give it back, either of you marks it returned.",
 					"A late return gets a reminder only: one three days before it is due and one the day after. After two weeks the moderators hear of it, and help the two of you sort it out. Nothing gets blocked.",
-					"There is never any payment: nothing to borrow, nothing to join and nothing if it is late.",
 				],
 				askTitle: "Or just ask",
-				ask: "The library has no assistant of its own. Connect the one you already use, such as Claude or ChatGPT, and say what you want in your own words, with no forms. It searches, lists what you own, asks for things and answers requests on your behalf.",
+				ask: "Connect the assistant you already use, such as Claude or ChatGPT, and say what you want in your own words, with no forms. It searches, lists what you own, asks for things and answers requests on your behalf.",
 				yoursTitle: "Your things stay yours",
 				yours:
 					"Every loan is an agreement between two neighbours. The site keeps the record and takes no responsibility for the things themselves. Tools and gear can injure people: lend only what is safe, say what a borrower should know, and use what you borrow with care.",

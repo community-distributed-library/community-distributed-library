@@ -1,3 +1,4 @@
+import { Callout, SaveBar } from "../../ui.tsx";
 import type { Locale, Strings } from "../../../lib/i18n.ts";
 import type { Vocab } from "../../tags.tsx";
 import {
@@ -118,7 +119,7 @@ export function ThingForm({
 								</span>
 							</summary>
 							<div className="fold-body thing-details">
-								<p className="callout callout-warn">{t.thingSafety}</p>
+								<Callout tone="warn">{t.thingSafety}</Callout>
 								{text("brand", t.brand, t.brandPlaceholder, 80)}
 								{text("model", t.model, t.modelPlaceholder, 80)}
 								{text("included", t.included, t.includedPlaceholder, 300)}
@@ -133,11 +134,7 @@ export function ThingForm({
 									maxLength={500}
 									inputMode="url"
 									placeholder={t.productLinkPlaceholder}
-									aria-describedby="link-hint"
 								/>
-								<p className="muted" id="link-hint">
-									{t.productLinkHint}
-								</p>
 							</div>
 						</details>
 					</div>
@@ -153,9 +150,7 @@ export function ThingForm({
 				/>
 			</div>
 
-			<div className="save-bar">
-				<button type="submit">{t.save}</button>
-			</div>
+			<SaveBar label={t.save} />
 		</form>
 	);
 }

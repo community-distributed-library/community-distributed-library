@@ -45,7 +45,7 @@ export const emails = {
 	invite_joined: ({ memberName }: { memberName: string }): Words => ({
 		subject: `${memberName} joined from your invite`,
 		lead: `${memberName} used your invite and is now a member of the library.`,
-		tail: "Say hello to them yourself, the way you sent the invite: a familiar face is a good start. Your invites are on your settings page.",
+		tail: "Say hello to them yourself, the way you sent the invite.",
 	}),
 
 	/** Only ever a notification on a device: it checks that they arrive. */
@@ -70,7 +70,7 @@ export const emails = {
 		lead: things
 			? "A neighbourhood library where people lend each other things: tools, gear and whatever else they have. Click the link to join:"
 			: "A neighbourhood library where people lend each other books. Click the link to join:",
-		tail: `The link works for ${expiresInDays} days and only once, and signs you in. If this landed in your junk folder, mark it "not junk" and add us to your contacts. If you were not expecting it, ignore it.`,
+		tail: `Works once, for ${expiresInDays} days, and signs you in. In junk? Mark it "not junk". Not expecting it? Ignore it.`,
 	}),
 
 	loan_request: ({
@@ -217,7 +217,7 @@ export const emails = {
 		return {
 			subject: `Loans that need a moderator (${items.length})`,
 			lead: `These loans crossed the 14-day line:\n\n${lines}`,
-			tail: "No fines, no blocking — a conversation. The list is on the moderator page.",
+			tail: "The list is on the moderator page.",
 		};
 	},
 
@@ -286,8 +286,8 @@ export const emails = {
 			case "queued":
 				return {
 					subject: `${item} was given away, you are on the waiting list`,
-					lead: `${item}, which you asked for, was given to the neighbour who had it, so your request is closed. You are now on the waiting list for it.`,
-					tail: "You keep your place from when you asked. When it is back on the library shelf, you will be offered it.",
+					lead: `${item}, which you asked for, was given to the neighbour who had it, so your request is closed.`,
+					tail: "You are on the waiting list, with your place from when you asked. When it is back on the library shelf, you will be offered it.",
 				};
 		}
 	},
@@ -456,7 +456,7 @@ export const emails = {
 			return {
 				subject: `${reporterName} wrote to the moderators`,
 				lead: `${reporterName} wrote to the moderators.\n\n${said}`,
-				tail: "This needs a person, not a system. Read it and answer from the moderator page.",
+				tail: "Read it and answer from the moderator page.",
 			};
 		}
 		const about = [
@@ -469,7 +469,7 @@ export const emails = {
 		return {
 			subject: `New report (${kind}) from ${reporterName}`,
 			lead: `${reporterName} filed a ${kind} report.\n\n${about}`,
-			tail: "This needs a person, not a system. The list is on the moderator page.",
+			tail: "The list is on the moderator page.",
 		};
 	},
 

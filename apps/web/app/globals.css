@@ -3949,15 +3949,30 @@ button.photos-act:hover {
 	cursor: default;
 }
 
-/* A form's last, main button: thumb-wide on a phone. Finishing a sign-in,
-   adding to the shelf, the library settings. */
+/* Finishing a sign-in: thumb-wide on a phone. */
 @media (max-width: 44rem) {
-	.finish-sign-in button,
-	button.wide-on-phone {
+	.finish-sign-in button {
 		inline-size: 100%;
 		justify-content: center;
 		padding-block: 0.85rem;
 	}
+}
+
+/* A page's one thing to do (send what was written, ask for a sign-in link,
+   go back to the books): as wide as the page's column. A long form's Save
+   is the save bar. */
+button.wide,
+a.btn.wide {
+	inline-size: 100%;
+	justify-content: center;
+	margin-block-end: 0.75rem;
+	padding-block: 0.85rem;
+	font-size: 1.0625rem;
+}
+
+/* Under a drawing that floats beside the first words. */
+.clear {
+	clear: both;
 }
 
 /* My account: each group of settings set apart by a rule and room, so the

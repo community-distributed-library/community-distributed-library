@@ -61,7 +61,6 @@ export default async function SetupPage({
 				<p className="lede">{t.setupDoneLede}</p>
 				<section className="setup-notify" aria-labelledby="setup-notify">
 					<h2 id="setup-notify">{t.notifications}</h2>
-					<p className="muted">{t.setupDoneWhy}</p>
 					<PushToggle labels={pushLabels(t)} />
 				</section>
 				<section aria-labelledby="setup-next">
@@ -99,7 +98,7 @@ export default async function SetupPage({
 				<form action="/api/me/setup" method="post">
 					<input type="hidden" name="step" value={compact ? "name" : "area"} />
 					<h1>{compact ? t.setupNameTitle : t.setupAreaTitle}</h1>
-					<p className="muted">{compact ? t.setupNameHint : t.setupAreaHint}</p>
+					{compact ? null : <p className="muted">{t.setupAreaHint}</p>}
 					<p className="form-key">{t.requiredKey}</p>
 					<label htmlFor="displayName">{t.displayName}</label>
 					<input
@@ -162,7 +161,6 @@ export default async function SetupPage({
 				<form action="/api/me/setup" method="post">
 					<input type="hidden" name="step" value="times" />
 					<h1>{t.setupTimesTitle}</h1>
-					<p className="muted">{t.setupTimesHint}</p>
 					<WeekGrid
 						value={current}
 						t={t}

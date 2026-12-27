@@ -2,7 +2,7 @@ import { getMe } from "../../lib/profile.ts";
 import { env } from "cloudflare:workers";
 import { pages, strings } from "../../lib/i18n.ts";
 import { SPOTS } from "../../lib/tips.ts";
-import { PageHead } from "../ui.tsx";
+import { Callout, Drawing, PageHead } from "../ui.tsx";
 import { CopyButton } from "../copy-button.tsx";
 import { core } from "../../lib/core.ts";
 import { sessionToken } from "../../lib/session.ts";
@@ -55,13 +55,7 @@ export default async function ConnectPage({
 	return (
 		<main className="narrow connect">
 			<PageHead title={t.connectHeading} />
-			<img
-				className="tip-picture page-picture"
-				src={SPOTS.connect}
-				alt=""
-				width={320}
-				height={320}
-			/>
+			<Drawing src={SPOTS.connect} lead />
 			<p className="connect-lead">{t.connectIntro}</p>
 
 			{/* Why bother, first: what saying a sentence spares you. */}
@@ -121,7 +115,7 @@ export default async function ConnectPage({
 					</ul>
 				</section>
 			</div>
-			<p className="callout">{t.connectManage}</p>
+			<Callout>{t.connectManage}</Callout>
 
 			<div className="connect-developers">
 				<h2 id="developers">{t.connectDevelopers}</h2>
@@ -207,16 +201,14 @@ x-cdl-signature: t=<unix seconds>,v1=<hex HMAC-SHA256(secret, t + "." + body)>
 					<p className="muted">
 						{t.webhooksReplay(`${apiBase}/events?since=<event id>`)}
 					</p>
-					{webhookFlash === "ok" ? (
-						<p className="callout">{t.webhookPingOk}</p>
-					) : null}
+					{webhookFlash === "ok" ? <Callout>{t.webhookPingOk}</Callout> : null}
 					{webhookFlash === "failed" ? (
 						<p className="callout callout-warn">
 							{t.webhookPingFailed(code ?? "")}
 						</p>
 					) : null}
 					{webhookFlash === "removed" ? (
-						<p className="callout">{t.webhookRemoved}</p>
+						<Callout>{t.webhookRemoved}</Callout>
 					) : null}
 					{hooks.length ? (
 						<ul className="hooks">

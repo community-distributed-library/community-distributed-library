@@ -3,7 +3,8 @@ import { core } from "../lib/core.ts";
 import { strings } from "../lib/i18n.ts";
 import { sessionToken } from "../lib/session.ts";
 import { WorkCard } from "./copy-card.tsx";
-import { PageHead } from "./ui.tsx";
+import { Drawing, PageHead } from "./ui.tsx";
+import { SPOTS } from "../lib/tips.ts";
 import { readerLocale } from "../lib/reader-locale.ts";
 
 /**
@@ -29,9 +30,10 @@ export default async function NotFound() {
 	return (
 		<main className="narrow" style={{ maxInlineSize: "32rem" }}>
 			<PageHead title={t.notFound} />
+			<Drawing src={SPOTS.search} lead />
 			<p className="muted">{t.notFoundHint}</p>
-			<p>
-				<a className="btn" href="/">
+			<p className="clear">
+				<a className="btn wide" href="/">
 					{t.browse}
 				</a>
 			</p>
