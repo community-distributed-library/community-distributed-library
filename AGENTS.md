@@ -159,8 +159,8 @@ need. You change no file and you never merge; your one output is a comment.
 
 ## Words and layout
 
-- Every user-facing string goes in `packages/languages/src/en/web.ts` **and** `he/web.ts` (the type
-  check fails when Hebrew lacks one). If a library of things would say it differently, add the
+- Every user-facing string goes in `web.ts` in **every** folder of `packages/languages/src/` (the type
+  check fails when a language lacks one). If a library of things would say it differently, add the
   override in `things.ts` beside each. Prose for a long page goes in `pages.ts`.
 - The words of an email or a notification go in `emails.ts` in the same folders, one entry per
   kind of message. `services/notify/src/templates.ts` holds what a message is made of (fields,

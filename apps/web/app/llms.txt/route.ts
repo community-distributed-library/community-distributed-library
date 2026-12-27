@@ -51,7 +51,7 @@ ${hintText(info.type)} A member's pages register these tools when they are signe
 
 ## What the tools do
 
-- Search the catalogue, in Hebrew or English, by title or author, and see which copies are free and how far away their owners are
+- Search the catalogue, in whichever language a title is written, by title or author, and see which copies are free and how far away their owners are
 - List a member's own books, with a cover if they have a photo
 - Request a book, answer requests, message on a loan, extend one, join a waiting list
 - Read the member's profile, loans and waiting list

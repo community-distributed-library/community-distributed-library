@@ -59,7 +59,7 @@ Every library runs the same code, so a fix here reaches every street that runs o
   message text or search terms.
 - **Books or things.** A library lends either books or things (tools, games, camping gear), with
   its own words for each (`packages/contracts/src/library-types.ts`).
-- **Any language.** English and Hebrew today, chosen per library; a language is a folder of
+- **Any language.** A library chooses which languages it offers; a language is a folder of
   words, and [adding one](CONTRIBUTING.md#add-a-language) needs no other change. One layout serves
   both directions.
 
