@@ -42,3 +42,23 @@ test("the about page says how borrowing works, from the ask to the return", asyn
 	await expect(late).not.toContainText("{n}");
 	await expect(lines.last()).toContainText("A late book gets a reminder only");
 });
+
+test("the library's own words come first, and every part after them looks alike", async ({
+	page,
+}) => {
+	await page.goto("/about?lang=en");
+	const main = page.locator("main");
+	// The page is about this library, and says so by name.
+	await expect(main.getByRole("heading", { level: 1 })).toHaveText(
+		/^About .?Our Street Library.?$/,
+	);
+	// Straight after the page's name: what the library says of itself.
+	const own = main.locator("h1 + .about-own, .page-head + .about-own");
+	await expect(own).toHaveCount(1);
+	// One level of heading under the page's name, and one size for all of them.
+	await expect(main.locator("h3")).toHaveCount(0);
+	const sizes = await main
+		.locator("h2")
+		.evaluateAll((all) => all.map((h) => getComputedStyle(h).fontSize));
+	expect(new Set(sizes).size).toBe(1);
+});

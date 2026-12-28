@@ -82,6 +82,7 @@ export const samples: Samples = {
 	markAllHanded: counts,
 	markAllReturned: counts,
 	moreAll: name,
+	aboutNamed: [["Our Street Library"]],
 	moreFrom: name,
 	howManyAsk: counts,
 	reportRelayHint: name,
