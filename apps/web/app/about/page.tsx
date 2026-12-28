@@ -3,6 +3,7 @@ import { library, libraryWords } from "../../lib/library.ts";
 import { libraryType } from "../../lib/library-type.ts";
 import { ADD_A_LANGUAGE } from "../../lib/site.ts";
 import { readerLocale } from "../../lib/reader-locale.ts";
+import { PageHead } from "../ui.tsx";
 
 /** The page's own words, in the language it opens in. */
 export async function generateMetadata() {
@@ -16,9 +17,9 @@ export async function generateMetadata() {
 }
 
 /**
- * What the library is and how to use it, in about a minute of reading. One
- * lede, the three things people do as a list rather than three identical
- * blocks, the assistant, and the one rule that matters.
+ * What the library is and how to use it, in about a minute of reading. The
+ * library's own words lead; every part after them is a heading and plain
+ * text, with one look for all.
  */
 export default async function AboutPage() {
 	const locale = await readerLocale();
@@ -34,22 +35,25 @@ export default async function AboutPage() {
 	const open = about.open;
 	return (
 		<main className="about">
-			<header className="about-head">
-				<h1>{t.about}</h1>
-				<p className="about-lede">{copy.lede}</p>
-				{words.about ? <p className="muted">{words.about}</p> : null}
-			</header>
+			<PageHead title={t.about} />
+			{/* What the library says of itself comes first; the code's words follow. */}
+			{words.about ? (
+				<p className="about-own about-lead" dir="auto">
+					{words.about}
+				</p>
+			) : null}
+			<p className={words.about ? undefined : "about-lead"}>{copy.lede}</p>
 
 			<section className="about-steps">
 				<h2>{copy.howTitle}</h2>
-				<ol>
+				<ul>
 					{copy.steps.map(([title, body]) => (
 						<li key={title}>
-							<h3>{title}</h3>
+							<strong>{title}</strong>
 							<p>{body}</p>
 						</li>
 					))}
-				</ol>
+				</ul>
 			</section>
 
 			{/* Before anybody asks: the whole of a loan in a few short lines,
@@ -67,15 +71,13 @@ export default async function AboutPage() {
 			</section>
 
 			<section className="about-ask">
-				<div>
-					<h2>{copy.askTitle}</h2>
-					<p>{copy.ask}</p>
-					<p>
-						<a className="btn secondary" href="/connect">
-							{t.connect}
-						</a>
-					</p>
-				</div>
+				<h2>{copy.askTitle}</h2>
+				<p>{copy.ask}</p>
+				<p>
+					<a className="btn secondary" href="/connect">
+						{t.connect}
+					</a>
+				</p>
 			</section>
 
 			<section className="about-yours">

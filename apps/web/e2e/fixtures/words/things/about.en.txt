@@ -1,6 +1,6 @@
 About
-A neighbourhood library with no central shed. Things stay with the people who own them; the site shows who has what near you and carries a loan from the first ask to the return. No money, no fines, no membership fee.
 Our Street Library belongs to the families on a few streets. You join by invitation from a member, and you only ever see your own community's books.
+A neighbourhood library with no central shed. Things stay with the people who own them; the site shows who has what near you and carries a loan from the first ask to the return. No money, no fines, no membership fee.
 How it works
 List a thing
 Say what it is, how many there are (twelve folding chairs are one item, and neighbours can borrow some of them), its category, and what is worth knowing: the brand, what comes with it, what the borrower brings. Add a photo if you like. It shows up for your neighbours straight away, with your rough area and the distance, never your address.

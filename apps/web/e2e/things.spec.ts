@@ -163,7 +163,7 @@ test.describe("a library of things", () => {
 			for (const path of ["/about", "/terms", "/privacy"]) {
 				await page.goto(path);
 				// The library's own about text is its admin's words, not the code's.
-				const own = page.locator(".about-head p.muted");
+				const own = page.locator(".about-own");
 				const theirs = (await own.count()) ? await own.innerText() : "";
 				const text = (await page.locator("main").innerText()).replace(
 					theirs,

@@ -75,8 +75,8 @@ export function aboutMarkdown({
 	const open = about.open;
 	return [
 		`# ${t.about}${name ? ` · ${plain(name)}` : ""}`,
-		copy.lede,
 		own ? prose(own) : null,
+		copy.lede,
 		`## ${copy.howTitle}`,
 		...copy.steps.flatMap(([title, body], index) => [
 			`### ${index + 1}. ${title}`,

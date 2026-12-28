@@ -36,6 +36,10 @@ describe("the about page as Markdown", () => {
 				loanDays: 14,
 			});
 			expect(text.startsWith("# About · Our Street Library\n")).toBe(true);
+			// What the library says of itself comes before the code's words.
+			expect(text.indexOf("Run from number 12.")).toBeLessThan(
+				text.indexOf(copy.lede),
+			);
 			for (const said of [
 				copy.lede,
 				"Run from number 12.",
