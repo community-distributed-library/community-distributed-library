@@ -2,6 +2,9 @@
 	"about": "About",
 	"aboutHelp": "A question, or something not right? Members can write to the moderators:",
 	"aboutLibrary": "How it works",
+	"aboutNamed": {
+		"[\"Our Street Library\"]": "About ⁨Our Street Library⁩"
+	},
 	"aboutYou": "About you",
 	"accentName": {
 		"[\"green-sea\"]": "Green Sea",

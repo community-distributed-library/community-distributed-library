@@ -61,6 +61,7 @@ export const web: Web = {
 	yourDataCopy: "בקשת עותק של המידע שלי",
 	yourDataDelete: "בקשה למחוק את החשבון שלי",
 	about: "על הספרייה",
+	aboutNamed: (name: string) => `על \u2068${name}\u2069`,
 	menu: "תפריט",
 	installApp: "הוספה למסך הבית",
 	installIos: "בספארי: כפתור השיתוף למטה, ואז \u201cהוספה למסך הבית\u201d.",

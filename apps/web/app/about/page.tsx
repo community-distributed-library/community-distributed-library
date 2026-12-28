@@ -35,7 +35,7 @@ export default async function AboutPage() {
 	const open = about.open;
 	return (
 		<main className="about">
-			<PageHead title={t.about} />
+			<PageHead title={words.name ? t.aboutNamed(words.name) : t.about} />
 			{/* What the library says of itself comes first; the code's words follow. */}
 			{words.about ? (
 				<p className="about-own about-lead" dir="auto">

@@ -2,6 +2,9 @@
 	"about": "על הספרייה",
 	"aboutHelp": "שאלה, או משהו שלא בסדר? חברים יכולים לכתוב למודרטורים:",
 	"aboutLibrary": "איך זה עובד",
+	"aboutNamed": {
+		"[\"Our Street Library\"]": "על ⁨Our Street Library⁩"
+	},
 	"aboutYou": "עליך",
 	"accentName": {
 		"[\"green-sea\"]": "ים ירוק",

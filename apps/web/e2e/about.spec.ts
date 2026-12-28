@@ -48,6 +48,10 @@ test("the library's own words come first, and every part after them looks alike"
 }) => {
 	await page.goto("/about?lang=en");
 	const main = page.locator("main");
+	// The page is about this library, and says so by name.
+	await expect(main.getByRole("heading", { level: 1 })).toHaveText(
+		/^About .?Our Street Library.?$/,
+	);
 	// Straight after the page's name: what the library says of itself.
 	const own = main.locator("h1 + .about-own, .page-head + .about-own");
 	await expect(own).toHaveCount(1);

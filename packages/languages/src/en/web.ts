@@ -66,6 +66,7 @@ export const web = {
 	yourDataCopy: "Ask for a copy of my data",
 	yourDataDelete: "Ask to delete my account",
 	about: "About",
+	aboutNamed: (name: string) => `About \u2068${name}\u2069`,
 	menu: "Menu",
 	installApp: "Add to home screen",
 	installIos:
