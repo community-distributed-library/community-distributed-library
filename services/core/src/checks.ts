@@ -24,7 +24,11 @@ export interface Check {
 	severity: Severity;
 	/** Fail only when the previous run failed too: a queue may be busy once. */
 	twice?: boolean;
-	/** What it means for members, in one line (the runbook says more). */
+	/**
+	 * What should happen, and for whom: one sentence with "should", never
+	 * what went wrong. A failure reads as that not happening (the runbook
+	 * says more).
+	 */
 	means: string;
 	count(env: Env, at: number): Promise<number>;
 }
@@ -49,14 +53,14 @@ export const CHECKS: Check[] = [
 	{
 		name: "sign_in_mail_failing",
 		severity: "critical",
-		means: "Members asking to sign in are not getting the email.",
+		means: "A member who asks to sign in should get the email.",
 		count: (env) => tallied(env, "sign_in_mail_failed", 1),
 	},
 	{
 		name: "emails_stuck",
 		severity: "critical",
 		twice: true,
-		means: "Follow-up emails are waiting past their time and not going.",
+		means: "A follow-up email should go to its member when it is due.",
 		count: (env, at) =>
 			count(
 				env,
@@ -68,7 +72,7 @@ export const CHECKS: Check[] = [
 		name: "held_notices_stuck",
 		severity: "critical",
 		twice: true,
-		means: "Owners are not hearing about loan requests.",
+		means: "An owner should hear about a request for their item.",
 		count: (env, at) =>
 			count(
 				env,
@@ -79,7 +83,8 @@ export const CHECKS: Check[] = [
 	{
 		name: "backup_missing",
 		severity: "critical",
-		means: "Last night's database snapshot is not in the backups bucket.",
+		means:
+			"Last night's snapshot of the database should be in the backups bucket.",
 		count: async (env, at) => {
 			// A library that opted out has no bucket and no snapshot to miss.
 			if (!env.BACKUPS) return 0;
@@ -107,13 +112,13 @@ export const CHECKS: Check[] = [
 	{
 		name: "emails_given_up",
 		severity: "warn",
-		means: "Some emails were given up after five tries, in the last day.",
+		means: "An email to a member should go within its five tries.",
 		count: (env) => tallied(env, "email_given_up", 24),
 	},
 	{
 		name: "webhooks_failing",
 		severity: "warn",
-		means: "Webhook deliveries failed for good in the last day.",
+		means: "An event should reach each webhook that asked for it.",
 		count: (env, at) =>
 			count(
 				env,
@@ -124,8 +129,7 @@ export const CHECKS: Check[] = [
 	{
 		name: "copy_loan_mismatch",
 		severity: "warn",
-		means:
-			"A copy's state disagrees with its loans: on loan with no loan, or shelved while lent.",
+		means: "A copy should be marked on loan while it is lent, and only then.",
 		count: (env) =>
 			count(
 				env,
@@ -142,7 +146,8 @@ export const CHECKS: Check[] = [
 	{
 		name: "loan_no_handoff",
 		severity: "warn",
-		means: "Loans agreed two weeks ago still have no handover proposed.",
+		means:
+			"A loan that was agreed should have a handover proposed within two weeks.",
 		count: (env, at) =>
 			count(
 				env,
@@ -155,7 +160,7 @@ export const CHECKS: Check[] = [
 	{
 		name: "tokens_abandoned",
 		severity: "warn",
-		means: "Assistant connections nobody collected are not being revoked.",
+		means: "An assistant connection that nobody collected should be revoked.",
 		count: (env, at) =>
 			count(
 				env,
@@ -169,7 +174,7 @@ export const CHECKS: Check[] = [
 	{
 		name: "covers_external",
 		severity: "warn",
-		means: "Covers older than two days still live on another site.",
+		means: "An item's cover should be kept in the library's own store.",
 		count: (env, at) =>
 			count(
 				env,
@@ -186,7 +191,7 @@ export const CHECKS: Check[] = [
 		name: "gift_unfinished",
 		severity: "critical",
 		means:
-			"A gift was handed over but the new owner did not get it: the loan is still open.",
+			"A gift that was handed over should belong to its new owner, with the loan closed.",
 		// The hand-over tries once and the daily sweep retries: two days is both failing.
 		count: (env, at) =>
 			count(
@@ -198,7 +203,8 @@ export const CHECKS: Check[] = [
 	{
 		name: "gift_not_back",
 		severity: "warn",
-		means: "A given item is past its date but not back on the library shelf.",
+		means:
+			"A given item should be back on the library shelf once its date has passed.",
 		// The daily pass flips it on the day; two days late means it did not.
 		count: (env, at) =>
 			count(
@@ -211,7 +217,7 @@ export const CHECKS: Check[] = [
 		name: "languages_not_built",
 		severity: "warn",
 		means:
-			"The library chose a language this release does not build, or opens in one it does not offer.",
+			"Members should be offered every language their library chose, and it should open in one of them.",
 		// Pages and emails settle on what is built (packages/languages), so
 		// nothing fails: members are quietly offered less than the admin chose.
 		count: async (env) => {
@@ -228,7 +234,7 @@ export const CHECKS: Check[] = [
 		name: "tag_label_missing",
 		severity: "warn",
 		means:
-			"A tag or a tag group has no label that can be read, or its labels disagree with the columns the release before reads.",
+			"Every tag and tag group should have a label that can be read, and a rename should reach every reader.",
 		// A page shows the old columns then (tag-labels.ts), so nothing is
 		// blank: but a rename did not reach every reader. CASE, so that nothing
 		// asks a broken value for its parts.
@@ -252,7 +258,7 @@ export const CHECKS: Check[] = [
 		name: "invite_join_untold",
 		severity: "warn",
 		means:
-			"A neighbour joined from a one-person invite in the last day, and whoever invited them was not told.",
+			"A member whose one-person invite was used should be told that their neighbour joined.",
 		// Telling keeps a notice first (notify.ts), so a join with none near it
 		// means core never tried. Whether it then arrived is for emails_stuck
 		// and emails_given_up. A link made for many tells nobody.
@@ -276,7 +282,7 @@ export const CHECKS: Check[] = [
 		name: "reports_unanswered",
 		severity: "warn",
 		means:
-			"A member wrote to the moderators a week ago and no moderator has answered.",
+			"A member who writes to the moderators should have an answer within a week.",
 		// A report is a request for a person. Closing it without a word takes
 		// it off this count too: the member is told it was closed. The writer's
 		// own replies are not an answer.
@@ -294,7 +300,7 @@ export const CHECKS: Check[] = [
 		name: "handoff_while_away",
 		severity: "warn",
 		means:
-			"A handover was put forward for a day one of the two had already said they are away.",
+			"A handover should be set for a day when neither of the two had said they are away.",
 		// Core refuses such a day and the picker does not offer it. A member who
 		// goes away after a time was set made their own choice: not counted.
 		count: (env, at) =>
@@ -313,17 +319,17 @@ export const CHECKS: Check[] = [
 	{
 		name: "push_gone",
 		severity: "info",
-		means: "Browsers threw away push subscriptions in the last day.",
+		means: "A member's browser should keep its push subscription.",
 		count: (env) => tallied(env, "push_gone", 24),
 	},
 	{
 		name: "threads_past_purge",
 		severity: "critical",
 		means:
-			"Loan conversations are kept past the 90 days members were promised.",
-		// Convo keeps the threads; an older convo without the call says nothing.
-		count: async (env) =>
-			(await env.CONVO.checks().catch(() => null))?.threads_past_purge ?? 0,
+			"A loan's conversation should be deleted within the 90 days members were promised.",
+		// Convo keeps the threads. When it does not answer, this throws, and the
+		// run says the check is broken: silence is not a pass.
+		count: async (env) => (await env.CONVO.checks()).threads_past_purge,
 	},
 ];
 

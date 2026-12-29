@@ -156,7 +156,7 @@ be busy once. A check that cannot run logs `check.broken` as an error, so a brok
 taken for a pass.
 
 The checks are not listed here, so that no list falls behind: each one's query, severity and
-whether it is `twice` are in `services/core/src/checks.ts`, and what it means for members, with how
+whether it is `twice` are in `services/core/src/checks.ts`, and what it says should happen, with how
 its failure is told, is in [expectations.md](expectations.md#expectations-in-force).
 
 Notes on single checks:
@@ -164,16 +164,16 @@ Notes on single checks:
 - `backup_missing` returns 0 for a library that opted out of backups (it has no bucket), and for a
   library opened less than a day ago.
 - `threads_past_purge` asks convo (`checks()` over the service binding). Convo purges threads 90
-  days after their loan closed, and the check allows a day's grace. An older convo without the call
-  gives 0.
+  days after their loan closed, and the check allows a day's grace. When convo does not answer,
+  the check is broken (`check.broken`), not 0.
 - Some outcomes leave no row to count: a sign-in email that did not go, an email given up, a push
   thrown away. `services/core/src/tallies.ts` counts them by the hour in `tallies` (kept 30 days),
   and the checks read from there. Tallies hold counts only, never who.
 
 `copy_loan_mismatch` and `loan_no_handoff` are the "quietly wrong" checks. They catch a handler that
 returned 200 but updated only half of what it should have. When a bug like that is found, add a
-check for it as well as the fix. [expectations.md](expectations.md) lists what each check protects,
-who is hurt when it fails, and how long a failure can wait.
+check for it as well as the fix. [expectations.md](expectations.md) lists what each check says
+should happen, and how long a failure can wait.
 
 ### 1.5 The Analytics Engine events dataset
 

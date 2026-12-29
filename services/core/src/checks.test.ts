@@ -27,6 +27,18 @@ describe("the checks", () => {
 		);
 	});
 
+	// The words only. Whether a sentence is the outcome, and for whom, is for
+	// whoever reads the change (AGENTS.md, Expectations).
+	it('each have "should" in their sentence, and never "should not"', () => {
+		expect(
+			CHECKS.filter(
+				(check) =>
+					!/ should /.test(check.means) ||
+					/ should (not|never|no) /.test(check.means),
+			).map((check) => check.name),
+		).toEqual([]);
+	});
+
 	it("all pass on a library that is as it should be", async () => {
 		expect(await failing()).toEqual([]);
 		const { results } = await env.DB.prepare(
@@ -108,6 +120,21 @@ describe("the checks", () => {
 		expect(await failing()).toEqual(["sign_in_mail_failing"]);
 		expect(errors.mock.calls.map((call) => call[0])).toEqual([
 			"check.failed sign_in_mail_failing",
+		]);
+	});
+
+	it("say threads_past_purge is broken, not passing, when convo does not answer", async () => {
+		const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+		const silent = {
+			...env,
+			CONVO: { checks: () => Promise.reject(new Error("convo is down")) },
+		} as unknown as typeof env;
+		const results = await runChecks(silent, at());
+		expect(results.map((check) => check.name)).not.toContain(
+			"threads_past_purge",
+		);
+		expect(errors.mock.calls.map((call) => call[0])).toEqual([
+			"check.broken threads_past_purge",
 		]);
 	});
 
