@@ -111,6 +111,21 @@ describe("the checks", () => {
 		]);
 	});
 
+	it("say threads_past_purge is broken, not passing, when convo does not answer", async () => {
+		const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+		const silent = {
+			...env,
+			CONVO: { checks: () => Promise.reject(new Error("convo is down")) },
+		} as unknown as typeof env;
+		const results = await runChecks(silent, at());
+		expect(results.map((check) => check.name)).not.toContain(
+			"threads_past_purge",
+		);
+		expect(errors.mock.calls.map((call) => call[0])).toEqual([
+			"check.broken threads_past_purge",
+		]);
+	});
+
 	it("say an email is stuck only on the second run in a row", async () => {
 		vi.spyOn(console, "error").mockImplementation(() => {});
 		await env.DB.prepare(

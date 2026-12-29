@@ -164,8 +164,8 @@ Notes on single checks:
 - `backup_missing` returns 0 for a library that opted out of backups (it has no bucket), and for a
   library opened less than a day ago.
 - `threads_past_purge` asks convo (`checks()` over the service binding). Convo purges threads 90
-  days after their loan closed, and the check allows a day's grace. An older convo without the call
-  gives 0.
+  days after their loan closed, and the check allows a day's grace. When convo does not answer,
+  the check is broken (`check.broken`), not 0.
 - Some outcomes leave no row to count: a sign-in email that did not go, an email given up, a push
   thrown away. `services/core/src/tallies.ts` counts them by the hour in `tallies` (kept 30 days),
   and the checks read from there. Tallies hold counts only, never who.

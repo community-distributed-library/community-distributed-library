@@ -507,6 +507,21 @@ lists the rules and what each asks of a person.
   the Worker back.
 - **Release:** not yet. **First run:** by hand, recorded here when it happens.
 
+### 2026-12-29: a privacy check that cannot ask convo is broken, not passing (core)
+
+- **Change:** `threads_past_purge` asks convo how many conversations are past their purge. When
+  convo did not answer, the check read 0 and passed. Now the run logs `check.broken`, an error, and
+  keeps no new value for the check. A convo too old to have the call is broken the same way.
+- **Expectation:** none new. A check that cannot run is `check.broken`, an error of core, so a
+  Workers Issue and an email; runbook [new-failure.md](runbooks/new-failure.md).
+- **What must stay true:** a library whose convo answers is checked as it was. Core's tests hold
+  both (`checks.test.ts`).
+- **Switch:** the release; roll core back.
+- **Release:** not yet.
+- **First run:** before the release, on 2026-12-29 (`fleet_status`): `threads_past_purge` failing
+  on none of the three libraries. With the code before, a convo that does not answer reads the
+  same, which is the fault. After the release: the same read, and no `check.broken`, recorded here.
+
 ## Open decisions
 
 1. **On call.** Nobody is on call: alerts are email to the library's admins and the operator, read

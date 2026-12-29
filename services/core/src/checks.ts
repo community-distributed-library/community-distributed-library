@@ -321,9 +321,9 @@ export const CHECKS: Check[] = [
 		severity: "critical",
 		means:
 			"Loan conversations are kept past the 90 days members were promised.",
-		// Convo keeps the threads; an older convo without the call says nothing.
-		count: async (env) =>
-			(await env.CONVO.checks().catch(() => null))?.threads_past_purge ?? 0,
+		// Convo keeps the threads. When it does not answer, this throws, and the
+		// run says the check is broken: silence is not a pass.
+		count: async (env) => (await env.CONVO.checks()).threads_past_purge,
 	},
 ];
 
