@@ -27,6 +27,14 @@ describe("the checks", () => {
 		);
 	});
 
+	it("each say what should happen, not what went wrong", () => {
+		expect(
+			CHECKS.filter((check) => !/ should /.test(check.means)).map(
+				(check) => check.name,
+			),
+		).toEqual([]);
+	});
+
 	it("all pass on a library that is as it should be", async () => {
 		expect(await failing()).toEqual([]);
 		const { results } = await env.DB.prepare(

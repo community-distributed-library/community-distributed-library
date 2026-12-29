@@ -76,7 +76,8 @@ migration in three places and must stay identical (tested).
 
 ## A check (an expectation)
 
-Every change to what a library does for someone ships with one: a count that should be 0.
+Every change to what a library does for someone ships with one: a count that should be 0. Its
+`means` says what should happen and for whom, as a sentence with "should", never what went wrong.
 
 | Step | Where                                                                            | Caught by                          |
 | ---- | -------------------------------------------------------------------------------- | ---------------------------------- |

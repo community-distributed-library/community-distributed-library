@@ -83,7 +83,8 @@ Use `our-street` and `example.org` in examples. Evidence goes in the incident re
 
 Every change to what a library does for someone ships with an expectation (skill:
 production-expectations): a check in `services/core/src/checks.ts`, one count that should be 0,
-with its runbook listed in `packages/contracts/src/checks.ts`.
+with its runbook listed in `packages/contracts/src/checks.ts`. Its `means` says what should happen
+and for whom, as a sentence with "should", never what went wrong.
 [docs/expectations.md](docs/expectations.md) is the record, and says how the project meets each
 thing the skill asks for.
 

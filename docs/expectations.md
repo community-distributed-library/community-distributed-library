@@ -26,30 +26,33 @@ Each starts from the day of adoption (`change: { release: "adopted 2026-11-24" }
 decided 2026-11-24. `npm run observe` and the ops Worker's `ALERTS_EMAIL` send them every failure
 by email. Bounds and `can_wait` are proposals until the owner approves them (`approved_by: "none"`).
 
-| Name                   | Means (who is hurt)                                                 | Expected | Every  | Alerts           | can_wait (proposed)        |
-| ---------------------- | ------------------------------------------------------------------- | -------- | ------ | ---------------- | -------------------------- |
-| `sign_in_mail_failing` | Members asking to sign in are not getting the email.                | 0        | 15 min | email (critical) | until the owner next looks |
-| `held_notices_stuck`   | Owners are not hearing about loan requests.                         | 0, twice | 15 min | email (critical) | until the owner next looks |
-| `emails_stuck`         | Follow-up emails are waiting past their time and not going.         | 0, twice | 15 min | email (critical) | until the owner next looks |
-| `threads_past_purge`   | Loan conversations are kept past the 90 days members were promised. | 0        | 15 min | email (critical) | 1 day                      |
-| `backup_missing`       | Last night's database snapshot is not in the backups bucket.        | 0        | 15 min | email (critical) | 1 day                      |
-| `gift_unfinished`      | A gift was handed over but the new owner did not get it.            | 0        | 15 min | email (critical) | 1 day                      |
-| `copy_loan_mismatch`   | A copy's state disagrees with its loans.                            | 0        | 15 min | weekly digest    | 1 week                     |
-| `loan_no_handoff`      | Loans agreed two weeks ago still have no handover proposed.         | 0        | 15 min | weekly digest    | 1 week                     |
-| `emails_given_up`      | Some emails were given up after five tries, in the last day.        | 0        | 15 min | weekly digest    | 1 week                     |
-| `webhooks_failing`     | Webhook deliveries failed for good in the last day.                 | 0        | 15 min | weekly digest    | 1 week                     |
-| `tokens_abandoned`     | Assistant connections nobody collected are not being revoked.       | 0        | 15 min | weekly digest    | 1 week                     |
-| `covers_external`      | Covers older than two days still live on another site.              | 0        | 15 min | weekly digest    | 1 week                     |
-| `gift_not_back`        | A given item is past its date but not back on the library shelf.    | 0        | 15 min | weekly digest    | 1 week                     |
-| `languages_not_built`  | The library chose a language this release does not build.           | 0        | 15 min | weekly digest    | 1 week                     |
-| `invite_join_untold`   | A neighbour joined from a one-person invite; the inviter not told.  | 0        | 15 min | weekly digest    | 1 week                     |
-| `tag_label_missing`    | A tag or tag group has no readable label, or two that disagree.     | 0        | 15 min | weekly digest    | 1 week                     |
-| `reports_unanswered`   | A member wrote to the moderators a week ago; no moderator answered. | 0        | 15 min | weekly digest    | 1 week                     |
-| `handoff_while_away`   | A handover was set for a day one of the two had said they are away. | 0        | 15 min | weekly digest    | 1 week                     |
-| `push_gone`            | Browsers threw away push subscriptions in the last day.             | 0        | 15 min | weekly digest    | info only                  |
+| Name                   | Means (what should happen)                                                                            | Expected | Every  | Alerts           | can_wait (proposed)        |
+| ---------------------- | ----------------------------------------------------------------------------------------------------- | -------- | ------ | ---------------- | -------------------------- |
+| `sign_in_mail_failing` | A member who asks to sign in should get the email.                                                    | 0        | 15 min | email (critical) | until the owner next looks |
+| `held_notices_stuck`   | An owner should hear about a request for their item.                                                  | 0, twice | 15 min | email (critical) | until the owner next looks |
+| `emails_stuck`         | A follow-up email should go to its member when it is due.                                             | 0, twice | 15 min | email (critical) | until the owner next looks |
+| `threads_past_purge`   | A loan's conversation should be deleted within the 90 days members were promised.                     | 0        | 15 min | email (critical) | 1 day                      |
+| `backup_missing`       | Last night's snapshot of the database should be in the backups bucket.                                | 0        | 15 min | email (critical) | 1 day                      |
+| `gift_unfinished`      | A gift that was handed over should belong to its new owner, with the loan closed.                     | 0        | 15 min | email (critical) | 1 day                      |
+| `copy_loan_mismatch`   | A copy should be marked on loan while it is lent, and only then.                                      | 0        | 15 min | weekly digest    | 1 week                     |
+| `loan_no_handoff`      | A loan that was agreed should have a handover proposed within two weeks.                              | 0        | 15 min | weekly digest    | 1 week                     |
+| `emails_given_up`      | An email to a member should go within its five tries.                                                 | 0        | 15 min | weekly digest    | 1 week                     |
+| `webhooks_failing`     | An event should reach each webhook that asked for it.                                                 | 0        | 15 min | weekly digest    | 1 week                     |
+| `tokens_abandoned`     | An assistant connection that nobody collected should be revoked.                                      | 0        | 15 min | weekly digest    | 1 week                     |
+| `covers_external`      | An item's cover should be kept in the library's own store.                                            | 0        | 15 min | weekly digest    | 1 week                     |
+| `gift_not_back`        | A given item should be back on the library shelf once its date has passed.                            | 0        | 15 min | weekly digest    | 1 week                     |
+| `languages_not_built`  | Members should be offered every language their library chose, and it should open in one of them.      | 0        | 15 min | weekly digest    | 1 week                     |
+| `invite_join_untold`   | A member whose one-person invite was used should be told that their neighbour joined.                 | 0        | 15 min | weekly digest    | 1 week                     |
+| `tag_label_missing`    | Every tag and tag group should have a label that can be read, and a rename should reach every reader. | 0        | 15 min | weekly digest    | 1 week                     |
+| `reports_unanswered`   | A member who writes to the moderators should have an answer within a week.                            | 0        | 15 min | weekly digest    | 1 week                     |
+| `handoff_while_away`   | A handover should be set for a day when neither of the two had said they are away.                    | 0        | 15 min | weekly digest    | 1 week                     |
+| `push_gone`            | A member's browser should keep its push subscription.                                                 | 0        | 15 min | weekly digest    | info only                  |
 
 The first four are the promises the product exists to keep: a member can sign in, a loan request
 reaches the owner, the emails that follow go, and conversations are gone after 90 days.
+
+Since 2026-12-29 each `means` says what should happen, as a sentence with "should". Until then it
+said who was hurt. No name changed, so each check's run log and its Issue carry on.
 
 ## First runs
 
