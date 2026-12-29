@@ -27,11 +27,15 @@ describe("the checks", () => {
 		);
 	});
 
-	it("each say what should happen, not what went wrong", () => {
+	// The words only. Whether a sentence is the outcome, and for whom, is for
+	// whoever reads the change (AGENTS.md, Expectations).
+	it('each have "should" in their sentence, and never "should not"', () => {
 		expect(
-			CHECKS.filter((check) => !/ should /.test(check.means)).map(
-				(check) => check.name,
-			),
+			CHECKS.filter(
+				(check) =>
+					!/ should /.test(check.means) ||
+					/ should (not|never|no) /.test(check.means),
+			).map((check) => check.name),
 		).toEqual([]);
 	});
 
